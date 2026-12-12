@@ -217,6 +217,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
 .tot .ic{margin-right:6px;opacity:.8}
 .txl li.txh{display:block;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:10px 0 2px;border:0}.txbar{display:flex;gap:8px;margin:0 0 8px}.txbar .linkbtn{margin:0;flex:1}.txbar .linkbtn[hidden],#txRen[hidden]{display:none}
 .appicons{display:flex;flex-wrap:wrap;gap:8px}.appicons button{padding:0;width:54px;height:54px;border-radius:14px;border:3px solid transparent;background:none;min-height:0}.appicons button[aria-pressed=true]{border-color:var(--ink)}.appicons img{width:100%;height:100%;border-radius:11px;display:block}
+.devtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.devtiles span{background:var(--soft,rgba(127,127,127,.1));border-radius:12px;padding:10px;display:flex;flex-direction:column}.devtiles small{color:var(--muted);font-size:12px}.devtiles b{font-size:24px}.devl li{display:flex;justify-content:space-between;align-items:center;gap:8px}.devl small{display:block;color:var(--muted);font-size:12px}#devRules{width:100%;font:12px ui-monospace,monospace;box-sizing:border-box}.devsteps{padding-left:20px;margin:8px 0}
 </style>
 </head>
 <body>
@@ -385,11 +386,13 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
    <p class="hint" style="margin-top:0" id="sync">Saved on this device</p>
    <div id="authOut" class="bk"><button class="primary" id="signIn" type="button">Sign in with Google</button></div>
    <div id="authIn" class="bk" hidden><p class="hint" id="who" style="margin:0;flex:1"></p><button class="add" id="signOut" type="button">Sign out</button></div>
+   <div id="devRow" class="bk" hidden><button class="add" id="devBtn" type="button">Developer</button></div>
    <p class="hint" id="authHint">Sign in to keep your budget in your Google account, on any phone or computer. Everyone who signs in gets their own budget.</p>
    <div class="bkp"><button class="add" id="bkCopy" type="button">Copy a backup</button><button class="add" id="bkOpen" type="button">Restore a backup</button></div>
    <form id="bkForm" hidden><textarea id="bkText" rows="4" placeholder="Paste a backup here" aria-label="Backup to restore"></textarea><p class="hint">This replaces everything in the app with the backup.</p><div class="bkp"><button class="primary" type="submit">Restore</button><button class="add" type="button" id="bkCancel">Cancel</button></div></form>
    <p class="hint">A backup is all your numbers as text. Paste it into another copy of the app to move them over.</p>
   </div>
+  <div class="card" id="devCard" hidden><h2><span class="ic" data-ic="chart"></span>Developer</h2><div id="devBody"></div></div>
   <div class="card wrapcards">
    <div class="foot"><span></span>
     <div><button id="reset">Start over</button>
@@ -1268,9 +1271,53 @@ function listen(){try{if(!dbRef||typeof dbRef.onSnapshot!=='function'||listen.on
   else if(!/popup-closed|cancelled-popup/.test(c))fail(c)}});
  auth.getRedirectResult().catch(e=>fail(e&&e.code));
  $('signOut').addEventListener('click',()=>{auth.signOut().catch(()=>{})});
+
+ // usage counts: each signed-in person adds today's date to stats/{uid}, no names or budget numbers
+ const devRow=$('devRow'),devCard=$('devCard'),devBody=$('devBody');let isDev=false,devUid='';
+ const RULES=id=>`rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /stats/{uid} {
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['l', 'd', 'v']);
+      allow read: if request.auth != null && request.auth.uid == '${id}';
+    }
+    match /admin/{doc} {
+      allow read: if request.auth != null && request.auth.uid == '${id}';
+    }
+  }
+}`;
+ const track=u=>{const k=K+'-seen-'+u.uid;try{if(localStorage.getItem(k)===TODAY)return}catch(e){}
+  try{const FV=firebase.firestore.FieldValue;fs.doc('stats/'+u.uid).set({l:TODAY,d:FV.arrayUnion(TODAY),v:1},{merge:true}).then(()=>{try{localStorage.setItem(k,TODAY)}catch(e){}}).catch(()=>{})}catch(e){}};
+ const checkDev=u=>{try{fs.doc('admin/check').get().then(()=>{if(cur!==u.uid)return;isDev=true;devRow.hidden=false}).catch(()=>{})}catch(e){}};
+ const copy=(t,msg)=>{try{navigator.clipboard.writeText(t).then(()=>toast(msg),()=>toast('Couldn\'t copy. Press and hold to copy it instead'))}catch(e){toast('Couldn\'t copy. Press and hold to copy it instead')}};
+ const setupView=()=>{devBody.innerHTML=`<p class="hint" style="margin-top:0">Dev mode isn't set up yet. Once it is, only your Google account can open it. Other people never see the button.</p>
+<ol class="hint devsteps"><li>Copy the rules below.</li><li>Open the Firebase console, then Firestore Database, then the Rules tab.</li><li>Replace what's there with the copied rules and press Publish.</li><li>Reload this page. A Developer button shows here, only for you.</li></ol>
+<textarea id="devRules" rows="6" readonly aria-label="Firestore rules">${esc(RULES(devUid))}</textarea><div class="bkp"><button class="primary" id="devCopy" type="button">Copy the rules</button></div>
+<p class="hint">Your rules have your user id in them. People only start being counted after you publish.</p>`;
+  $('devCopy').addEventListener('click',()=>copy(RULES(devUid),'Rules copied'))};
+ const statsView=async()=>{devBody.innerHTML='<p class="hint" style="margin-top:0">Loading…</p>';let docs;
+  try{docs=(await fs.collection('stats').get()).docs.map(d=>d.data()).filter(x=>x&&Array.isArray(x.d))}catch(e){devBody.innerHTML='<p class="hint" style="margin-top:0">Couldn\'t load the numbers. Check that the rules are published, then try again.</p>';return}
+  const p=TODAY.split('-').map(Number),day=s=>{const a=String(s).split('-').map(Number);return new Date(a[0],a[1]-1,a[2]).getTime()},t=day(TODAY),ago=s=>Math.round((t-day(s))/864e5);
+  const inLast=(x,n)=>x.d.filter(s=>{const a=ago(s);return a>=0&&a<n}),cnt=f=>docs.filter(f).length;
+  const today=cnt(x=>x.d.includes(TODAY)),wk=cnt(x=>inLast(x,7).length),mo=cnt(x=>inLast(x,30).length),reg=cnt(x=>inLast(x,30).length>=4),nw=cnt(x=>{const f=x.d.slice().sort()[0];return ago(f)<7});
+  const bars=[];for(let i=13;i>=0;i--){const d=new Date(p[0],p[1]-1,p[2]-i),iso=isoOf(d.getFullYear(),d.getMonth(),d.getDate());bars.push([d,docs.filter(x=>x.d.includes(iso)).length])}
+  const mx=Math.max(1,...bars.map(b=>b[1])),W=320,H=110,bw=(W-8)/14;
+  const svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="People each day, last 14 days">${bars.map(([d,n],i)=>{const h=(H-30)*n/mx;return `<rect x="${(4+i*bw+2).toFixed(1)}" y="${(H-18-h).toFixed(1)}" width="${(bw-4).toFixed(1)}" height="${Math.max(h,n?2:0).toFixed(1)}" rx="3" fill="var(--accent,#2fbf71)"/>${n?`<text x="${(4+i*bw+bw/2).toFixed(1)}" y="${(H-22-h).toFixed(1)}" font-size="10" text-anchor="middle" fill="var(--muted)">${n}</text>`:''}`}).join('')}<text x="4" y="${H-4}" font-size="11" fill="var(--muted)">2 weeks ago</text><text x="${W-4}" y="${H-4}" font-size="11" fill="var(--muted)" text-anchor="end">Today</text></svg>`;
+  devBody.innerHTML=`<div class="devtiles"><span><small>Today</small><b>${today}</b></span><span><small>This week</small><b>${wk}</b></span><span><small>This month</small><b>${mo}</b></span></div>
+<ul class="list devl"><li><span>Coming back<small>Used it on 4 or more days in the last 30</small></span><b>${reg}</b></li><li><span>New this week</span><b>${nw}</b></li><li><span>Everyone so far</span><b>${docs.length}</b></li></ul>
+<label style="margin-top:12px">People each day</label>${svg}
+<p class="hint">Counts people who sign in with Google, once a day each. It shows no names or budgets. People using it without signing in aren't counted.</p><div class="bkp"><button class="add" id="devRe" type="button">Refresh</button><button class="add" id="devRules2" type="button">Copy the rules again</button></div>`;
+  $('devRe').addEventListener('click',statsView);$('devRules2').addEventListener('click',()=>copy(RULES(devUid),'Rules copied'))};
+ $('devBtn').addEventListener('click',()=>{devCard.hidden=!devCard.hidden;if(!devCard.hidden){statsView();devCard.scrollIntoView({behavior:'smooth',block:'start'})}});
+ let taps=0,tapT=0;$('who').addEventListener('click',()=>{const n=Date.now();taps=n-tapT<1500?taps+1:1;tapT=n;if(taps<5||!devUid)return;taps=0;devCard.hidden=false;if(isDev)statsView();else setupView();devCard.scrollIntoView({behavior:'smooth',block:'start'})});
  auth.onAuthStateChanged(async u=>{
   if(u&&cur===u.uid)return;
   unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];listen.on=false;dbRef=null;dbReady=false;
+  isDev=false;devUid='';devRow.hidden=true;devCard.hidden=true;devBody.innerHTML='';
   if(!u){authOut.hidden=false;authIn.hidden=true;hint.hidden=false;
    if(cur){cur=null;try{localStorage.removeItem(UK)}catch(e){}fresh();toast('Signed out. Your budget stays in your Google account')}
    sync('Saved on this device');return}
@@ -1280,6 +1327,7 @@ function listen(){try{if(!dbRef||typeof dbRef.onSnapshot!=='function'||listen.on
   cur=u.uid;try{localStorage.setItem(UK,u.uid)}catch(e){}
   authOut.hidden=true;authIn.hidden=false;hint.hidden=true;
   $('who').textContent='Signed in as '+(u.displayName&&u.email?u.displayName+' ('+u.email+')':u.displayName||u.email||'you');
+  devUid=u.uid;track(u);checkDev(u);
   dbRef=wrap(fs.doc('users/'+u.uid));
   sync('Loading your saved numbers…');
   try{
