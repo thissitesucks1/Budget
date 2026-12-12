@@ -236,6 +236,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
     <div class="step"><button id="otMinus" aria-label="One fewer overtime day">−</button><output id="otN">0</output><button id="otPlus" aria-label="One more overtime day">+</button></div></div>
    <div class="chips"><span id="next" style="display:contents"></span><span id="spentLine" style="display:contents"></span></div>
   </div>
+  <div class="card" id="incCard"><h2><span class="ic" data-ic="coin"></span>Income and tax</h2><div class="chips" id="incPick" role="group" aria-label="Income source"></div><div id="incBody"></div></div>
   <div class="card how" id="how"><h2><span class="ic" data-ic="target"></span>How you're doing</h2><div id="howBody"></div></div>
   <div class="card impcard"><button class="primary imp impany"><span class="ic" data-ic="up"></span>Import statements or pay stubs</button><p class="hint impmsg">Bank PDFs, CSVs or screenshots, and pay stub PDFs. Each goes to its own month.</p></div>
   <input type="file" id="anyFile" accept=".pdf,application/pdf,.csv,text/csv,.txt,text/plain,image/*" multiple hidden>
@@ -545,6 +546,23 @@ function bkRows(segs,c){const M=c.month||1,pc=v=>Math.round(v/M*100)+'%',li=(s,c
   if(fold.has(s)){if(done.has('small'))continue;done.add('small');out.push(grp('small','Smaller costs',small));continue}
   out.push(li(s))}
  return out.join('')}
+let incSel='all';
+function taxInfo(){const c=calc(),pc=state.prov,J=Math.max(0,c.grossYear-c.side*12),yr=TODAY.slice(0,4);
+ const sideTx=state.tx.filter(t=>t.kind==='in'&&t.cat==='in_side'&&t.date.startsWith(yr)).reduce((a,t)=>a+t.amt,0),occ=x=>{let d=new Date(x.start+'T12:00'),n=0;for(let i=0;i<400;i++){const k=d.getFullYear();if(k>+yr)break;if(k===+yr)n++;if(x.freq==='monthly')d.setMonth(d.getMonth()+1);else d.setDate(d.getDate()+(x.freq==='weekly'?7:14))}return n},S=(state.side||[]).reduce((a,x)=>a+x.amt*occ(x),0)+sideTx;
+ const e=pc?estTax(pc,J):null,eA=pc&&S?estTax(pc,J+S):e;let wg=0,wd=0,n=0;
+ for(const k of Object.keys(state.pays)){const r=state.pays[k];if(!k.startsWith(yr)||!r)continue;const g=num(r.gross),a=num(r.amt);if(g>0&&a>0&&a<g){wg+=g;wd+=g-a;n++}}
+ const owJ=e?e.tax+e.cpp+e.ei:0,held=n?J*wd/wg:owJ,xt=e&&S?Math.max(0,eA.tax-e.tax):0,cppS=S?Math.max(0,Math.min(J+S,76700)-Math.max(J,3500))*.119:0;
+ return {c,J,S,e,held,owJ,xt,cppS,n,yr,ret:held-owJ-xt-cppS}}
+function renderInc(){const B=$('incBody');if(!B)return;const t=taxInfo(),c=t.c,side=state.side||[];if(incSel!=='all'&&incSel!=='job'&&!side.some(x=>x.id===incSel))incSel='all';
+ const ch=[['all','All'],['job','Job']].concat(side.map(x=>[x.id,x.name]));$('incPick').hidden=!side.length;
+ $('incPick').innerHTML=ch.map(([k,l])=>`<button type="button" class="chip rc" data-k="${esc(k)}" aria-pressed="${k===incSel}">${esc(l)}</button>`).join('');
+ const row=(l,v,sub)=>`<div class="tot${sub?' sub':''}"><span>${esc(l)}</span><span>${esc(v)}</span></div>`,hint=x=>`<p class="hint" style="margin:8px 0 0">${x}</p>`;let h='';
+ if(incSel==='all'){h=row('Job, after tax',money(c.month-c.side)+' a month')+side.map(x=>row(x.name,money(x.amt*SIDEF[x.freq]/12)+' a month',1)).join('')+row('Total',money(c.month)+' a month')}
+ else if(incSel==='job'){h=row('Before tax',money(t.J)+' a year')+(t.e?row('Income tax','−'+money(t.e.tax),1)+row('CPP','−'+money(t.e.cpp),1)+row('EI','−'+money(t.e.ei),1)+row('After tax',money(t.J-t.owJ)+' a year'):hint('Pick your province under Budget, Taken off, to see your tax.'))}
+ else{const x=side.find(y=>y.id===incSel),yr=x.amt*SIDEF[x.freq],e1=state.prov?estTax(state.prov,t.J):null,e2=state.prov?estTax(state.prov,t.J+yr):null,tx=e1&&e2?Math.max(0,e2.tax-e1.tax)+Math.max(0,Math.min(t.J+yr,76700)-Math.max(t.J,3500))*.119:0;
+  h=row('Each time',money(x.amt))+row('A month',money(yr/12),1)+row('A year',money(yr),1)+(tx?row('Tax at tax time','about '+money(tx)+' a year'):'')+hint(tx?'Nothing is taken off side work, so you pay its tax when you file. Setting aside about <b>'+esc(money(x.amt*tx/yr))+'</b> each time covers it.':'Nothing is taken off side work, so you pay its tax when you file.')}
+ if(state.prov){const r=t.ret,big=Math.abs(r)<50;h+=`<div class="tot" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px"><span>${esc(t.yr)} tax return</span><span style="${r>=50?'color:var(--good)':''}">${big?'About even':r>0?'About '+esc(money(r))+' back':'You may owe about '+esc(money(-r))}</span></div>`+hint((t.n?'Based on what your '+t.n+' pay stub'+(t.n>1?'s':'')+' took off compared with the tax on your pay':'Import pay stubs to see what your work takes off. Until then this assumes it takes off the right amount')+(t.S?', plus tax on side work':'')+'. It\'s a rough guess, and things like a tools deduction or RRSP can raise it.')}
+ B.innerHTML=h}
 let xmOpen=false;
 function renderXm(){const L=$('xmList');if(!L)return;if(!$('xmDate').value)$('xmDate').value=TODAY;const a=state.tx.filter(t=>t.kind==='in').sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:0),sh=xmOpen?a:a.slice(0,5);
  const DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],ord=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th'),when=x=>{const dt=new Date(x.start+'T12:00');return x.freq==='monthly'?'every month on the '+ord(dt.getDate()):(x.freq==='biweekly'?'every 2nd ':'every ')+DN[dt.getDay()]};
@@ -552,7 +570,7 @@ function renderXm(){const L=$('xmList');if(!L)return;if(!$('xmDate').value)$('xm
  const srcN=()=>'';
  L.innerHTML=sh.map(t=>`<li data-id="${esc(t.id)}">${bub('in',SAVE)}<span class="d"><span class="dt">${esc(t.desc)}</span><small>${esc(shortDate(t.date)+srcN(t))}</small></span><b class="in">+${esc(money(t.amt))}</b><button class="rm" type="button" aria-label="Delete ${esc(t.desc)}">×</button></li>`).join('');L.hidden=!a.length;
  const b=$('xmAll');b.hidden=a.length<=5;b.textContent=xmOpen?'Show less':'Show all '+a.length}
-function results(){renderXm();syncAuto();
+function results(){renderXm();renderInc();syncAuto();
  const w=calc(state.ot),c=calc(),otTxt=!c.otOK?(c.f==='daily'?'one day\'s pay':'after deductions'):'no overtime';
  $('left').textContent=money(c.left);$('left').classList.toggle('neg',c.left<0);
  $('leftK').textContent=c.left<0?'Short each month':'Left over each month';
@@ -995,6 +1013,7 @@ $('xm').addEventListener('submit',e=>{e.preventDefault();const a=Math.round(num(
 $('xmAll').addEventListener('click',()=>{xmOpen=!xmOpen;renderXm()});
 $('xmSide').addEventListener('click',e=>{const b=e.target.closest('button.rm');if(!b)return;const i=state.side.findIndex(x=>x.id===b.closest('li').dataset.id);if(i<0)return;const it=state.side.splice(i,1)[0];undo={key:'side',it,idx:i};renderSpend();change();toast('Removed '+it.name,1)});
 $('xmList').addEventListener('click',e=>{const b=e.target.closest('button.rm');if(!b)return;const i=state.tx.findIndex(x=>x.id===b.closest('li').dataset.id);if(i<0)return;const it=state.tx.splice(i,1)[0];undo={key:'tx',it,idx:i};renderSpend();change();toast('Deleted '+it.desc,1)});
+$('incPick').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;incSel=b.dataset.k;renderInc()});
 $('cashBtn').addEventListener('click',()=>{$('qaKind').querySelector('[data-v=in]').click();$('qaHead').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('qaAmt').focus({preventScroll:true}),300)});
 $('qa').addEventListener('submit',e=>{e.preventDefault();const a=Math.round(num($('qaAmt').value)*100)/100;
  if(qaK==='in'&&a>0){const date=ISO.test($('qaDate').value)?$('qaDate').value:TODAY,icat=lastIn=state.inCats.some(c=>c.id===$('qaCat').value)?$('qaCat').value:'in_other',desc=$('qaNote').value.trim().slice(0,120)||inName(icat);
