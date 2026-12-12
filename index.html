@@ -4,13 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Budget</title>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" id="mf" href="manifest.json">
 <meta name="theme-color" content="#4fb3e8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Budget">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" id="ati" href="icons/apple-touch-icon.png">
+<link rel="icon" id="fav" href="icons/icon-192.png">
+<script>window.APP_ICONS=[["g","Dollar"],["a","Sky"],["b","Cash"],["c","Coin"],["d","Blue fade"],["e","Orange"],["f","Lightning"],["h","Outline"]];
+window.setAppIcon=function(k){var ok=APP_ICONS.some(function(x){return x[0]===k});if(!ok)k='g';
+document.getElementById('mf').href=k==='g'?'manifest.json':'manifest-'+k+'.json';document.getElementById('ati').href='icons/'+k+'-180.png';document.getElementById('fav').href='icons/'+k+'-192.png';return k};
+try{setAppIcon(localStorage.getItem('budget-icon')||'g')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
@@ -211,6 +215,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
 .primary.imp{display:flex;align-items:center;justify-content:center;gap:8px}.primary.imp svg{font-size:18px}
 .tot .ic{margin-right:6px;opacity:.8}
 .txl li.txh{display:block;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:10px 0 2px;border:0}.txbar{display:flex;gap:8px;margin:0 0 8px}.txbar .linkbtn{margin:0;flex:1}.txbar .linkbtn[hidden],#txRen[hidden]{display:none}
+.appicons{display:flex;flex-wrap:wrap;gap:8px}.appicons button{padding:0;width:54px;height:54px;border-radius:14px;border:3px solid transparent;background:none;min-height:0}.appicons button[aria-pressed=true]{border-color:var(--ink)}.appicons img{width:100%;height:100%;border-radius:11px;display:block}
 </style>
 </head>
 <body>
@@ -341,6 +346,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
    <div class="setrow"><label>Colours</label><div class="swatches" id="styles"></div></div>
    <div class="setrow"><label>Light or dark</label><div class="seg" id="modes"><button data-v="">Auto</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div>
    <div class="setrow"><label>Open on</label><div class="seg" id="starts"><button data-v="p-sum">Summary</button><button data-v="p-cal">Calendar</button></div></div>
+   <div class="setrow"><label>App icon</label><div class="appicons" id="appIcons"></div><p class="hint" style="margin:6px 0 0">The new icon shows on your home screen after you remove the app and add it again.</p></div>
   </div>
   <div class="card">
    <h2><span class="ic" data-ic="user"></span>Your account</h2>
@@ -1130,6 +1136,10 @@ function listen(){try{if(!dbRef||typeof dbRef.onSnapshot!=='function'||listen.on
   }catch(e){if(cur===u.uid)sync(e&&e.code==='permission-denied'?'Saved on this device. Your account said no, so check the Firestore rules':'Saved on this device for now')}
  });
 })();
+
+(()=>{const box=$('appIcons');if(!box)return;let cur='g';try{cur=localStorage.getItem('budget-icon')||'g'}catch(e){}
+ const draw=()=>{box.innerHTML=APP_ICONS.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===cur}" aria-label="${n} icon"><img src="icons/${k}-192.png" alt=""></button>`).join('')};draw();
+ box.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;cur=setAppIcon(b.dataset.k);try{localStorage.setItem('budget-icon',cur)}catch(e){}draw();toast('Icon changed. Remove the app from your home screen and add it again to see it')})})();
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
