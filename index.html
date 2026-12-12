@@ -269,7 +269,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
    <div class="payrow"><label for="freqCal">Paid</label><select id="freqCal" class="freq"></select><input type="date" id="anchorCal" class="anchor" aria-label="A payday"></div>
    <p class="hint" id="payHint" style="margin:-4px 0 10px"></p>
    <div class="cal" id="cal"></div>
-   <div class="key2"><span><i style="background:var(--acc)"></i>Payday</span><span><i style="background:#3b9ede"></i>Bill</span><span><i style="background:#2fbf71"></i>Savings</span></div>
+   <div class="key2"><span><i style="background:var(--acc)"></i>Payday</span><span><i style="background:#3b9ede"></i>Bill</span><span><i style="background:#2fbf71"></i>Savings</span><span><i style="background:var(--muted)"></i>Spent</span></div>
    <div class="calsum" id="calSum"></div>
   </div>
   <div class="card sheet" id="sheet"></div>
@@ -711,11 +711,11 @@ function renderCal(){syncAnchor();
  $('calTitle').textContent=new Date(calY,calM,1).toLocaleDateString('en-CA',{month:'long',year:'numeric'});
  const first=new Date(calY,calM,1).getDay(),L=dim(calY,calM);let h=['S','M','T','W','T','F','S'].map(w=>`<div class="wd" aria-hidden="true">${w}</div>`).join('');
  for(let i=0;i<first;i++)h+='<button class="out" tabindex="-1" aria-hidden="true"></button>';
- let payN=0,payT=0;const c=calc();
- for(let d=1;d<=L;d++){const iso=isoOf(calY,calM,d),pay=isPay(iso),bills=billsOn(calY,calM,d),got=paidOn(iso);
+ let payN=0,payT=0;const c=calc(),pre=isoOf(calY,calM,1).slice(0,8),bought={};for(const t of state.tx){if(t.kind==='in'||t.cat==='skip'||!(t.amt>0)||!t.date.startsWith(pre))continue;bought[t.date]=(bought[t.date]||0)+1}
+ for(let d=1;d<=L;d++){const iso=isoOf(calY,calM,d),pay=isPay(iso),bills=billsOn(calY,calM,d),got=paidOn(iso),nb=bought[iso]||0;
   if(pay){payN++;payT+=got??expectedOn(iso).v}
-  let k=0;const dots=bills.slice(0,3).map(b=>`<i style="background:${b.save?SAVE:'#3b9ede'}"></i>`).join('');
-  const lab=longDate(iso)+(pay?', payday':'')+(bills.length?', '+bills.length+' bill'+(bills.length>1?'s':''):'');
+  let k=0;const dots=bills.slice(0,3).map(b=>`<i style="background:${b.save?SAVE:'#3b9ede'}"></i>`).join('')+(nb?'<i style="background:var(--muted)"></i>':'');
+  const lab=longDate(iso)+(pay?', payday':'')+(bills.length?', '+bills.length+' bill'+(bills.length>1?'s':''):'')+(nb?', '+nb+' bought':'');
   h+=`<button data-d="${iso}" class="${pay?'pay ':''}${got!=null?'got ':''}${iso===TODAY?'today ':''}${iso===sel?'sel':''}" aria-label="${esc(lab)}" aria-pressed="${iso===sel}">${d}<span class="dots">${dots}</span></button>`}
  $('cal').innerHTML=h;
  $('calSum').innerHTML=`<div><small>Pay after tax, ${payN} payday${payN===1?'':'s'}</small><b>${esc(money(payT))}</b></div><div><small>Costs</small><b>${esc(money(c.costs))}</b></div><div><small>Left over</small><b style="color:${payT-c.costs<0?'var(--neg)':'inherit'}">${esc(money(payT-c.costs))}</b></div>`;
@@ -731,7 +731,8 @@ function renderSheet(){
   <div><label for="sNote">Note</label><input id="sNote" value="${esc(r.note)}" placeholder="Stat holiday, bonus, short week…" autocomplete="off"></div></div>
   <p class="diff" id="sDiff"></p>`}
  if(bills.length)h+=`<h2 style="margin-top:12px">Coming out</h2>`+bills.map(b=>`<div class="billrow"><span style="display:flex;align-items:center;gap:10px">${catBub(b.id)}${esc(b.name||'Cost')}</span><b>${esc(money(num(b.amt)))}</b></div>`).join('');
- if(!pay&&!bills.length)h+='<p class="hint" style="margin-top:0">No payday or bills on this day.</p>';
+ const bt=state.tx.filter(t=>t.date===sel&&t.kind!=='in'&&t.cat!=='skip'&&t.amt>0);if(bt.length)h+=`<h2 style="margin-top:12px">You spent <span style="font-weight:500;color:var(--muted)">${esc(money(bt.reduce((a,t)=>a+t.amt,0)))}</span></h2>`+bt.map(t=>`<div class="billrow"><span style="display:flex;flex-direction:column;min-width:0"><span style="overflow-wrap:anywhere">${esc(t.desc||'Purchase')}</span><small style="color:var(--muted)">${esc(catName(t.cat))}</small></span><b>${esc(money(t.amt))}</b></div>`).join('');
+ if(!pay&&!bills.length&&!bt.length)h+='<p class="hint" style="margin-top:0">No payday, bills or spending on this day.</p>';
  $('sheet').innerHTML=h;
  if(pay){const up=()=>{const r={amt:$('sAmt').value,gross:$('sGross').value,ot:$('sOt').value,note:$('sNote').value};
    if(!r.amt&&!r.gross&&!r.ot&&!r.note)delete state.pays[sel];else state.pays[sel]=r;
