@@ -263,7 +263,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
    <div class="stubfix" id="stubFix" hidden><p id="stubFixT"></p><button class="primary" id="stubUse">Use these</button></div></div>
  </section>
  <section class="panel" id="p-spend" aria-label="Spending">
-  <div class="card impcard"><button id="impBtn" class="primary imp impany"><span class="ic" data-ic="up"></span>Import statements or pay stubs</button><p class="hint impmsg" id="impMsg">Bank PDFs, CSVs or screenshots, and pay stub PDFs. Each goes to its own month.</p></div>
+  <div class="card impcard"><button id="impBtn" class="primary imp impany"><span class="ic" data-ic="up"></span>Import statements or pay stubs</button><p class="hint impmsg" id="impMsg">Bank PDFs, CSVs or screenshots, and pay stub PDFs. Each goes to its own month.</p><button class="linkbtn" id="cashBtn" type="button" style="width:100%;margin-top:6px"><span class="ic" data-ic="plus"></span> Add cash or money you got</button></div>
   <div class="card">
    <div class="calhead"><button id="spPrev" aria-label="Previous month">‹</button><h2 id="spTitle">Month</h2><button id="spNext" aria-label="Next month">›</button></div>
    <button class="linkbtn" id="spToday" style="margin:0 0 8px;width:100%" hidden>Back to this month</button>
@@ -274,8 +274,8 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
    <div id="rollPick" hidden><p class="hint" style="margin:8px 0 0">Tap to choose which ones carry over. Bills and savings start off.</p><div class="chips" id="rollChips"></div></div>
   </div>
   <div class="card">
-   <h2><span class="ic" data-ic="plus"></span>Add money</h2>
-   <div class="seg" id="qaKind" role="group" aria-label="Money out or in" style="margin-bottom:10px"><button type="button" data-v="out" aria-pressed="true">Spent</button><button type="button" data-v="in" aria-pressed="false">Got money</button></div>
+   <h2 id="qaHead"><span class="ic" data-ic="plus"></span>Add by hand</h2>
+   <div class="seg" id="qaKind" role="group" aria-label="Money out or in" style="margin-bottom:10px"><button type="button" data-v="out" aria-pressed="true">Spent</button><button type="button" data-v="in" aria-pressed="false">Got cash or money</button></div>
    <form id="qa" class="qa" novalidate>
     <div class="fields">
      <div><label for="qaAmt">Amount</label><div class="money"><input id="qaAmt" inputmode="decimal" autocomplete="off" placeholder="0.00"></div></div>
@@ -948,11 +948,12 @@ $('stubUse').addEventListener('click',()=>{if(!stubDeds)return;state.prov='';
 $('spToday').addEventListener('click',()=>{spY=+TODAY.slice(0,4);spM=+TODAY.slice(5,7)-1;renderSpend()});
 let qaK='out';
 $('qaKind').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;qaK=b.dataset.v;for(const x of $('qaKind').children)x.setAttribute('aria-pressed',String(x===b));
- const inn=qaK==='in';$('qaCatBox').hidden=inn;$('qaNote').placeholder=inn?'Birthday, sold something…':'Lunch, parts…';$('qaNote').previousElementSibling.textContent=inn?'From':'What for';$('qaGo').textContent=inn?'Add money in':'Add purchase'});
+ const inn=qaK==='in';$('qaCatBox').hidden=inn;$('qaNote').placeholder=inn?'Trade-in, birthday, sold something…':'Lunch, parts…';$('qaNote').previousElementSibling.textContent=inn?'From':'What for';$('qaGo').textContent=inn?'Add money in':'Add purchase'});
+$('cashBtn').addEventListener('click',()=>{$('qaKind').querySelector('[data-v=in]').click();$('qaHead').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('qaAmt').focus({preventScroll:true}),300)});
 $('qa').addEventListener('submit',e=>{e.preventDefault();const a=Math.round(num($('qaAmt').value)*100)/100;
  if(qaK==='in'&&a>0){const date=ISO.test($('qaDate').value)?$('qaDate').value:TODAY,desc=$('qaNote').value.trim().slice(0,120)||'Extra money';
   state.tx.push({id:uid(),date,desc,amt:a,cat:'income',src:'manual',kind:'in'});state.tx.sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0);
-  $('qaAmt').value='';$('qaNote').value='';spY=+date.slice(0,4);spM=+date.slice(5,7)-1;renderSpend();save();toast('Added '+money(a)+' coming in');return}
+  $('qaAmt').value='';$('qaNote').value='';spY=+date.slice(0,4);spM=+date.slice(5,7)-1;renderSpend();save();toast('Added '+money(a)+' coming in. It adds to what you have to spend this month');return}
  if(!(a>0)){$('qaAmt').focus();$('impMsg').textContent='Type an amount first.';return}
  const date=ISO.test($('qaDate').value)?$('qaDate').value:TODAY,cat=lastCat=$('qaCat').value||'other',desc=$('qaNote').value.trim().slice(0,120)||catName(cat);
  state.tx.push({id:uid(),date,desc,amt:a,cat,src:'manual'});state.tx.sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0);
