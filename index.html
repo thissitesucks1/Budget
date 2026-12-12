@@ -525,7 +525,7 @@ const ISO=/^\d{4}-\d{2}-\d{2}$/;
 const cleanPays=p=>{const o={};if(p&&typeof p==='object')for(const k of Object.keys(p).slice(-400)){const r=p[k];if(ISO.test(k)&&r&&typeof r==='object')o[k]={amt:String(r.amt??'').slice(0,20),gross:String(r.gross??'').slice(0,20),ot:String(r.ot??'').slice(0,4),note:String(r.note??'').slice(0,200)}}return o};
 const STY=['sky','forest','graphite','berry','sunrise'];
 const cleanLook=l=>({style:STY.includes(l&&l.style)?l.style:'sky',mode:['light','dark'].includes(l&&l.mode)?l.mode:'',start:(l&&l.start)==='p-cal'?'p-cal':'p-sum'});
-const CARDSUM=/previous (account |statement )?balance|purchases (&|and) (other )?(debits|charges)|payments (&|and) (other )?credits|^\d{6,} (interest|fees|cash advances?)\b|^cash advances?$|^(interest|fees)( charged)?$|points balance|total (interest|fees)/i;
+const CARDSUM=/previous (account |statement )?balance|purchases (&|and) (other )?(debits|charges)|payments (&|and) (other )?credits|^\d{6,} (interest|fees|cash advances?)\b|^cash advances?$|^(interest|fees)( charged)?$|points balance|total (interest|fees)|\bp\. ?o\.? ?box\b|new balance|total account balance|minimum payment|payment due|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2}, \d{4}\b/i;
 const PAYMENT=/payment\s*-?\s*thank|payment received|paiement|^payment$|autopay|pre-?authori[sz]ed payment|payment from/i;
 const XFER=/transfer to (deposit|savings?|chequing|checking|tfsa|rrsp)|to deposit account|between (my )?accounts|^online (banking )?transfer|^(internet|telephone|mobile) (banking )?transfer|credit card payment|(visa|mastercard|amex|card) payment|payment to (visa|mastercard|amex|card)/i;
 const cleanTx=a=>Array.isArray(a)?a.slice(-1200).filter(t=>t&&ISO.test(t.date||'')&&isFinite(+t.amt)&&!(t.src==='bank'&&(+t.amt===0||CARDSUM.test(String(t.desc||''))))).map(t=>({id:String(t.id||uid()).slice(0,40),date:t.date,desc:String(t.desc||'').slice(0,120),amt:Math.round(+t.amt*100)/100,cat:(c=>c==='other'&&t.kind!=='in'&&XFER.test(String(t.desc||''))?'skip':c)(String(t.cat||'other').slice(0,40)),src:t.src==='bank'?'bank':'manual',...(t.pic&&t.src==='bank'?{pic:1}:{}),...(t.kind==='in'?{kind:'in'}:{})})):[];
@@ -867,7 +867,7 @@ function sdate(s){let m;s=s.trim();
  if(m=s.match(/^(\d{1,2})\s?([A-Za-z]{3})[a-z]*\.?(?:,?\s(\d{4}))?\b\s*/i)){const mo=MON[m[2].toLowerCase()];if(mo&&+m[1]<=31)return {y:m[3]?+m[3]:0,m:mo,d:+m[1],n:m[0].length}}
  if(m=s.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b\s*/)){let a=+m[1],b=+m[2],y=m[3]?+m[3]:0;if(y&&y<100)y+=2000;if(a>12)[a,b]=[b,a];if(a>=1&&a<=12&&b>=1&&b<=31)return {y,m:a,d:b,n:m[0].length}}
  return null}
-const SKIP=/opening balance|closing balance|balance forward|previous (statement )?balance|new balance|^total|sub-?total|minimum payment|payment due|credit limit|available credit|interest rate/i;
+const SKIP=/opening balance|closing balance|balance forward|previous (statement )?balance|new balance|^total|sub-?total|minimum payment|payment due|credit limit|available credit|interest rate|\bp\. ?o\.? ?box\b/i;
 const INCOME=/deposit|payroll|direct dep|interest paid|payment - thank|payment thank|paiement|payment received|refund|return|reversal|transfer from/i;
 function parseStatement(pages){
  const lines=pdfLines(pages),all=lines.map(l=>l.toks.map(t=>t.s).join(' ')).join('\n');
