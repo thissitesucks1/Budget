@@ -74,6 +74,7 @@ h2{font-size:20px;font-weight:600;margin:0 0 10px;line-height:1.15}
 .bk .a{font-weight:600;font-variant-numeric:tabular-nums}
 .bk .p{color:var(--muted);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
 .bk .lo .a{color:var(--accink)}
+.bk li.grp{cursor:pointer}.bk .n small{color:var(--muted);font-size:12px;font-weight:400;margin-left:6px}.bk li.sub{padding-left:22px;font-size:14px}.bk li.sub .cb{width:26px;height:26px;font-size:14px}
 .mini{display:flex;justify-content:space-between;gap:12px;background:var(--band);color:var(--bandink);padding:8px 16px;position:sticky;top:0;z-index:5}
 .mini[hidden]{display:none}.mini div{line-height:1.2}.mini small{display:block;font-size:12px;font-weight:500}.mini b{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
 .mini .mg{font-weight:400;opacity:.85;margin-top:1px}.mini .neg{color:light-dark(#7a1408,#ffb4a8)}
@@ -179,7 +180,7 @@ nav.tabs button[aria-selected=true]{color:var(--ink);background:light-dark(#e6f3
 .seg button{flex:1;border:0;min-height:40px;background:transparent}
 .seg button[aria-pressed=true]{background:var(--band);color:var(--bandink);font-weight:600}
 .setrow{margin-top:14px}.setrow>label{margin-bottom:6px}
-.bk{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.bk .add{flex:1;margin:0}#bkText{width:100%;margin-top:10px;font:13px/1.4 ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink)}
+.bkp{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.bkp .add{flex:1;margin:0}#bkText{width:100%;margin-top:10px;font:13px/1.4 ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink)}
 .sharebox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
 claude-share{display:inline-flex}
 .cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.cardhead h2{margin:0}
@@ -354,8 +355,8 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
    <div id="authOut" class="bk"><button class="primary" id="signIn" type="button">Sign in with Google</button></div>
    <div id="authIn" class="bk" hidden><p class="hint" id="who" style="margin:0;flex:1"></p><button class="add" id="signOut" type="button">Sign out</button></div>
    <p class="hint" id="authHint">Sign in to keep your budget in your Google account, on any phone or computer. Everyone who signs in gets their own budget.</p>
-   <div class="bk"><button class="add" id="bkCopy" type="button">Copy a backup</button><button class="add" id="bkOpen" type="button">Restore a backup</button></div>
-   <form id="bkForm" hidden><textarea id="bkText" rows="4" placeholder="Paste a backup here" aria-label="Backup to restore"></textarea><p class="hint">This replaces everything in the app with the backup.</p><div class="bk"><button class="primary" type="submit">Restore</button><button class="add" type="button" id="bkCancel">Cancel</button></div></form>
+   <div class="bkp"><button class="add" id="bkCopy" type="button">Copy a backup</button><button class="add" id="bkOpen" type="button">Restore a backup</button></div>
+   <form id="bkForm" hidden><textarea id="bkText" rows="4" placeholder="Paste a backup here" aria-label="Backup to restore"></textarea><p class="hint">This replaces everything in the app with the backup.</p><div class="bkp"><button class="primary" type="submit">Restore</button><button class="add" type="button" id="bkCancel">Cancel</button></div></form>
    <p class="hint">A backup is all your numbers as text. Paste it into another copy of the app to move them over.</p>
   </div>
   <div class="card wrapcards">
@@ -516,6 +517,16 @@ function calc(otm){
  const oneA=oneAvg(),left=month-costs-oneA,yearSave=left*12+saveM*12;
  return {oneA,sal,f,ppy,otOK,I,h,d,om,off,t,gross,grossPay,grossYear,grossMonth,dedPay,bi,ot1,pay,month,yearly,costs,saveM,left,yearSave};
 }
+const openB=new Set();
+function bkRows(segs,c){const M=c.month||1,pc=v=>Math.round(v/M*100)+'%',li=(s,cls)=>`<li class="${cls||''}${s.lo?' lo':''}">${bub(s.i,s.col)}<span class="n">${esc(s.n)}</span><span class="a">${esc(money(s.v))}</span><span class="p">${pc(s.v)}</span></li>`;
+ const small=segs.filter(s=>!s.g&&!s.s&&!s.lo&&s.n!=='One-time (average)'&&s.v/M<0.03),fold=small.length>=2?new Set(small):new Set(),done=new Set(),out=[];
+ const grp=(key,name,list)=>{const op=openB.has(key),v=list.reduce((a,s)=>a+s.v,0);
+  return `<li class="grp" data-b="${esc(key)}" role="button" tabindex="0" aria-expanded="${op}" aria-label="${esc(name)}, ${esc(money(v))}. ${op?'Hide':'Show'} what's in it">${bub(list[0].i,list[0].col)}<span class="n">${esc(name)}<small>${list.length} ${op?'▴':'▾'}</small></span><span class="a">${esc(money(v))}</span><span class="p">${pc(v)}</span></li>`+(op?list.map(s=>li(s,'sub')).join(''):'')};
+ for(const s of segs){
+  if(s.g){if(done.has(s.g))continue;done.add(s.g);const list=segs.filter(x=>x.g===s.g),g=state.groups.find(x=>x.id===s.g);out.push(list.length>1?grp('g:'+s.g,g&&g.name||'Group',list):li(s));continue}
+  if(fold.has(s)){if(done.has('small'))continue;done.add('small');out.push(grp('small','Smaller costs',small));continue}
+  out.push(li(s))}
+ return out.join('')}
 function results(){syncAuto();
  const w=calc(state.ot),c=calc(),otTxt=!c.otOK?(c.f==='daily'?'one day\'s pay':'after deductions'):'no overtime';
  $('left').textContent=money(c.left);$('left').classList.toggle('neg',c.left<0);
@@ -529,11 +540,11 @@ function results(){syncAuto();
  $('mLeft').textContent=money(c.left);$('mLeft').classList.toggle('neg',c.left<0);$('mPay').textContent=money(c.pay);
  $('mPayL').textContent=c.f==='daily'?'Each day':'Each pay';$('mGross').textContent=money(c.grossPay)+' before tax';
  const total=Math.max(c.month,c.costs)||1;let k=0;
- const segs=state.items.filter(i=>mAmt(i)>0).map(i=>({n:i.name||'Cost',v:mAmt(i),col:i.save?SAVE:PAL[(k++)%PAL.length],s:i.save,i:catIcon(i.id,i.name,i.save)}));
+ const segs=state.items.filter(i=>mAmt(i)>0).map(i=>({n:i.name||'Cost',v:mAmt(i),col:i.save?SAVE:PAL[(k++)%PAL.length],s:i.save,i:catIcon(i.id,i.name,i.save),g:gOf(i)}));
  if(c.oneA>0)segs.push({n:'One-time (average)',v:c.oneA,col:'#e0a458',i:'cart'});
  if(c.left>0)segs.push({n:'Left over',v:c.left,col:LEFT,lo:true,i:'wallet'});
  $('bar').innerHTML=segs.map(s=>`<span style="width:${s.v/total*100}%;background:${s.col}"></span>`).join('');
- $('bk').innerHTML=segs.map(s=>`<li class="${s.lo?'lo':''}">${bub(s.i,s.col)}<span class="n">${esc(s.n)}</span><span class="a">${esc(money(s.v))}</span><span class="p">${Math.round(s.v/(c.month||1)*100)}%</span></li>`).join('')+(c.left<0?`<li>${bub('alert','var(--neg)')}<span class="n" style="color:var(--neg)">Short</span><span class="a" style="color:var(--neg)">${esc(money(c.left))}</span><span class="p"></span></li>`:'');
+ $('bk').innerHTML=bkRows(segs,c)+(c.left<0?`<li>${bub('alert','var(--neg)')}<span class="n" style="color:var(--neg)">Short</span><span class="a" style="color:var(--neg)">${esc(money(c.left))}</span><span class="p"></span></li>`:'');
  {const h=onceHist(),b=$('oneAvgBtn');b.setAttribute('aria-pressed',String(!!state.onceAvg));b.disabled=!h.n&&!state.onceAvg;$('oneAvgS').textContent=h.n?'About '+money(h.avg)+' a month, from your last '+(h.n===1?'month':h.n+' months')+' of purchases':'Import a past month of statements to use this'}
  $('costTot').textContent=money(c.costs);
  $('gross').textContent=money(c.gross);$('net').textContent=money(c.bi);
@@ -1071,6 +1082,7 @@ $('groups').addEventListener('click',e=>{const li=e.target.closest('li[data-id]'
  const rm=e.target.closest('button.rm');if(rm){state.groups=state.groups.filter(x=>x!==g);for(const i of state.items)if(i.grp===g.id)delete i.grp;openG.delete(g.id);renderGroups();renderSpend();save();toast('Removed '+(g.name||'the group')+'. Its categories are on their own again');return}
  const b=e.target.closest('.rc');if(!b)return;const it=state.items.find(i=>i.id===b.dataset.i);if(!it)return;const was=gOf(it),from=was&&was!==g.id?state.groups.find(x=>x.id===was):null;
  if(it.grp===g.id)delete it.grp;else it.grp=g.id;grpChips();renderSpend();save();toast(it.grp===g.id?(it.name||'It')+' is now in '+(g.name||'this group')+(from?', out of '+(from.name||'the other group'):''):(it.name||'It')+' is out of '+(g.name||'the group'))});
+{const tg=e=>{const r=e.target.closest('[data-b]');if(!r)return;if(e.type==='keydown'){if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault()}const k=r.dataset.b;openB.has(k)?openB.delete(k):openB.add(k);results();const n=[...$('bk').querySelectorAll('[data-b]')].find(x=>x.dataset.b===k);if(n&&e.type==='keydown')n.focus()};$('bk').addEventListener('click',tg);$('bk').addEventListener('keydown',tg)}
 $('bkCopy').addEventListener('click',async()=>{const t=JSON.stringify(state);try{await navigator.clipboard.writeText(t);toast('Backup copied. Paste it into the other app under Restore a backup')}catch(e){$('bkForm').hidden=false;$('bkText').value=t;$('bkText').select();toast('Copy the text in the box to keep your backup')}});
 $('bkOpen').addEventListener('click',()=>{$('bkForm').hidden=false;$('bkText').value='';$('bkText').focus()});
 $('bkCancel').addEventListener('click',()=>{$('bkForm').hidden=true});
