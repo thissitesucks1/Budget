@@ -217,7 +217,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
 .tot .ic{margin-right:6px;opacity:.8}
 .txl li.txh{display:block;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:10px 0 2px;border:0}.txbar{display:flex;gap:8px;margin:0 0 8px}.txbar .linkbtn{margin:0;flex:1}.txbar .linkbtn[hidden],#txRen[hidden]{display:none}
 .appicons{display:flex;flex-wrap:wrap;gap:8px}.appicons button{padding:0;width:54px;height:54px;border-radius:14px;border:3px solid transparent;background:none;min-height:0}.appicons button[aria-pressed=true]{border-color:var(--ink)}.appicons img{width:100%;height:100%;border-radius:11px;display:block}
-.devtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.devtiles span{background:var(--soft,rgba(127,127,127,.1));border-radius:12px;padding:10px;display:flex;flex-direction:column}.devtiles small{color:var(--muted);font-size:12px}.devtiles b{font-size:24px}.devl li{display:flex;justify-content:space-between;align-items:center;gap:8px}.devl small{display:block;color:var(--muted);font-size:12px}#devRules{width:100%;font:12px ui-monospace,monospace;box-sizing:border-box}.devsteps{padding-left:20px;margin:8px 0}
+.devtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.devtiles span{background:var(--soft,rgba(127,127,127,.1));border-radius:12px;padding:10px;display:flex;flex-direction:column}.devtiles small{color:var(--muted);font-size:12px}.devtiles b{font-size:24px}.devl li{display:flex;justify-content:space-between;align-items:center;gap:8px}.devl small{display:block;color:var(--muted);font-size:12px}.devh{font-size:16px;margin:18px 0 6px}.devcode{display:flex;gap:8px;align-items:center;margin-top:8px}.devcode b{font:600 20px ui-monospace,monospace;letter-spacing:.08em;flex:1}.devcode input{flex:1}.devcode[hidden]{display:none}.devl .devok{min-height:36px;padding:6px 12px;font-size:14px}
 </style>
 </head>
 <body>
@@ -387,6 +387,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
    <div id="authOut" class="bk"><button class="primary" id="signIn" type="button">Sign in with Google</button></div>
    <div id="authIn" class="bk" hidden><p class="hint" id="who" style="margin:0;flex:1"></p><button class="add" id="signOut" type="button">Sign out</button></div>
    <div id="devRow" class="bk" hidden><button class="add" id="devBtn" type="button">Developer</button></div>
+   <div id="devCodeBox" hidden><button class="linkbtn" id="devCodeOpen" type="button">Have a developer code?</button><form id="devCodeF" class="devcode" hidden><input id="devCodeIn" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="Code" aria-label="Developer code"><button class="primary" type="submit">Use</button></form><p class="hint" id="devWait" hidden>Your developer code is in. Developer turns on once the owner approves you.</p></div>
    <p class="hint" id="authHint">Sign in to keep your budget in your Google account, on any phone or computer. Everyone who signs in gets their own budget.</p>
    <div class="bkp"><button class="add" id="bkCopy" type="button">Copy a backup</button><button class="add" id="bkOpen" type="button">Restore a backup</button></div>
    <form id="bkForm" hidden><textarea id="bkText" rows="4" placeholder="Paste a backup here" aria-label="Backup to restore"></textarea><p class="hint">This replaces everything in the app with the backup.</p><div class="bkp"><button class="primary" type="submit">Restore</button><button class="add" type="button" id="bkCancel">Cancel</button></div></form>
@@ -1273,34 +1274,63 @@ function listen(){try{if(!dbRef||typeof dbRef.onSnapshot!=='function'||listen.on
  $('signOut').addEventListener('click',()=>{auth.signOut().catch(()=>{})});
 
  // usage counts: each signed-in person adds today's date to stats/{uid}, no names or budget numbers
- const devRow=$('devRow'),devCard=$('devCard'),devBody=$('devBody');let isDev=false,devUid='';
+ const devRow=$('devRow'),devCard=$('devCard'),devBody=$('devBody'),dcBox=$('devCodeBox');let isDev=false,isOwner=false,isWait=false,devUid='',devName='';
  const RULES=id=>`rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner() { return signedIn() && request.auth.uid == '${id}'; }
+    function me() { return /databases/$(database)/documents/admins/$(request.auth.uid); }
+    function isDev() { return isOwner() || (signedIn() && exists(me()) && get(me()).data.ok == true); }
+    function invite(code) { return /databases/$(database)/documents/invites/$(code); }
     match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if signedIn() && request.auth.uid == uid;
     }
     match /stats/{uid} {
-      allow create, update: if request.auth != null && request.auth.uid == uid
+      allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['l', 'd', 'v']);
-      allow read: if request.auth != null && request.auth.uid == '${id}';
+      allow read: if isDev();
     }
     match /admin/{doc} {
-      allow read: if request.auth != null && request.auth.uid == '${id}';
+      allow read: if isOwner();
+    }
+    match /invites/{code} {
+      allow create: if isOwner() && request.resource.data.keys().hasOnly(['exp']);
+      allow read: if isOwner();
+      allow delete: if isOwner() || (signedIn()
+        && getAfter(/databases/$(database)/documents/admins/$(request.auth.uid)).data.code == code);
+    }
+    match /admins/{uid} {
+      allow read: if isOwner() || (signedIn() && request.auth.uid == uid);
+      allow delete: if isOwner() || (signedIn() && request.auth.uid == uid);
+      allow update: if isOwner() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok']);
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['code', 'name', 'at', 'ok'])
+        && request.resource.data.ok == false
+        && exists(invite(request.resource.data.code))
+        && get(invite(request.resource.data.code)).data.exp > request.time.toMillis()
+        && !existsAfter(invite(request.resource.data.code));
     }
   }
 }`;
  const track=u=>{const k=K+'-seen-'+u.uid;try{if(localStorage.getItem(k)===TODAY)return}catch(e){}
   try{const FV=firebase.firestore.FieldValue;fs.doc('stats/'+u.uid).set({l:TODAY,d:FV.arrayUnion(TODAY),v:1},{merge:true}).then(()=>{try{localStorage.setItem(k,TODAY)}catch(e){}}).catch(()=>{})}catch(e){}};
- const checkDev=u=>{try{fs.doc('admin/check').get().then(()=>{if(cur!==u.uid)return;isDev=true;devRow.hidden=false}).catch(()=>{})}catch(e){}};
+ const showDev=()=>{devRow.hidden=!isDev;dcBox.hidden=isDev||!devUid;$('devCodeOpen').hidden=isWait;$('devWait').hidden=!isWait;if(isWait)$('devCodeF').hidden=true};
+ const checkDev=async u=>{let o=false,d=false;
+  try{await fs.doc('admin/check').get();o=true}catch(e){}
+  let w=false,n=0;if(!o){try{const s=await fs.doc('admins/'+u.uid).get();if(s.exists){const x=s.data()||{};d=x.ok===true;w=!d}}catch(e){}}
+  else{try{n=(await fs.collection('admins').get()).docs.filter(x=>(x.data()||{}).ok!==true).length}catch(e){}}
+  if(cur!==u.uid)return;isOwner=o;isDev=o||d;isWait=w;showDev();setBadge(n);if(!isDev){devCard.hidden=true;devBody.innerHTML=''}};
+ const setBadge=n=>{$('devBtn').textContent='Developer'+(n?' · '+n+' waiting for you':'')};
  const copy=(t,msg)=>{try{navigator.clipboard.writeText(t).then(()=>toast(msg),()=>toast('Couldn\'t copy. Press and hold to copy it instead'))}catch(e){toast('Couldn\'t copy. Press and hold to copy it instead')}};
- const setupView=()=>{devBody.innerHTML=`<p class="hint" style="margin-top:0">Dev mode isn't set up yet. Once it is, only your Google account can open it. Other people never see the button.</p>
-<ol class="hint devsteps"><li>Copy the rules below.</li><li>Open the Firebase console, then Firestore Database, then the Rules tab.</li><li>Replace what's there with the copied rules and press Publish.</li><li>Reload this page. A Developer button shows here, only for you.</li></ol>
-<textarea id="devRules" rows="6" readonly aria-label="Firestore rules">${esc(RULES(devUid))}</textarea><div class="bkp"><button class="primary" id="devCopy" type="button">Copy the rules</button></div>
-<p class="hint">Your rules have your user id in them. People only start being counted after you publish.</p>`;
-  $('devCopy').addEventListener('click',()=>copy(RULES(devUid),'Rules copied'))};
+ const CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',mkCode=()=>{const a=new Uint32Array(8);crypto.getRandomValues(a);return [...a].map(v=>CH[v%CH.length]).join('')};
+ const ruleNote=()=>`<p class="hint">Your Firestore rules need an update for this. Copy them, paste them in the Rules tab in Firebase, and press Publish.</p><div class="bkp"><button class="add" data-dv="rules" type="button">Copy the rules</button></div>`;
+ const ownerView=async()=>{const box=$('devOwn');if(!box||!isOwner)return;let list=null;
+  try{list=(await fs.collection('admins').get()).docs.map(d=>({id:d.id,...d.data()}))}catch(e){}
+  box.innerHTML=`<h3 class="devh">Give someone dev</h3><p class="hint" style="margin-top:0">Make a code and send it to them. They type it in Settings under their account, then you approve them here. Each code works once, for 7 days.</p><div class="bkp"><button class="primary" data-dv="make" type="button">Make a code</button></div><div id="devNew"></div>`+
+   (list===null?ruleNote():list.length?`<ul class="list devl">${list.sort((a,b)=>(a.ok===true)-(b.ok===true)).map(a=>{const dt=a.at?(d=>shortDate(isoOf(d.getFullYear(),d.getMonth(),d.getDate())))(new Date(a.at)):'',ok=a.ok===true;return `<li data-u="${esc(a.id)}"><span>${esc(a.name||'Someone')}<small>${esc(ok?'Has dev':'Used a code '+dt+', waiting for you')}</small></span>${ok?'':`<button class="primary devok" type="button" data-dv="ok">Approve</button>`}<button class="rm" type="button" data-dv="rm" aria-label="${ok?'Remove dev from':'Say no to'} ${esc(a.name||'this person')}">×</button></li>`}).join('')}</ul>`:'<p class="hint">Nobody else has dev yet.</p>');setBadge(list?list.filter(a=>a.ok!==true).length:0)};
  const statsView=async()=>{devBody.innerHTML='<p class="hint" style="margin-top:0">Loading…</p>';let docs;
-  try{docs=(await fs.collection('stats').get()).docs.map(d=>d.data()).filter(x=>x&&Array.isArray(x.d))}catch(e){devBody.innerHTML='<p class="hint" style="margin-top:0">Couldn\'t load the numbers. Check that the rules are published, then try again.</p>';return}
+  try{docs=(await fs.collection('stats').get()).docs.map(d=>d.data()).filter(x=>x&&Array.isArray(x.d))}catch(e){devBody.innerHTML='<p class="hint" style="margin-top:0">Couldn\'t load the numbers. Try again in a moment.</p>'+(isOwner?ruleNote():'');return}
   const p=TODAY.split('-').map(Number),day=s=>{const a=String(s).split('-').map(Number);return new Date(a[0],a[1]-1,a[2]).getTime()},t=day(TODAY),ago=s=>Math.round((t-day(s))/864e5);
   const inLast=(x,n)=>x.d.filter(s=>{const a=ago(s);return a>=0&&a<n}),cnt=f=>docs.filter(f).length;
   const today=cnt(x=>x.d.includes(TODAY)),wk=cnt(x=>inLast(x,7).length),mo=cnt(x=>inLast(x,30).length),reg=cnt(x=>inLast(x,30).length>=4),nw=cnt(x=>{const f=x.d.slice().sort()[0];return ago(f)<7});
@@ -1310,14 +1340,22 @@ service cloud.firestore {
   devBody.innerHTML=`<div class="devtiles"><span><small>Today</small><b>${today}</b></span><span><small>This week</small><b>${wk}</b></span><span><small>This month</small><b>${mo}</b></span></div>
 <ul class="list devl"><li><span>Coming back<small>Used it on 4 or more days in the last 30</small></span><b>${reg}</b></li><li><span>New this week</span><b>${nw}</b></li><li><span>Everyone so far</span><b>${docs.length}</b></li></ul>
 <label style="margin-top:12px">People each day</label>${svg}
-<p class="hint">Counts people who sign in with Google, once a day each. It shows no names or budgets. People using it without signing in aren't counted.</p><div class="bkp"><button class="add" id="devRe" type="button">Refresh</button><button class="add" id="devRules2" type="button">Copy the rules again</button></div>`;
-  $('devRe').addEventListener('click',statsView);$('devRules2').addEventListener('click',()=>copy(RULES(devUid),'Rules copied'))};
+<p class="hint">Counts people who sign in with Google, once a day each. It shows no names or budgets. People using it without signing in aren't counted.</p><div class="bkp"><button class="add" data-dv="re" type="button">Refresh</button></div><div id="devOwn"></div>`;
+  ownerView()};
+ devBody.addEventListener('click',async e=>{const b=e.target.closest('button[data-dv]');if(!b)return;const a=b.dataset.dv;
+  if(a==='re')statsView();else if(a==='rules')copy(RULES(devUid),'Rules copied');else if(a==='copycode')copy(b.dataset.c,'Code copied');
+  else if(a==='make'){const c=mkCode();b.disabled=true;try{await fs.doc('invites/'+c).set({exp:Date.now()+7*864e5});$('devNew').innerHTML=`<div class="devcode"><b>${esc(c)}</b><button class="add" data-dv="copycode" data-c="${esc(c)}" type="button">Copy</button></div>`}catch(er){$('devNew').innerHTML=ruleNote()}b.disabled=false}
+  else if(a==='rm'){const li=b.closest('li'),u=li&&li.dataset.u;if(!u)return;try{await fs.doc('admins/'+u).delete();toast('Removed');ownerView()}catch(er){toast('Couldn\'t remove it. Try again.')}}
+  else if(a==='ok'){const li=b.closest('li'),u=li&&li.dataset.u;if(!u)return;b.disabled=true;try{await fs.doc('admins/'+u).update({ok:true});toast('Approved. They can open Developer now');ownerView()}catch(er){b.disabled=false;toast('Couldn\'t approve it. Try again.')}}});
  $('devBtn').addEventListener('click',()=>{devCard.hidden=!devCard.hidden;if(!devCard.hidden){statsView();devCard.scrollIntoView({behavior:'smooth',block:'start'})}});
- let taps=0,tapT=0;$('who').addEventListener('click',()=>{const n=Date.now();taps=n-tapT<1500?taps+1:1;tapT=n;if(taps<5||!devUid)return;taps=0;devCard.hidden=false;if(isDev)statsView();else setupView();devCard.scrollIntoView({behavior:'smooth',block:'start'})});
+ $('devCodeOpen').addEventListener('click',()=>{const f=$('devCodeF');f.hidden=!f.hidden;if(!f.hidden)$('devCodeIn').focus()});
+ $('devCodeF').addEventListener('submit',async e=>{e.preventDefault();const u=auth.currentUser||{uid:devUid},c=$('devCodeIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(!c||!devUid)return;
+  try{const bt=fs.batch();bt.set(fs.doc('admins/'+devUid),{code:c,name:String(devName||'').slice(0,40),at:Date.now(),ok:false});bt.delete(fs.doc('invites/'+c));await bt.commit();$('devCodeIn').value='';isWait=true;showDev();toast('Code accepted. Developer turns on once the owner approves you.')}
+  catch(er){toast('That code didn\'t work. It may be used up or older than 7 days.')}});
  auth.onAuthStateChanged(async u=>{
   if(u&&cur===u.uid)return;
   unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];listen.on=false;dbRef=null;dbReady=false;
-  isDev=false;devUid='';devRow.hidden=true;devCard.hidden=true;devBody.innerHTML='';
+  isDev=false;isOwner=false;isWait=false;devUid='';devName='';devRow.hidden=true;dcBox.hidden=true;devCard.hidden=true;devBody.innerHTML='';
   if(!u){authOut.hidden=false;authIn.hidden=true;hint.hidden=false;
    if(cur){cur=null;try{localStorage.removeItem(UK)}catch(e){}fresh();toast('Signed out. Your budget stays in your Google account')}
    sync('Saved on this device');return}
@@ -1327,7 +1365,7 @@ service cloud.firestore {
   cur=u.uid;try{localStorage.setItem(UK,u.uid)}catch(e){}
   authOut.hidden=true;authIn.hidden=false;hint.hidden=true;
   $('who').textContent='Signed in as '+(u.displayName&&u.email?u.displayName+' ('+u.email+')':u.displayName||u.email||'you');
-  devUid=u.uid;track(u);checkDev(u);
+  devUid=u.uid;devName=u.displayName||'';showDev();track(u);checkDev(u);
   dbRef=wrap(fs.doc('users/'+u.uid));
   sync('Loading your saved numbers…');
   try{
