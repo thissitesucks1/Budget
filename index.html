@@ -1295,7 +1295,7 @@ service cloud.firestore {
       allow read: if isOwner();
     }
     match /config/{doc} {
-      allow read: if signedIn();
+      allow read: if true;
       allow write: if isOwner() && request.resource.data.keys().hasOnly(['key']);
     }
     match /invites/{code} {
@@ -1320,7 +1320,7 @@ service cloud.firestore {
  const track=u=>{const k=K+'-seen-'+u.uid;try{if(localStorage.getItem(k)===TODAY)return}catch(e){}
   try{const FV=firebase.firestore.FieldValue;fs.doc('stats/'+u.uid).set({l:TODAY,d:FV.arrayUnion(TODAY),v:1},{merge:true}).then(()=>{try{localStorage.setItem(k,TODAY)}catch(e){}}).catch(()=>{})}catch(e){}};
  let pxKey='';const pxAt={};
- const loadKey=async u=>{try{const s=await fs.doc('config/prices').get();if(cur!==u.uid)return;pxKey=s.exists?String((s.data()||{}).key||''):''}catch(e){pxKey=''}window.PRICE_ON=!!pxKey;renderAc();if(pxKey)window.__price()};
+ const loadKey=async u=>{try{const s=await fs.doc('config/prices').get();if(u&&cur!==u.uid)return;pxKey=s.exists?String((s.data()||{}).key||''):''}catch(e){pxKey=''}window.PRICE_ON=!!pxKey;renderAc();if(pxKey)window.__price()};
  window.__price=()=>{if(!pxKey||!navigator.onLine)return;const now=Date.now();for(const tk of [...new Set((state.accts||[]).filter(x=>x.tk&&x.kind==='Investment').map(x=>x.tk))]){if(pxAt[tk]&&now-pxAt[tk]<15*6e4)continue;pxAt[tk]=now;
   fetch('https://finnhub.io/api/v1/quote?symbol='+encodeURIComponent(tk)+'&token='+encodeURIComponent(pxKey)).then(r=>r.ok?r.json():null).then(j=>{const c=j&&+j.c;if(!(c>0))return;let ch=false;for(const x of state.accts||[]){if(x.tk!==tk)continue;x.px={p:c,dp:+j.dp||0,t:now};if(num(x.sh)>0){const v=String(Math.round(num(x.sh)*c*100)/100);if(v!==x.bal){x.bal=v;x.at=TODAY}}ch=true}if(ch){renderAc();renderSpend();change()}}).catch(()=>{})}};
  const showDev=()=>{devRow.hidden=!isDev;dcBox.hidden=isDev||!devUid;$('devCodeOpen').hidden=isWait;$('devWait').hidden=!isWait;if(isWait)$('devCodeF').hidden=true};
@@ -1335,7 +1335,7 @@ service cloud.firestore {
  const ruleNote=()=>`<p class="hint">Your Firestore rules need an update for this. Copy them, paste them in the Rules tab in Firebase, and press Publish.</p><div class="bkp"><button class="add" data-dv="rules" type="button">Copy the rules</button></div>`;
  const ownerView=async()=>{const box=$('devOwn');if(!box||!isOwner)return;let list=null;
   try{list=(await fs.collection('admins').get()).docs.map(d=>({id:d.id,...d.data()}))}catch(e){}
-  box.innerHTML=`<h3 class="devh">Live stock prices</h3><p class="hint" style="margin-top:0">${pxKey?'On. Investments with a ticker and shares update from the live price.':'Make a free account at finnhub.io, copy your API key from its dashboard, and paste it here. Everyone signed in to your site then gets live prices.'}</p><form class="devcode" id="pxF"><input id="pxIn" autocomplete="off" placeholder="${pxKey?'Paste a new key to change it':'Finnhub API key'}" aria-label="Finnhub API key"><button class="primary" type="submit">Save</button></form>`+
+  box.innerHTML=`<h3 class="devh">Live stock prices</h3><p class="hint" style="margin-top:0">${pxKey?'On. Investments with a ticker and shares update from the live price.':'Make a free account at finnhub.io, copy your API key from its dashboard, and paste it here. Everyone using your site then gets live prices, signed in or not.'}</p><form class="devcode" id="pxF"><input id="pxIn" autocomplete="off" placeholder="${pxKey?'Paste a new key to change it':'Finnhub API key'}" aria-label="Finnhub API key"><button class="primary" type="submit">Save</button></form>`+
   `<h3 class="devh">Give someone dev</h3><p class="hint" style="margin-top:0">Make a code and send it to them. They type it in Settings under their account, then you approve them here. Each code works once, for 7 days.</p><div class="bkp"><button class="primary" data-dv="make" type="button">Make a code</button></div><div id="devNew"></div>`+
    (list===null?ruleNote():list.length?`<ul class="list devl">${list.sort((a,b)=>(a.ok===true)-(b.ok===true)).map(a=>{const dt=a.at?(d=>shortDate(isoOf(d.getFullYear(),d.getMonth(),d.getDate())))(new Date(a.at)):'',ok=a.ok===true;return `<li data-u="${esc(a.id)}"><span>${esc(a.name||'Someone')}<small>${esc(ok?'Has dev':'Used a code '+dt+', waiting for you')}</small></span>${ok?'':`<button class="primary devok" type="button" data-dv="ok">Approve</button>`}<button class="rm" type="button" data-dv="rm" aria-label="${ok?'Remove dev from':'Say no to'} ${esc(a.name||'this person')}">×</button></li>`}).join('')}</ul>`:'<p class="hint">Nobody else has dev yet.</p>');setBadge(list?list.filter(a=>a.ok!==true).length:0)};
  const statsView=async()=>{devBody.innerHTML='<p class="hint" style="margin-top:0">Loading…</p>';let docs;
@@ -1365,10 +1365,11 @@ service cloud.firestore {
  $('devCodeF').addEventListener('submit',async e=>{e.preventDefault();const u=auth.currentUser||{uid:devUid},c=$('devCodeIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(!c||!devUid)return;
   try{const bt=fs.batch();bt.set(fs.doc('admins/'+devUid),{code:c,name:String(devName||'').slice(0,40),at:Date.now(),ok:false});bt.delete(fs.doc('invites/'+c));await bt.commit();$('devCodeIn').value='';isWait=true;showDev();toast('Code accepted. Developer turns on once the owner approves you.')}
   catch(er){toast('That code didn\'t work. It may be used up or older than 7 days.')}});
+ loadKey(null);
  auth.onAuthStateChanged(async u=>{
   if(u&&cur===u.uid)return;
   unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];listen.on=false;dbRef=null;dbReady=false;
-  pxKey='';window.PRICE_ON=false;isDev=false;isOwner=false;isWait=false;devUid='';devName='';devRow.hidden=true;dcBox.hidden=true;devCard.hidden=true;devBody.innerHTML='';
+  isDev=false;isOwner=false;isWait=false;devUid='';devName='';devRow.hidden=true;dcBox.hidden=true;devCard.hidden=true;devBody.innerHTML='';
   if(!u){authOut.hidden=false;authIn.hidden=true;hint.hidden=false;
    if(cur){cur=null;try{localStorage.removeItem(UK)}catch(e){}fresh();toast('Signed out. Your budget stays in your Google account')}
    sync('Saved on this device');return}
@@ -1378,7 +1379,7 @@ service cloud.firestore {
   cur=u.uid;try{localStorage.setItem(UK,u.uid)}catch(e){}
   authOut.hidden=true;authIn.hidden=false;hint.hidden=true;
   $('who').textContent='Signed in as '+(u.displayName&&u.email?u.displayName+' ('+u.email+')':u.displayName||u.email||'you');
-  devUid=u.uid;devName=u.displayName||'';showDev();track(u);checkDev(u);loadKey(u);
+  devUid=u.uid;devName=u.displayName||'';showDev();track(u);checkDev(u);
   dbRef=wrap(fs.doc('users/'+u.uid));
   sync('Loading your saved numbers…');
   try{
