@@ -69,7 +69,7 @@ export default {
         const j = await plaid('/item/public_token/exchange', { public_token: String(body.public_token || '') });
         await env.TOKENS.put(pre + j.item_id, j.access_token);
         const a = await plaid('/accounts/get', { access_token: j.access_token });
-        return out({ item: j.item_id, accounts: accts(a.accounts) });
+        return out({ item: j.item_id, accounts: accts(a.accounts), test: env.PLAID_ENV === 'sandbox' });
       }
 
       if (path === '/sync') {

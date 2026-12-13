@@ -604,7 +604,7 @@ const CARDSUM=/previous (account |statement )?balance|purchases (&|and) (other )
 const PAYMENT=/payment\s*-?\s*thank|payment received|paiement|^payment$|autopay|pre-?authori[sz]ed payment|payment from/i;
 const XFER=/transfer to (deposit|savings?|chequing|checking|tfsa|rrsp)|to deposit account|between (my )?accounts|^online (banking )?transfer|^(internet|telephone|mobile) (banking )?transfer|credit card payment|(visa|mastercard|amex|card) payment|payment to (visa|mastercard|amex|card)/i;
 const HHT={'1':{n:'Just me',w:'Canadians who live alone',food:541,home:1352,car:489,tot:3673},'2':{n:'Couple',w:'couples with no kids',food:966,home:1940,car:1058,tot:6331},'2k':{n:'Couple with kids',w:'couples with kids',food:1460,home:2791,car:1523,tot:9095},'lp':{n:'Single parent',w:'single parents',food:917,home:1914,car:878,tot:6078}};
-const cleanBank=b=>{const s=x=>String(x==null?'':x);const it=b&&Array.isArray(b.items)?b.items:[];return {items:it.filter(i=>i&&i.id).slice(0,6).map(i=>({id:s(i.id).slice(0,80),name:s(i.name).slice(0,60),cur:s(i.cur).slice(0,400),at:+i.at||0,err:s(i.err).slice(0,40),acc:(Array.isArray(i.acc)?i.acc:[]).slice(0,12).map(a=>({id:s(a.id).slice(0,80),name:s(a.name).slice(0,60),mask:s(a.mask).slice(0,6),type:s(a.type).slice(0,20)}))}))}};
+const cleanBank=b=>{const s=x=>String(x==null?'':x);const it=b&&Array.isArray(b.items)?b.items:[];return {items:it.filter(i=>i&&i.id).slice(0,6).map(i=>({id:s(i.id).slice(0,80),name:s(i.name).slice(0,60),cur:s(i.cur).slice(0,400),at:+i.at||0,err:s(i.err).slice(0,40),...(i.test?{test:1}:{}),acc:(Array.isArray(i.acc)?i.acc:[]).slice(0,12).map(a=>({id:s(a.id).slice(0,80),name:s(a.name).slice(0,60),mask:s(a.mask).slice(0,6),type:s(a.type).slice(0,20)}))}))}};
 const cleanTx=a=>Array.isArray(a)?a.slice(-1200).filter(t=>t&&ISO.test(t.date||'')&&isFinite(+t.amt)&&!(t.src==='bank'&&(+t.amt===0||CARDSUM.test(String(t.desc||''))))).map(t=>({id:String(t.id||uid()).slice(0,40),date:t.date,desc:String(t.desc||'').slice(0,120),amt:Math.round(+t.amt*100)/100,cat:(c=>c==='other'&&t.kind!=='in'&&XFER.test(String(t.desc||''))?'skip':c)(String(t.cat||'other').slice(0,40)),src:t.src==='bank'?'bank':'manual',...(t.pic&&t.src==='bank'?{pic:1}:{}),...(t.pid&&t.src==='bank'?{pid:String(t.pid).slice(0,80)}:{}),...(t.kind==='in'?{kind:'in'}:{})})):[];
 const cleanRules=r=>{const o={};if(r&&typeof r==='object')for(const k of Object.keys(r).slice(-300))o[String(k).slice(0,60)]=String(r[k]).slice(0,40);return o};
 const clean=d=>{const b=defaults();if(!d||typeof d!=='object')return b;
@@ -1750,16 +1750,17 @@ service cloud.firestore {
   let cat=autoCat(d);if(cat==='other'&&(card||t.pc==='TRANSFER_OUT'||t.pd==='LOAN_PAYMENTS_CREDIT_CARD_PAYMENT'))cat='skip';
   return {date:t.date,desc:d,amt:Math.round(a*100)/100,cat}}
  const dn=s=>Math.round(new Date(s+'T12:00').getTime()/864e5);
- function apply(it,r){let added=0;const types={};
+ const pfx=it=>String(it.id).slice(-8)+':';
+ function apply(it,r){let added=0;const types={},P=pfx(it);
   if(Array.isArray(r.accounts)&&r.accounts.length){it.acc=r.accounts.slice(0,12).map(a=>({id:a.id,name:a.name,mask:a.mask,type:a.type}))}
   for(const a of it.acc||[])types[a.id]=a.type;
-  const gone=new Set(r.removed||[]);if(gone.size)state.tx=state.tx.filter(t=>!(t.pid&&gone.has(t.pid)));
-  for(const m of r.modified||[]){const t=state.tx.find(x=>x.pid===m.id);if(!t)continue;const row=toRow(m,types[m.a]);if(!row){state.tx=state.tx.filter(x=>x!==t);continue}t.date=row.date;t.amt=row.amt;t.desc=row.desc}
+  const gone=new Set((r.removed||[]).map(id=>P+id));if(gone.size)state.tx=state.tx.filter(t=>!(t.pid&&gone.has(t.pid)));
+  for(const m of r.modified||[]){const t=state.tx.find(x=>x.pid===P+m.id);if(!t)continue;const row=toRow(m,types[m.a]);if(!row){state.tx=state.tx.filter(x=>x!==t);continue}t.date=row.date;t.amt=row.amt;t.desc=row.desc}
   const have=new Set(state.tx.filter(t=>t.pid).map(t=>t.pid));
   const olds=state.tx.filter(t=>t.src==='bank'&&!t.pid&&t.kind!=='in').map(t=>({n:dn(t.date),a:t.amt.toFixed(2),used:false}));
-  for(const x of r.added||[]){if(have.has(x.id))continue;const row=toRow(x,types[x.a]);if(!row)continue;
+  for(const x of r.added||[]){if(have.has(P+x.id))continue;const row=toRow(x,types[x.a]);if(!row)continue;
    const n=dn(row.date),a=row.amt.toFixed(2),o=olds.find(o=>!o.used&&o.a===a&&Math.abs(o.n-n)<=3);if(o){o.used=true;continue}
-   state.tx.push({id:uid(),date:row.date,desc:row.desc,amt:row.amt,cat:row.cat,src:'bank',pid:x.id});have.add(x.id);added++}
+   state.tx.push({id:uid(),date:row.date,desc:row.desc,amt:row.amt,cat:row.cat,src:'bank',pid:P+x.id});have.add(P+x.id);added++}
   if(r.cursor)it.cur=r.cursor;it.at=Date.now();it.err='';return added}
  async function syncNow(quiet){const b=B();if(busy||!url||!b.items.length||!me)return;busy=true;draw();let added=0,errs=[];
   try{const j=await call('/sync',{items:b.items.map(i=>({id:i.id,cursor:i.cur||''}))});
@@ -1774,13 +1775,13 @@ service cloud.firestore {
   try{const j=await call('/link-token',itemId?{item:itemId}:{});const {pt,meta}=await openLink(j.link_token);
    if(itemId){const it=B().items.find(i=>i.id===itemId);if(it)it.err='';busy=false;save();await syncNow();return}
    const x=await call('/exchange',{public_token:pt});const b=B();b.items=b.items.filter(i=>i.id!==x.item);
-   b.items.push({id:x.item,name:String(meta&&meta.institution&&meta.institution.name||'Bank').slice(0,60),cur:'',at:0,err:'',acc:(x.accounts||[]).map(a=>({id:a.id,name:a.name,mask:a.mask,type:a.type}))});
+   b.items.push({id:x.item,name:String(meta&&meta.institution&&meta.institution.name||'Bank').slice(0,60),cur:'',at:0,err:'',...(x.test?{test:1}:{}),acc:(x.accounts||[]).map(a=>({id:a.id,name:a.name,mask:a.mask,type:a.type}))});
    save();busy=false;toast('Connected. Getting your purchases…');await syncNow(true);const n=state.tx.filter(t=>t.pid).length;toast(n?'Your bank is connected. Purchases from the last 90 days are in Spending':'Your bank is connected. Purchases can take a few minutes to show the first time')}
   catch(e){busy=false;if(e.code!=='exit')toast(say(e.code,e.msg));if(e.code==='notallowed')lastErr=say(e.code)+(e.uid?' If this is your site, add this user ID to ALLOWED_UIDS in Cloudflare: '+e.uid:'')}
   busy=false;draw()}
  async function remove(id){const b=B(),it=b.items.find(i=>i.id===id);if(!it)return;busy=true;draw();
   try{await call('/remove',{item:id})}catch(e){if(e.code!=='noitem'){busy=false;draw();toast(say(e.code,e.msg));return}}
-  b.items=b.items.filter(i=>i.id!==id);busy=false;arm='';save();draw();toast('Disconnected '+(it.name||'your bank')+'. Its purchases stay in Spending')}
+  b.items=b.items.filter(i=>i.id!==id);if(it.test){const P=pfx(it);state.tx=state.tx.filter(t=>!(t.pid&&t.pid.startsWith(P)));renderCal();renderSheet();renderHist();results();renderSpend()}busy=false;arm='';save();draw();toast(it.test?'Disconnected the test bank and took its test purchases out':'Disconnected '+(it.name||'your bank')+'. Its purchases stay in Spending')}
  function draw(){const b=B(),u=me,its=b.items;
   if(line){const show=!!(url&&u&&its.length);line.hidden=!show;if(show){const err=its.find(i=>i.err);line.innerHTML=err?`<span class="bkwarn">${esc(err.name||'Your bank')} wants you to sign in again.</span> <button type="button" class="linkbtn" data-bk="fix" data-id="${esc(err.id)}">Fix it</button>`:`<span>Bank: updated ${busy?'now…':ago(Math.min(...its.map(i=>i.at||0)))}</span> <button type="button" class="linkbtn" data-bk="sync"${busy?' disabled':''}>Check for new</button>`}}
   let h='';
@@ -1788,7 +1789,7 @@ service cloud.firestore {
   else if(!cfgLoaded)h='<p class="hint" style="margin-top:0">Loading…</p>';
   else if(!url)h='<p class="hint" style="margin-top:0">Bank connection isn\'t set up on this website yet. The site owner turns it on under Developer.</p>';
   else{h='<p class="hint" style="margin-top:0">Your purchases come in by themselves. You sign in to your bank in Plaid\'s window, so this app never sees your bank password.</p>';
-   if(its.length)h+='<ul class="list bkl">'+its.map(i=>`<li data-id="${esc(i.id)}"><span class="bub" style="background:var(--soft,rgba(127,127,127,.12))">${ic('bank')}</span><span class="bkn"><b>${esc(i.name||'Bank')}</b><small>${accTxt(i)||'Accounts'}</small><small>${i.err==='login'?'<span class="bkwarn">Wants you to sign in again</span>':i.err?'<span class="bkwarn">'+esc(say(i.err))+'</span>':'Updated '+ago(i.at)}</small></span>${i.err==='login'?`<button type="button" class="primary bkfix" data-bk="fix" data-id="${esc(i.id)}"${busy?' disabled':''}>Fix</button>`:''}<button type="button" class="add bkrm" data-bk="rm" data-id="${esc(i.id)}"${busy?' disabled':''}>${arm===i.id?'Tap again to disconnect':'Disconnect'}</button></li>`).join('')+'</ul>';
+   if(its.length)h+='<ul class="list bkl">'+its.map(i=>`<li data-id="${esc(i.id)}"><span class="bub" style="background:var(--soft,rgba(127,127,127,.12))">${ic('bank')}</span><span class="bkn"><b>${esc(i.name||'Bank')}${i.test?' (test bank)':''}</b><small>${accTxt(i)||'Accounts'}</small><small>${i.err==='login'?'<span class="bkwarn">Wants you to sign in again</span>':i.err?'<span class="bkwarn">'+esc(say(i.err))+'</span>':'Updated '+ago(i.at)}</small></span>${i.err==='login'?`<button type="button" class="primary bkfix" data-bk="fix" data-id="${esc(i.id)}"${busy?' disabled':''}>Fix</button>`:''}<button type="button" class="add bkrm" data-bk="rm" data-id="${esc(i.id)}"${busy?' disabled':''}>${arm===i.id?'Tap again to disconnect':'Disconnect'}</button></li>`).join('')+'</ul>';
    h+=`<div class="bkp">${its.length?`<button type="button" class="primary" data-bk="sync"${busy?' disabled':''}>${busy?'Working…':'Check for new purchases'}</button>`:''}<button type="button" class="${its.length?'add':'primary'}" data-bk="add"${busy?' disabled':''}>${busy&&!its.length?'Working…':its.length?'Connect another bank':'Connect your bank'}</button></div>`;
    if(lastErr)h+=`<p class="hint bkwarn">${esc(lastErr)}</p>`}
   body.innerHTML=h}
