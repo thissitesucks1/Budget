@@ -92,7 +92,7 @@ ul.list{list-style:none;margin:0;padding:0}
 .item,.ded,.grpe{display:grid;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
 .item{grid-template-columns:34px minmax(0,1fr) 104px 40px}.item .opts{grid-column:1 / -1;display:flex;gap:8px;align-items:center;margin:-2px 0 2px 2px;font-size:13px;color:var(--muted)}.item .opts .fq{width:auto;min-height:36px;padding:4px 8px;font-size:15px;flex:none;max-width:44%}.item .opts [hidden]{display:none}.item .meq{font-size:13px;white-space:nowrap}.item>.lc{grid-column:1 / -1;font-size:13px;color:var(--muted);margin:-2px 0 4px 2px;line-height:1.35}.item>.lc[hidden]{display:none}.item .osp{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap;align-self:center}.item .opts{flex-wrap:wrap}.item .opts label{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;font-weight:400}.item .due{width:64px;min-height:36px;padding:6px 8px;text-align:center}
 .ded{grid-template-columns:minmax(0,1fr) 88px 84px 40px}
-.grpe{grid-template-columns:minmax(0,1fr) 40px;padding:8px 0}.grpe:last-child{border-bottom:0}.grpe .gch{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}.grpe .gch .hint{margin:0}
+.grpe{grid-template-columns:34px minmax(0,1fr) 40px;padding:8px 0}.grpe:last-child{border-bottom:0}.grpe .gch{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}.grpe .gch .hint{margin:0}
 #spCats li.grp .track{margin-top:6px}
 .item:last-child,.ded:last-child{border-bottom:0}
 .nm{background:transparent!important;border-color:transparent!important;padding-left:2px}
@@ -358,7 +358,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
    <h2><span class="ic" data-ic="tag"></span>Groups</h2>
    <ul class="list" id="groups"></ul>
    <button class="add" id="addGrp">+ Add a group</button>
-   <p class="hint">A group shows as one row with a dropdown on the Spending tab, like Subscriptions or Truck. Tap the categories that go in it.</p>
+   <p class="hint">A group shows as one row with a dropdown on the Spending tab, like Subscriptions or Truck. Tap the categories that go in it, and tap its icon to change it.</p>
   </div>
   <div class="card">
    <h2><span class="ic" data-ic="cart"></span>One-time categories</h2>
@@ -499,10 +499,38 @@ tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.5"/>',
 alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
 palette:'<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-1 1.3-2-.6-1.2.2-2.5 1.5-2.5H17a4 4 0 0 0 4-4c0-5-4-9.5-9-9.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
 pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
-user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+shirt:'<path d="M8 3l-5 3 2 4 3-1.5V21h8V8.5l3 1.5 2-4-5-3a4 4 0 0 1-8 0z"/>',
+bag:'<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+glass:'<path d="M7 3h10l-1 6a4 4 0 0 1-8 0z"/><path d="M12 13v8M8 21h8"/>',
+beer:'<path d="M6 7h10v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"/><path d="M16 10h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2"/><path d="M6 7a3 3 0 0 1 5-2 3 3 0 0 1 5 2"/>',
+coffee:'<path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h2a2 2 0 0 1 0 4h-2"/><path d="M8 3v3M12 3v3"/>',
+pizza:'<path d="M12 22L3 6a15 15 0 0 1 18 0z"/><circle cx="10" cy="10" r="1"/><circle cx="14" cy="13" r="1"/>',
+game:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".8"/><circle cx="18" cy="13.5" r=".8"/>',
+music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+ticket:'<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10"/>',
+book:'<path d="M4 4h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a2 2 0 0 0-2 2 2 2 0 0 0-2-2H4z"/><path d="M12 5v16"/>',
+school:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><path d="M22 9v5"/>',
+dumbbell:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',
+pill:'<path d="M10.5 3.5a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7-7z"/><path d="M7 7l7 7"/>',
+scissors:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5L20 18M8.5 16.5L20 6"/>',
+sparkle:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
+drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+wifi:'<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/>',
+laptop:'<rect x="4" y="5" width="16" height="11" rx="1"/><path d="M2 19h20"/>',
+cloud:'<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9z"/>',
+repeat:'<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
+bus:'<rect x="4" y="3" width="16" height="15" rx="2"/><path d="M4 11h16M8 18v3M16 18v3"/><circle cx="8" cy="14.5" r=".8"/><circle cx="16" cy="14.5" r=".8"/>',
+bike:'<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16L9 9h6l3.5 7M9 9l3 7h-6.5M14 6h2l-1 3"/>',
+key:'<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/>',
+bank:'<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>',
+leaf:'<path d="M5 19c0-9 6-15 15-15 0 9-6 15-15 15z"/><path d="M5 19l8-8"/>',
+smoke:'<path d="M3 15h14v3H3z"/><path d="M20 15v3M17 11c0-2 2-2 2-4M21 11c0-2-2-2-2-4"/>'};
 const ic=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICO[n]||ICO.tag)+'</svg>';
 const fillIcons=(root=document)=>{for(const e of root.querySelectorAll('[data-ic]'))if(!e.firstChild)e.innerHTML=ic(e.dataset.ic)};
-const ICON_RULES=[[/rent|mortgage|house|home|condo|strata/,'home'],[/grocer|food|costco|walmart|superstore/,'cart'],[/eat|restaurant|take ?out|coffee|tim|lunch|dinner|bar\b|pub|drink/,'eat'],[/insur|icbc/,'shield'],[/phone|cell|mobile|rogers|telus|bell|fido|koodo/,'phone'],[/gas|fuel|petro|shell|esso|chevron/,'fuel'],[/truck|car\b|auto|vehicle|parking|bus|transit|uber|ferry/,'car'],[/hydro|power|electric|util|heat|water|fortis/,'bolt'],[/internet|wifi|netflix|spotify|stream|subscri|disney|youtube|apple|tv/,'tv'],[/debt|loan|credit|card|visa|mastercard|line of/,'card'],[/gym|fitness|health|dental|doctor|pharm|meds/,'heart'],[/gift|birthday|christmas|holiday/,'gift'],[/fun|entertain|game|hobby|movie|concert/,'star'],[/pet|dog|cat\b|vet/,'paw'],[/tool|work|union|gear|boots/,'tool'],[/kid|child|daycare|school/,'kid'],[/travel|trip|flight|vacation/,'plane'],[/tfsa|rrsp|fhsa|resp|sav|invest|emergency/,'piggy']];
+const ICON_RULES=[[/cloth|shirt|apparel|shoe|jacket|pants/,'shirt'],[/liquor|beer|wine|booze|alcohol/,'glass'],[/coffee|starbucks|tim horton/,'coffee'],[/ps ?plus|playstation|xbox|nintendo|steam|gaming/,'game'],[/spotify|music/,'music'],[/netflix|disney|crave|movie|cinema/,'film'],[/amazon|prime/,'box'],[/subscri/,'repeat'],[/gym|fitness/,'dumbbell'],[/medic|pharm|prescri|\bmeds/,'pill'],[/internet|wifi/,'wifi'],[/water/,'drop'],[/vape|smok|cig/,'smoke'],[/hair|barber|salon/,'scissors'],[/tuition|course|student|school/,'school'],[/book/,'book'],[/rent|mortgage|house|home|condo|strata/,'home'],[/grocer|food|costco|walmart|superstore/,'cart'],[/eat|restaurant|take ?out|coffee|tim|lunch|dinner|bar\b|pub|drink/,'eat'],[/insur|icbc/,'shield'],[/phone|cell|mobile|rogers|telus|bell|fido|koodo/,'phone'],[/gas|fuel|petro|shell|esso|chevron/,'fuel'],[/truck|car\b|auto|vehicle|parking|bus|transit|uber|ferry/,'car'],[/hydro|power|electric|util|heat|water|fortis/,'bolt'],[/internet|wifi|netflix|spotify|stream|subscri|disney|youtube|apple|tv/,'tv'],[/debt|loan|credit|card|visa|mastercard|line of/,'card'],[/gym|fitness|health|dental|doctor|pharm|meds/,'heart'],[/gift|birthday|christmas|holiday/,'gift'],[/fun|entertain|game|hobby|movie|concert/,'star'],[/pet|dog|cat\b|vet/,'paw'],[/tool|work|union|gear|boots/,'tool'],[/kid|child|daycare|school/,'kid'],[/travel|trip|flight|vacation/,'plane'],[/tfsa|rrsp|fhsa|resp|sav|invest|emergency/,'piggy']];
 const catIcon=(id,name,save)=>{{const it=state.items&&state.items.find(i=>i.id===id);if(it&&it.ic&&ICO[it.ic])return it.ic}if(id==='other')return 'q';if(id==='skip')return 'swap';if(id==='once')return 'cart';const n=String(name||'').toLowerCase();for(const [re,k] of ICON_RULES)if(re.test(n))return k;return save?'piggy':'tag'};
 const catCol=id=>{if(id==='other'||id==='skip')return '#8796a8';if(id==='once')return '#e0a458';const vis=state.items.filter(i=>num(i.amt)>0),it=state.items.find(i=>i.id===id);if(!it)return '#8796a8';if(it.save)return SAVE;if(!(Number.isInteger(it.col)&&it.col>=0&&it.col<PAL.length)){const k=vis.indexOf(it);it.col=(k>=0?k:state.items.indexOf(it))%PAL.length}return PAL[it.col]};
 const grpCol=(g,first)=>{if(!g)return catCol(first);if(!(Number.isInteger(g.col)&&g.col>=0&&g.col<PAL.length)){const c=PAL.indexOf(catCol(first));if(c<0)return catCol(first);g.col=c}return PAL[g.col]};
@@ -1028,15 +1056,15 @@ function renderSpend(){if($('items1'))onceMeta();if($('groups'))grpChips();if($(
  $('txAll').addEventListener('click',()=>{txF='';renderSpend()})}
 let dgEnd=0,behOpen=false;
 $('spBehind').addEventListener('click',e=>{if(e.target.id==='spBehT'){behOpen=!behOpen;renderSpend()}});
-{const ICS=['home','cart','eat','shield','phone','fuel','car','bolt','tv','card','heart','gift','star','paw','tool','kid','plane','piggy','coin','wallet','target','tag','palette','pen','clock','user'];let icFor=null;
+{const ICS=['home','key','cart','bag','box','eat','pizza','coffee','glass','beer','shirt','sparkle','scissors','shield','phone','wifi','laptop','tv','film','music','game','ticket','repeat','cloud','fuel','car','bus','bike','plane','bolt','drop','card','bank','heart','pill','dumbbell','gift','star','paw','tool','kid','school','book','leaf','smoke','piggy','coin','wallet','target','tag','palette','pen','clock','user'];let icFor=null;
  const icTarget=k=>k&&k.startsWith('g:')?state.groups.find(g=>g.id===k.slice(2)):state.items.find(i=>i.id===k);
  const openIc=id=>{const it=icTarget(id);if(!it)return;icFor=id;$('icPickT').textContent='Icon for '+(it.name||'this category');let cur,col;if(id.startsWith('g:')){const f=state.items.find(i=>gOf(i)===it.id);cur=it.ic||(f?catIcon(f.id,f.name,f.save):'tag');col=f?grpCol(it,f.id):'#8796a8'}else{cur=catIcon(id,it.name,it.save);col=catCol(id)}$('icGrid').innerHTML=ICS.map(k=>`<button type="button" data-ic="${k}" aria-label="${k}" aria-pressed="${k===cur}"><span class="cb" style="--c:${col}">${ic(k)}</span></button>`).join('');$('icAuto').hidden=!it.ic;$('icPick').hidden=false};
  const closeIc=()=>{$('icPick').hidden=true;icFor=null};
  $('icGrid').addEventListener('click',e=>{const b=e.target.closest('button[data-ic]');const it=icTarget(icFor);if(!b||!it)return;it.ic=b.dataset.ic;closeIc();renderSpend();renderLists();change()});
  $('icAuto').addEventListener('click',()=>{const it=icTarget(icFor);if(it)delete it.ic;closeIc();renderSpend();renderLists();change()});
  $('icClose').addEventListener('click',closeIc);$('icPick').addEventListener('click',e=>{if(e.target.id==='icPick')closeIc()});
- const icTap=e=>{const b=e.target.closest('.cb');if(!b)return;const li=b.closest('li[data-c],li.item[data-id],li.grp[data-g]');if(!li)return;const id=li.dataset.g?'g:'+li.dataset.g:li.dataset.c||li.dataset.id;if(!icTarget(id))return;e.stopPropagation();e.preventDefault();openIc(id)};
- for(const id of ['spCats','items','items1'])$(id).addEventListener('click',icTap,true);
+ const icTap=e=>{const b=e.target.closest('.cb');if(!b)return;const li=b.closest('li[data-c],li.item[data-id],li.grp[data-g],li.grpe[data-id]');if(!li)return;const id=li.dataset.g?'g:'+li.dataset.g:li.classList.contains('grpe')?'g:'+li.dataset.id:li.dataset.c||li.dataset.id;if(!icTarget(id))return;e.stopPropagation();e.preventDefault();openIc(id)};
+ for(const id of ['spCats','items','items1','groups'])if($(id))$(id).addEventListener('click',icTap,true);
 }
 {const L=$('spCats');let lpT=0,lpS=null,dg=null;
  const rows=()=>[...L.children].filter(li=>li.matches('li[data-c]:not(.sub):not(.unsorted),li.grp[data-g]:not([data-g="once"])'));
@@ -1344,7 +1372,7 @@ function markLong(){for(const dt of document.querySelectorAll('#txl .dt')){if(dt
 function itemMeta(){for(const li of $('items').querySelectorAll('li[data-id]')){const it=state.items.find(i=>i.id===li.dataset.id);if(!it)continue;const mo=(it.freq||'monthly')==='monthly',m=li.querySelector('.meq'),d=li.querySelector('.dl');if(m){m.hidden=mo;m.textContent=money(mAmt(it))+'/mo'}if(d)d.hidden=!mo;const l=li.querySelector('.lc');if(l){const lc=lastCharge(it.id);l.hidden=!it.auto;l.textContent=lcText(it)}const su=li.querySelector('.isum');if(su){su.hidden=!paused(it);su.textContent=paused(it)?fmtUntil(it):''}}}
 function grpChip(g,i){return `<button type="button" class="chip rc" data-i="${esc(i.id)}" aria-pressed="${i.grp===g.id}">${esc(i.name||'Cost')}</button>`}
 function grpChipsHTML(g){const its=state.items.filter(i=>!isOnce(i));return its.length?its.map(i=>grpChip(g,i)).join(''):'<span class="hint">Add monthly costs first.</span>'}
-function renderGroups(){const el=$('groups');if(!el)return;el.innerHTML=state.groups.map(g=>`<li class="grpe" data-id="${esc(g.id)}"><input class="nm" value="${esc(g.name)}" placeholder="Group name, like Subscriptions" aria-label="Group name" autocomplete="off" maxlength="40"><button class="rm" aria-label="Remove ${esc(g.name||'group')}">×</button><div class="gch">${grpChipsHTML(g)}</div></li>`).join('')}
+function renderGroups(){const el=$('groups');if(!el)return;el.innerHTML=state.groups.map(g=>{const f=state.items.find(i=>gOf(i)===g.id);return `<li class="grpe" data-id="${esc(g.id)}">${bub(g.ic||(f?catIcon(f.id,f.name,f.save):'tag'),f?grpCol(g,f.id):'#8796a8')}<input class="nm" value="${esc(g.name)}" placeholder="Group name, like Subscriptions" aria-label="Group name" autocomplete="off" maxlength="40"><button class="rm" aria-label="Remove ${esc(g.name||'group')}">×</button><div class="gch">${grpChipsHTML(g)}</div></li>`}).join('')}
 function grpChips(){const el=$('groups');if(!el)return;for(const li of el.querySelectorAll('li[data-id]')){const g=state.groups.find(x=>x.id===li.dataset.id),c=li.querySelector('.gch');if(g&&c){const h=grpChipsHTML(g);if(c.innerHTML!==h)c.innerHTML=h}}}
 function renderLists(){renderGroups();$('items').innerHTML=state.items.filter(i=>!isOnce(i)).map(itemHTML).join('');$('items1').innerHTML=state.items.filter(isOnce).map(onceHTML).join('');onceMeta();$('deds').innerHTML=state.deds.map(dedHTML).join('');$('goals').innerHTML=state.goals.map(goalHTML).join('')}
 function rollUI(){const on=state.roll;$('rollPick').hidden=!on;if(!on)return;$('rollNegBtn').setAttribute('aria-pressed',String(state.rollNeg));$('rollChips').innerHTML=state.items.filter(i=>!isOnce(i)&&mAmt(i)>0).map(i=>`<button type="button" class="chip rc" data-id="${esc(i.id)}" aria-pressed="${carries(i)}">${esc(i.name||'Cost')}</button>`).join('')||'<span class="hint" style="margin:0">Add costs on the Budget tab first.</span>'}
