@@ -238,7 +238,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
 .shch{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;font-weight:600;font-size:14px;color:var(--muted)}.shch b{color:var(--ink);font-variant-numeric:tabular-nums}
 .shdone,.mlbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.shdone button,.mlbtns button{flex:1 1 140px;margin:0}
 .shu{border:0;cursor:pointer;color:var(--ink);min-height:34px}.shu small{color:var(--muted)}
-.sltabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.sltabs::-webkit-scrollbar{display:none}.slt{flex:none;border:1px solid var(--line);background:transparent;color:var(--ink);min-height:38px;cursor:pointer;white-space:nowrap}.slt[aria-pressed=true]{background:var(--acc,#1f5fa8);border-color:transparent;color:#fff}.slt small{opacity:.75;margin-left:2px}.slnew{border-style:dashed;color:var(--muted)}
+.sltabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.sltabs::-webkit-scrollbar{display:none}.slt{flex:none;border:1px solid var(--line);background:transparent;color:var(--ink);min-height:38px;cursor:pointer;white-space:nowrap}.slt[aria-pressed=true]{background:var(--acc,#1f5fa8);border-color:transparent;color:#fff}.slt small{opacity:.75;margin-left:2px}.slnew{border-style:dashed;color:var(--muted)}.slmore{min-width:40px;padding:0 10px;font-weight:700;letter-spacing:1px}.slmore[aria-expanded=true]{background:var(--line)}.slmenu{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 10px}.slmenu button{min-height:38px}.slmenu .dng{color:var(--bad,#d9534f)}.slpan{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 12px}.slpan h3{margin:0 0 4px;font-size:15px}.slpan .hint{margin:4px 0 8px}.slcode{font-size:30px;font-weight:700;letter-spacing:4px;font-variant-numeric:tabular-nums;margin:2px 0 6px;user-select:all;-webkit-user-select:all}.slpan textarea{width:100%;min-height:96px;box-sizing:border-box;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px;background:transparent;color:var(--ink)}.slpan .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.slpan .row button{min-height:38px}.slpan .cin{display:flex;gap:8px}.slpan .cin input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:2px;font-size:18px}.slpan .or{margin:12px 0 4px;color:var(--muted);font-size:13px}.mlpk{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 10px}.mlpk h3{margin:0 0 6px}.mlpk ul{list-style:none;margin:0;padding:0}.mlpk label{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px;cursor:pointer}.mlpk input{width:20px;height:20px;flex:none;margin:0}.mlpk label.on{color:var(--muted)}.mlpk small{color:var(--muted);margin-left:auto;font-size:13px}
 .slf{grid-template-columns:minmax(0,1fr) auto auto;margin-bottom:10px}.slact{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}.slact .linkbtn{font-size:14px;margin:0;min-height:36px}
 .bbbtn{display:flex;align-items:center;gap:8px;width:100%;justify-content:flex-start;margin:2px 0 6px;min-height:44px}.bbbtn .ic svg{width:18px;height:18px}.bbbtn .hchev{margin-left:auto}.bbbtn[aria-expanded=true] .hchev{transform:rotate(180deg)}
 .bb{border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:10px}.bb input{width:100%;margin-bottom:6px}.bbl{list-style:none;margin:0;padding:0;max-height:320px;overflow-y:auto}.bbi{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);padding:8px 4px;min-height:48px;cursor:pointer}.bbi span{font-weight:500;overflow-wrap:anywhere}.bbi small{display:block;font-weight:400;font-size:13px;color:var(--muted)}.bbi i{font-style:normal;font-weight:600;font-size:14px;color:var(--good);white-space:nowrap}.bbi[aria-pressed=true] i{color:var(--muted)}
@@ -536,7 +536,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
   <div class="card" id="devCard" hidden><h2><span class="ic" data-ic="chart"></span>Developer</h2><div id="devBody"></div></div>
   <div class="card" id="bankCard" hidden><h2><span class="ic" data-ic="bank"></span>Bank connection</h2><p class="hint" style="margin-top:0">Developer only. Nobody else who uses the app sees this.</p><div id="bankBody"></div></div>
   <div class="card wrapcards">
-   <div class="foot"><span class="appver" id="appVer">Version 2026.12.13.6</span>
+   <div class="foot"><span class="appver" id="appVer">Version 2026.12.13.7</span>
     <div><button id="reset">Start over</button>
      <div class="confirm" id="confirm"><span id="resetQ">Reset everything?</span><button class="danger" id="yes">Reset</button><button id="no">Cancel</button></div></div></div>
   </div>
@@ -547,10 +547,11 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
    <div class="seg" id="shTab" role="group" aria-label="Shopping list, meals, prices or receipts"><button type="button" data-v="list" aria-pressed="true"><span class="ic" data-ic="cart"></span>List</button><button type="button" data-v="meals" aria-pressed="false"><span class="ic" data-ic="eat"></span>Meals</button><button type="button" data-v="prices" aria-pressed="false"><span class="ic" data-ic="tag"></span>Prices</button><button type="button" data-v="rc" aria-pressed="false"><span class="ic" data-ic="rcpt"></span>Receipts</button></div>
    <div id="shopList">
     <div class="sltabs" id="slTabs" role="group" aria-label="Your lists"></div>
-    <form id="slF" class="shf slf" novalidate autocomplete="off" hidden><input id="slName" maxlength="30" placeholder="Costco, Saturday shop…" aria-label="List name" enterkeyhint="done"><button class="primary" type="submit" id="slOk">Make list</button><button type="button" id="slNo">Cancel</button></form>
+    <div class="slmenu" id="slMenu" hidden></div>
+    <div class="slpan" id="slPan" hidden></div>
+    <form id="slF" class="shf slf" novalidate autocomplete="off" hidden><input id="slName" name="search_list" autocomplete="off" autocapitalize="sentences" maxlength="30" placeholder="Costco, Saturday shop…" aria-label="List name" enterkeyhint="done"><button class="primary" type="submit" id="slOk">Make list</button><button type="button" id="slNo">Cancel</button></form>
     <div id="shSum"></div>
-    <form id="shF" class="shf" novalidate autocomplete="off"><input id="shName" maxlength="60" placeholder="Add an item" aria-label="Item to add" list="shKnown" enterkeyhint="done"><span class="money"><input id="shPrice" inputmode="decimal" maxlength="9" placeholder="Price" aria-label="Price, if you know it"></span><button class="primary" type="submit">Add</button></form>
-    <datalist id="shKnown"></datalist>
+    <form id="shF" class="shf" novalidate autocomplete="off"><input id="shName" name="search_item" autocomplete="off" autocorrect="on" autocapitalize="sentences" maxlength="60" placeholder="Add an item" aria-label="Item to add" enterkeyhint="done"><span class="money"><input id="shPrice" inputmode="decimal" maxlength="9" placeholder="Price" aria-label="Price, if you know it"></span><button class="primary" type="submit">Add</button></form>
     <button type="button" class="linkbtn bbbtn" id="bbBtn" aria-expanded="false" hidden><span class="ic" data-ic="repeat"></span><span id="bbLbl">Bought before</span><span class="hchev" aria-hidden="true">▾</span></button>
     <div class="bb" id="bbBox" hidden><input id="bbQ" maxlength="40" placeholder="Search what you've bought" aria-label="Search what you've bought before" autocomplete="off"><ul class="bbl" id="bbList"></ul></div>
     <ul class="shl" id="shItems"></ul>
@@ -559,7 +560,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
    <div id="shopMeals" hidden>
     <button type="button" class="shadd" id="mlNew"><span class="ic" data-ic="plus"></span>New meal</button>
     <form id="mlF" class="mlf" novalidate autocomplete="off" hidden>
-     <div class="mlrow"><div><label for="mlName">Meal</label><input id="mlName" maxlength="60" placeholder="Chicken stir fry"></div><div><label for="mlServes">Serves</label><input id="mlServes" inputmode="numeric" maxlength="2" placeholder="2"></div></div>
+     <div class="mlrow"><div><label for="mlName">Meal</label><input id="mlName" name="search_meal" autocomplete="off" autocapitalize="sentences" maxlength="60" placeholder="Chicken stir fry"></div><div><label for="mlServes">Serves</label><input id="mlServes" inputmode="numeric" maxlength="2" placeholder="2"></div></div>
      <h3 class="mlih">Ingredients</h3><p class="mlihs">Pick how much you use, and the cost works out from the package price.</p>
      <div id="mlIngs"></div>
      <button type="button" class="linkbtn mlplus" id="mlAddIng">+ Add ingredient</button>
@@ -580,7 +581,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
    </div>
    <div id="shopPrices" hidden>
     <p class="hint" style="margin:0 0 10px">What things cost you and how big the package is. Common groceries start with a rough Canadian average price until you type yours.</p>
-    <form id="pbF" class="shf pbadd" novalidate autocomplete="off"><input id="pbName" maxlength="60" placeholder="Add an item, like rice" aria-label="Item" list="shKnown"><button class="primary" type="submit">Add</button></form>
+    <form id="pbF" class="shf pbadd" novalidate autocomplete="off"><input id="pbName" name="search_known" autocomplete="off" autocapitalize="sentences" maxlength="60" placeholder="Add an item, like rice" aria-label="Item"><button class="primary" type="submit">Add</button></form>
     <ul class="shl" id="pbList"></ul>
    </div>
   </div>
@@ -603,6 +604,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
 {
 const K='budget-app-v1';
 const $=id=>document.getElementById(id);
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&(!t.type||t.type==='text'||t.type==='search')){if(!t.getAttribute('autocomplete'))t.setAttribute('autocomplete','off');if(!t.name)t.name='search_f'}},true);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=s=>{const v=parseFloat(String(s).replace(/[$,%\s]/g,''));return isFinite(v)?v:0};
 const cad=new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD',currencyDisplay:'narrowSymbol',minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1669,7 +1671,7 @@ function renderHow(){const b=$('howBody');if(!b)return;
 let shTab='list',mlEdit=null,pbOpen='';const mlOpen=new Set();
 const SH=()=>{if(!state.shop||typeof state.shop!=='object')state.shop={};const o=state.shop;if(!Array.isArray(o.lists)){const old=Array.isArray(o.items)?o.items:[];delete o.items;o.lists=[{id:'main',n:'Groceries',items:old}]}
  for(const l of o.lists)if(!Array.isArray(l.items))l.items=[];if(!Array.isArray(o.known))o.known=[];return shLink(o)};
-const curList=()=>{const s=SH();return s.lists.find(l=>l.id===s.cur)||s.lists[0]};let slForm='',bbOpen=false,bbQ='';
+const curList=()=>{const s=SH();return s.lists.find(l=>l.id===s.cur)||s.lists[0]};let slForm='',slMenu=false,slPan='',bbOpen=false,bbQ='',mlPick=null;const mlPickOff=new Set();
 const MEALS=()=>Array.isArray(state.meals)?state.meals:(state.meals=[]);
 const shKey=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
 const known=n=>{const k=shKey(n);return k?SH().known.find(x=>shKey(x.n)===k):null};
@@ -1741,20 +1743,52 @@ function renderShop(){if(!$('p-shop'))return;const s=SH(),ms=MEALS();
  $('shopList').hidden=shTab!=='list';$('shopMeals').hidden=shTab!=='meals';$('shopPrices').hidden=shTab!=='prices';$('shopRc').hidden=shTab!=='rc';renderRc();if(!!rcDraft===$('rcRev').hidden)rcRevShow(1);
  const todo=s.items.filter(i=>!i.done),got=s.items.filter(i=>i.done);
  const on=new Set(todo.map(i=>shKey(i.n))),cl=curList();
- $('slTabs').innerHTML=s.lists.map(l=>{const n=l.items.filter(i=>!i.done).length;return `<button type="button" class="chip slt" data-l="${esc(l.id)}" aria-pressed="${l.id===cl.id}">${esc(l.n)}${n?` <small>${n}</small>`:''}</button>`}).join('')+(s.lists.length<12?'<button type="button" class="chip slt slnew" data-a="slnew">+ New list</button>':'');
- $('slF').hidden=!slForm;
+ $('slTabs').innerHTML=s.lists.map(l=>{const n=l.items.filter(i=>!i.done).length;return `<button type="button" class="chip slt" data-l="${esc(l.id)}" aria-pressed="${l.id===cl.id}">${esc(l.n)}${n?` <small>${n}</small>`:''}</button>`+(l.id===cl.id?`<button type="button" class="chip slt slmore" data-a="slmenu" aria-expanded="${slMenu}" aria-label="${esc('Rename or delete '+l.n)}">⋯</button>`:'')}).join('')+(s.lists.length<12?'<button type="button" class="chip slt slnew" data-a="slnew">+ New list</button>':'');
+ $('slF').hidden=!slForm;$('slMenu').hidden=!slMenu||!!slForm;$('slMenu').innerHTML=`<button type="button" data-a="slren">Rename ${esc(cl.n)}</button><button type="button" data-a="slshare">Share ${esc(cl.n)}</button><button type="button" data-a="slimp">Add a list someone sent</button><button type="button" class="dng" data-a="sldel">Delete ${esc(cl.n)}</button>`;$('slPan').hidden=!slPan;
  const bb=s.known.filter(k=>k.c>0).sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n)),q=shKey(bbQ),bbs=q?bb.filter(k=>shKey(k.n).includes(q)):bb;
  $('bbBtn').hidden=!bb.length;$('bbBtn').setAttribute('aria-expanded',String(bbOpen&&!!bb.length));$('bbLbl').textContent='Bought before · '+bb.length;$('bbBox').hidden=!(bbOpen&&bb.length);
  if(bbOpen)$('bbList').innerHTML=bbs.slice(0,80).map(k=>{const inf=info(k.n),has=on.has(shKey(k.n));return `<li><button type="button" class="bbi" data-k="${esc(k.n)}"${has?' aria-pressed="true"':''} aria-label="${esc((has?'Add another ':'Add ')+k.n)}"><span>${esc(k.n)}<small>${esc([inf&&num(inf.p)>0?(inf.est?'about ':'')+money(num(inf.p)):'',k.c>1?k.c+' times':''].filter(Boolean).join(' · '))}</small></span><i>${has?'On list':'+ Add'}</i></button></li>`}).join('')||'<li class="shempty">Nothing matches.</li>';
- $('shKnown').innerHTML=[...new Set(s.known.slice().sort((a,b)=>b.c-a.c).slice(0,150).map(k=>k.n).concat(EST.map(e=>e[1])))].map(n=>`<option value="${esc(n)}"></option>`).join('');
  $('shItems').innerHTML=todo.map(shRow).join('')||(got.length?'<li class="shempty">Everything is in your cart.</li>':'');
- $('shCart').innerHTML=`<div class="slact"><button type="button" class="linkbtn" data-a="slren">Rename ${esc(cl.n)}</button>${s.lists.length>1?`<button type="button" class="linkbtn" data-a="sldel">Delete this list</button>`:''}</div>`+(got.length?`<div class="shch"><span>${esc('In your cart · '+got.length)}</span><b id="shCartTot"></b></div><ul class="shl">${got.map(shRow).join('')}</ul><div class="shdone"><button type="button" class="primary" data-a="clear">Clear cart</button><button type="button" data-a="log">Add as a purchase</button></div><p class="hint">Skip adding it if your bank or statement brings it in, so it isn't counted twice.</p>`:'');
+ $('shCart').innerHTML=(got.length?`<div class="shch"><span>${esc('In your cart · '+got.length)}</span><b id="shCartTot"></b></div><ul class="shl">${got.map(shRow).join('')}</ul><div class="shdone"><button type="button" class="primary" data-a="clear">Clear cart</button><button type="button" data-a="log">Add as a purchase</button></div><p class="hint">Skip adding it if your bank or statement brings it in, so it isn't counted twice.</p>`:'');
  shHead();$('mlNew').hidden=!!mlEdit;$('mlF').hidden=!mlEdit;
  $('mlList').innerHTML=ms.length?ms.map(ml=>{const c=mealCost(ml),e=mealEst(ml),sv=ml.sv||1,op=mlOpen.has(ml.id),ab=e?'about ':'';
   return `<li class="ml" data-id="${esc(ml.id)}"><button type="button" class="mlh" data-a="tog" aria-expanded="${op}"><span class="mln">${esc(ml.n)}<small>${esc(ml.ing.length+(ml.ing.length===1?' ingredient':' ingredients')+' · serves '+sv)}</small></span><span class="mlc"><b>${esc((e?'~':'')+money(c))}</b><small>${esc(ab+money(c/sv)+' a serving')}</small></span><span class="mlchev" aria-hidden="true">${op?'▴':'▾'}</span></button>`+
-  (op?`<div class="mlb">${ml.ing.length?`<ul class="mlil">${ml.ing.map(x=>{const r=ingCost(x),a=ingAmt(x);return `<li><span>${esc(x.n)}${a?` <i>${esc(a)}</i>`:''}</span><b>${r.c>0?esc((r.est?'~':'')+money(r.c)):'–'}</b></li>`}).join('')}</ul>${e?'<p class="hint" style="margin:0 0 8px">~ is an estimated price. Set your own in Prices.</p>':''}`:''}${ml.steps?`<h3>How to make it</h3><p class="mls">${esc(ml.steps)}</p>`:''}<div class="mlbtns">${ml.ing.length?'<button type="button" class="primary" data-a="tolist">Add to shopping list</button>':''}<button type="button" data-a="edit">Edit</button><button type="button" data-a="del">Delete</button></div></div>`:'')+'</li>'}).join(''):(mlEdit?'':'<li class="shempty">Make a meal once and see what it costs, per plate too. Its ingredients go on your list in one tap.</li>');
+  (op?`<div class="mlb">${ml.ing.length&&mlPick!==ml.id?`<ul class="mlil">${ml.ing.map(x=>{const r=ingCost(x),a=ingAmt(x);return `<li><span>${esc(x.n)}${a?` <i>${esc(a)}</i>`:''}</span><b>${r.c>0?esc((r.est?'~':'')+money(r.c)):'–'}</b></li>`}).join('')}</ul>${e?'<p class="hint" style="margin:0 0 8px">~ is an estimated price. Set your own in Prices.</p>':''}`:''}${ml.steps?`<h3>How to make it</h3><p class="mls">${esc(ml.steps)}</p>`:''}${mlPick===ml.id?mlPickHTML(ml):''}<div class="mlbtns"${mlPick===ml.id?' hidden':''}>${ml.ing.length?'<button type="button" class="primary" data-a="tolist">Add to shopping list</button>':''}<button type="button" data-a="edit">Edit</button><button type="button" data-a="del">Delete</button></div></div>`:'')+'</li>'}).join(''):(mlEdit?'':'<li class="shempty">Make a meal once and see what it costs, per plate too. Its ingredients go on your list in one tap.</li>');
  if(shTab==='prices'){const ks=s.known.slice().sort((a,b)=>a.n.localeCompare(b.n));$('pbList').innerHTML=ks.length?ks.map(pbRow).join(''):'<li class="shempty">Items you add to your list or meals show up here, so you can set their price and package size.</li>'}}
-function mlIngRow(x){const q=x.q||'',u=x.u||'';return `<div class="mli"${x.man?' data-man="1"':''}><input data-f="n" maxlength="60" placeholder="Rice" aria-label="Ingredient" list="shKnown" value="${esc(x.n||'')}"><input data-f="q" inputmode="decimal" maxlength="7" placeholder="1" aria-label="How much" value="${esc(q)}"><select data-f="u" aria-label="Unit">${unOpts(u,true)}</select><span class="money"><input data-f="c" inputmode="decimal" maxlength="9" placeholder="0.00" aria-label="Cost" value="${esc(x.c||'')}"></span><button type="button" data-f="x" aria-label="Remove ingredient">×</button><small class="mlnote" data-f="note"></small></div>`}
+function slText(l){return l.n+'\n'+l.items.filter(i=>!i.done).map(i=>'- '+i.n+(i.q>1?' x'+i.q:'')+(num(i.p)>0?' · $'+num(i.p).toFixed(2)+(i.e?' est':''):'')).join('\n')}
+function slData(l){return {n:String(l.n).slice(0,30),items:l.items.filter(i=>!i.done).slice(0,150).map(i=>({n:String(i.n).slice(0,60),q:Math.max(1,Math.min(99,i.q|0||1)),p:num(i.p)>0?String(num(i.p)):'',...(i.e?{e:1}:{})}))}}
+function slCopy(t,msg){try{navigator.clipboard.writeText(t).then(()=>toast(msg),()=>toast('Couldn\'t copy. Press and hold to copy it'))}catch(e){toast('Couldn\'t copy. Press and hold to copy it')}}
+async function slShareText(){const t=slText(curList());if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}slCopy(t,'List copied. Paste it in a text')}
+async function slShare(){const l=curList();if(!l.items.some(i=>!i.done)){toast(l.n+' is empty');renderShop();return}
+ const P=$('slPan');slPan='share';
+ if(!window.__shareCode){slPan='';renderShop();slShareText();return}
+ P.innerHTML='<p class="hint" style="margin:0">Making a code…</p>';renderShop();
+ let r;try{r=await window.__shareCode(slData(l))}catch(e){r={err:'fail'}}
+ if(slPan!=='share')return;
+ P.innerHTML=r&&r.code?`<h3>Code for ${esc(l.n)}</h3><div class="slcode">${esc(r.code)}</div><p class="hint">On the other phone, open List, tap ⋯, then Add a list someone sent, and type this code. It works for 2 days.</p><div class="row"><button type="button" class="primary" data-a="slcopy" data-c="${esc(r.code)}">Copy code</button><button type="button" data-a="sltxt">Send as text instead</button><button type="button" data-a="slpx">Done</button></div>`
+  :`<h3>Share ${esc(l.n)}</h3><p class="hint">${r&&r.err==='out'?'Codes work when you\'re signed in with Google, in Settings.':r&&r.err==='rules'?'Codes need a one-time update in Firebase first.':'Couldn\'t make a code just now.'} You can send the list as a text instead.</p><div class="row"><button type="button" class="primary" data-a="sltxt">Send as text</button><button type="button" data-a="slpx">Cancel</button></div>`}
+function slPanImp(){const cd=!!window.__readCode;$('slPan').innerHTML=`<h3>Add a list someone sent</h3>${cd?`<p class="hint">Type the code from their phone.</p><div class="cin"><input id="slCodeIn" name="search_code" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="ABC234" aria-label="List code"></div><p class="or">Or paste a list they texted you</p>`:'<p class="hint">Paste a list they texted you. Each line becomes an item.</p>'}<textarea id="slPaste" name="search_paste" autocomplete="off" placeholder="Milk&#10;Eggs x2&#10;Rice · $7.00" aria-label="Pasted list"></textarea><div class="row"><button type="button" class="primary" data-a="slgo">Add to ${esc(curList().n)}</button><button type="button" data-a="slpx">Cancel</button></div>`}
+function slParse(t){const L=String(t||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean),D=x=>/^[-•*]/.test(x),head=L.length>1&&!D(L[0])&&L.slice(1).every(D);const out=[];
+ for(let x of head?L.slice(1):L){x=x.replace(/^[-•*]\s*|^\[[ x]?\]\s*|^\d+[.)]\s+/i,'').trim();let q=1,p='',e=0;
+  let m=x.match(/\s*[·|,]?\s*\$\s*(\d+(?:\.\d{1,2})?)(\s*est\w*)?\s*$/i);if(m){p=m[1];e=m[2]?1:0;x=x.slice(0,m.index).trim()}
+  m=x.match(/\s+[x×]\s*(\d{1,2})$/i)||x.match(/\s*\((\d{1,2})\)$/);if(m){q=+m[1]||1;x=x.slice(0,m.index).trim()}else{m=x.match(/^(\d{1,2})\s*[x×]\s+/i);if(m){q=+m[1]||1;x=x.slice(m[0].length).trim()}}
+  x=x.replace(/[·|,\s]+$/,'').slice(0,60);if(x&&out.length<150)out.push({n:x,q:Math.max(1,Math.min(99,q)),p,...(e?{e:1}:{})})}
+ return out}
+function slAdd(items,from){const snap=shSnap(),l=curList();let n=0,sk=0;
+ for(const it of items){const k=shKey(it.n);if(!k)continue;if(l.items.some(i=>!i.done&&shKey(i.n)===k)){sk++;continue}if(l.items.length>=150)break;
+  const kn=known(it.n),inf=info(it.n),pp=num(it.p)>0?String(num(it.p)):(kn&&kn.p)||'',est=!pp&&inf&&inf.est;
+  l.items.push({id:uid(),n:String(it.n).trim().slice(0,60),q:Math.max(1,Math.min(99,it.q|0||1)),p:pp||(est?inf.p:''),...(it.e&&pp||est?{e:1}:{})});n++}
+ slPan='';renderShop();save();shUndo(n?'Added '+n+(n>1?' items':' item')+' to '+l.n+(sk?', '+sk+' already on it':''):sk?'Everything was already on '+l.n:'Nothing to add',snap)}
+async function slImport(){const ci=$('slCodeIn'),c=ci?ci.value.toUpperCase().replace(/[^A-Z0-9]/g,''):'',t=$('slPaste')?$('slPaste').value:'';
+ if(c){if(!window.__readCode)return;const b=$('slPan').querySelector('[data-a=slgo]');if(b)b.disabled=true;let r;try{r=await window.__readCode(c)}catch(e){r={err:'fail'}}if(b)b.disabled=false;
+  if(r&&r.list){const items=Array.isArray(r.list.items)?r.list.items.filter(i=>i&&typeof i.n==='string'):[];slAdd(items.slice(0,150).map(i=>({n:i.n,q:i.q,p:typeof i.p==='string'||typeof i.p==='number'?String(i.p):'',e:i.e?1:0})));return}
+  toast(r&&r.err==='out'?'Sign in with Google in Settings to use codes':r&&r.err==='old'?'That code is older than 2 days. Ask for a new one':r&&r.err==='rules'?'Codes need a one-time update in Firebase first':'That code didn\'t work. Check it and try again');return}
+ const it=slParse(t);if(!it.length){toast(ci?'Type a code or paste a list':'Paste a list first');(ci||$('slPaste')).focus();return}slAdd(it)}
+function mlOnList(n){const k=shKey(n);return curList().items.some(i=>!i.done&&shKey(i.n)===k)}
+function mlPickN(ml){return ml.ing.filter((x,j)=>x.n&&!mlPickOff.has(j)&&!mlOnList(x.n)).length}
+function mlPickHTML(ml){const n=mlPickN(ml);return `<div class="mlpk"><h3>Untick what you already have</h3><ul>${ml.ing.map((x,j)=>{const on=mlOnList(x.n);return `<li><label${on?' class="on"':''}><input type="checkbox" data-pk="${j}"${on?' disabled':(mlPickOff.has(j)?'':' checked')}><span>${esc(x.n)}</span>${on?'<small>on your list</small>':''}</label></li>`}).join('')}</ul><div class="mlbtns" style="margin-top:8px"><button type="button" class="primary" data-a="pkgo"${n?'':' disabled'}>${esc(pkLabel(n))}</button><button type="button" data-a="pkno">Cancel</button></div></div>`}
+const pkLabel=n=>n?'Add '+n+(n>1?' items':' item')+' to '+curList().n:'Nothing to add';
+function mlIngRow(x){const q=x.q||'',u=x.u||'';return `<div class="mli"${x.man?' data-man="1"':''}><input data-f="n" name="search_ing" autocomplete="off" autocapitalize="sentences" maxlength="60" placeholder="Rice" aria-label="Ingredient" value="${esc(x.n||'')}"><input data-f="q" inputmode="decimal" maxlength="7" placeholder="1" aria-label="How much" value="${esc(q)}"><select data-f="u" aria-label="Unit">${unOpts(u,true)}</select><span class="money"><input data-f="c" inputmode="decimal" maxlength="9" placeholder="0.00" aria-label="Cost" value="${esc(x.c||'')}"></span><button type="button" data-f="x" aria-label="Remove ingredient">×</button><small class="mlnote" data-f="note"></small></div>`}
 function legacyAmt(a){const m=String(a||'').trim().match(/^(\d+(?:\.\d+)?|\d+\/\d+)\s*([a-zA-Z]+)?\.?$/);if(!m)return null;const q=m[1].includes('/')?(+m[1].split('/')[0]/+m[1].split('/')[1]):+m[1],w=(m[2]||'').toLowerCase();
  const u={g:'g',gram:'g',grams:'g',kg:'kg',ml:'ml',l:'L',litre:'L',liter:'L',cup:'cup',cups:'cup',c:'cup',tbsp:'tbsp',tsp:'tsp',serving:'serving',servings:'serving','':'each',each:'each'}[w];return u&&q>0?{q:String(Math.round(q*1000)/1000),u}:null}
 function mlRowRead(r){const x={n:r.querySelector('[data-f=n]').value.trim().replace(/\s+/g,' ').slice(0,60),q:prc(r.querySelector('[data-f=q]').value)?String(Math.round(num(r.querySelector('[data-f=q]').value)*1000)/1000):'',u:UN[r.querySelector('[data-f=u]').value]?r.querySelector('[data-f=u]').value:'',c:prc(r.querySelector('[data-f=c]').value)};if(r.dataset.man)x.man=1;return x}
@@ -1832,15 +1866,23 @@ $('bbBtn').addEventListener('click',()=>{bbOpen=!bbOpen;bbQ='';$('bbQ').value=''
 $('bbQ').addEventListener('input',()=>{bbQ=$('bbQ').value;renderShop()});
 $('bbList').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;if(!addItem(b.dataset.k,'','')){toast('Your list is full. Clear a few items first.');return}renderShop();save();toast('Added '+b.dataset.k+' to '+curList().n)});
 $('slTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=SH();
- if(b.dataset.a==='slnew'){slForm='new';$('slName').value='';$('slOk').textContent='Make list';renderShop();$('slName').focus();return}
- if(b.dataset.l&&b.dataset.l!==s.cur){s.cur=b.dataset.l;slForm='';renderShop();save()}});
-$('slNo').addEventListener('click',()=>{slForm='';renderShop()});
+ if(b.dataset.a==='slmenu'){slMenu=!slMenu;slForm='';slPan='';renderShop();return}
+ if(b.dataset.a==='slnew'){slForm='new';slMenu=false;slPan='';$('slName').value='';$('slOk').textContent='Make list';renderShop();$('slName').focus();return}
+ if(b.dataset.l&&b.dataset.l===s.cur){slMenu=!slMenu;slForm='';renderShop();return}
+ if(b.dataset.l&&b.dataset.l!==s.cur){s.cur=b.dataset.l;slForm='';slMenu=false;slPan='';renderShop();save()}});
+$('slNo').addEventListener('click',()=>{slForm='';slMenu=false;renderShop()});
 $('slF').addEventListener('submit',e=>{e.preventDefault();const s=SH(),n=$('slName').value.trim().replace(/\s+/g,' ').slice(0,30);if(!n){$('slName').focus();return}
  if(slForm==='new'){if(s.lists.length>=12)return;const l={id:uid(),n,items:[]};s.lists.push(l);s.cur=l.id;toast('Made '+n)}else{curList().n=n;toast('Renamed to '+n)}
- slForm='';renderShop();save()});
+ slForm='';slMenu=false;renderShop();save()});
 $('shopList').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const s=SH(),li=b.closest('[data-id]'),it=li&&s.items.find(i=>i.id===li.dataset.id),a=b.dataset.a;
- if(a==='slren'){slForm='ren';$('slName').value=curList().n;$('slOk').textContent='Rename';renderShop();$('slName').focus();$('slName').select();return}
- if(a==='sldel'&&s.lists.length>1){const snap=shSnap(),l=curList();s.lists.splice(s.lists.indexOf(l),1);s.cur=s.lists[0].id;renderShop();save();shUndo('Deleted '+l.n,snap);return}
+ if(a==='slshare'){slMenu=false;slShare();return}
+ if(a==='slimp'){slMenu=false;slPan='imp';slPanImp();renderShop();return}
+ if(a==='slpx'){slPan='';renderShop();return}
+ if(a==='sltxt'){slShareText();return}
+ if(a==='slcopy'){slCopy(b.dataset.c,'Code copied');return}
+ if(a==='slgo'){slImport();return}
+ if(a==='slren'){slForm='ren';slMenu=false;slPan='';$('slName').value=curList().n;$('slOk').textContent='Rename';renderShop();$('slName').focus();$('slName').select();return}
+ if(a==='sldel'){const snap=shSnap(),l=curList();s.lists.splice(s.lists.indexOf(l),1);if(!s.lists.length)s.lists.push({id:uid(),n:'Groceries',items:[]});s.cur=s.lists[0].id;slMenu=false;slForm='';renderShop();save();shUndo('Deleted '+l.n,snap);return}
  if(a==='ck'&&it){if(it.done)delete it.done;else it.done=1;renderShop();save()}
  else if(a==='rm'&&it){const snap=shSnap();s.items.splice(s.items.indexOf(it),1);renderShop();save();shUndo('Removed '+it.n,snap)}
  else if(a==='clear'){const snap=shSnap(),n=s.items.filter(i=>i.done).length;s.items=s.items.filter(i=>!i.done);renderShop();save();shUndo('Cleared '+n+(n>1?' items':' item')+' from your cart',snap)}
@@ -1870,11 +1912,14 @@ $('mlF').addEventListener('submit',e=>{e.preventDefault();const n=$('mlName').va
  let ml=ms.find(m=>m.id===mlEdit);if(!ml){if(ms.length>=60){$('mlErr').textContent='You have 60 meals saved, which is the most. Delete one first.';$('mlErr').hidden=false;return}ml={id:uid()};ms.unshift(ml)}
  Object.assign(ml,{n,sv,ing,steps});for(const x of ing)if(!known(x.n))learn(x.n,'',0);
  mlEdit=null;mlOpen.delete(ml.id);renderShop();save();toast('Saved '+n)});
+$('mlList').addEventListener('change',e=>{const c=e.target.closest('input[data-pk]');if(!c)return;const j=+c.dataset.pk;c.checked?mlPickOff.delete(j):mlPickOff.add(j);const ml=MEALS().find(m=>m.id===mlPick),b=c.closest('.mlpk').querySelector('[data-a=pkgo]');if(ml&&b){const n=mlPickN(ml);b.textContent=pkLabel(n);b.disabled=!n}});
 $('mlList').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const ms=MEALS(),li=b.closest('[data-id]'),ml=li&&ms.find(m=>m.id===li.dataset.id);if(!ml)return;const a=b.dataset.a;
  if(a==='tog'){mlOpen.has(ml.id)?mlOpen.delete(ml.id):mlOpen.add(ml.id);renderShop()}
  else if(a==='edit')mlOpenForm(ml);
  else if(a==='del'){const snap=shSnap();ms.splice(ms.indexOf(ml),1);if(mlEdit===ml.id)mlEdit=null;renderShop();save();shUndo('Deleted '+ml.n,snap)}
- else if(a==='tolist'){const snap=shSnap();let n=0;for(const x of ml.ing){const inf=info(x.n),pk=inf&&num(inf.p)>0;if(addItem(x.n,pk?'':x.c,ml.n,1))n++}renderShop();save();shUndo((n?'Added '+n+(n>1?' items':' item')+' to your shopping list':'Your list is full'),snap)}});
+ else if(a==='tolist'){mlPick=ml.id;mlPickOff.clear();renderShop()}
+ else if(a==='pkno'){mlPick=null;renderShop()}
+ else if(a==='pkgo'){const snap=shSnap();let n=0;ml.ing.forEach((x,j)=>{if(!x.n||mlPickOff.has(j)||mlOnList(x.n))return;const inf=info(x.n),pk=inf&&num(inf.p)>0;if(addItem(x.n,pk?'':x.c,ml.n,1))n++});mlPick=null;renderShop();save();shUndo((n?'Added '+n+(n>1?' items':' item')+' to '+curList().n:'Your list is full'),snap)}});
 /* Receipt reader */
 const RGR=[['home',/paper towel|toilet|tissue|kleenex|detergent|laundry|tide|fabric|softener|dish ?soap|dishwash|cascade|finish|soap|shampoo|conditioner|body ?wash|toothpaste|toothbrush|floss|deodorant|razor|garbage|trash bag|foil|plastic wrap|ziploc|sandwich bag|cleaner|bleach|lysol|clorox|wipes|sponge|battery|batteries|light ?bulb|napkin|cotton|diaper|lotion|sunscreen|vitamin|advil|tylenol|pet food|cat food|dog food|litter|charcoal|lighter|candle|swiffer|mop/],
  ['snack',/ben ?(&|and|g)? ?j?[ie]?err|haagen|chapman|drumstick|chips?\b|crisps|doritos|lays\b|ruffles|pringles|cheetos|tostitos|popcorn|pretzel|nacho chip|candy|chocolate|\bchoc\b|kit ?kat|kitkat|reese|m&m|smarties|skittles|haribo|gummi|gummy|sour patch|twizzler|licorice|mars bar|snickers|aero|coffee crisp|oreo|cookie|chips ahoy|biscuit|cake|cupcake|donut|doughnut|muffin|brownie|tart|pie\b|ice ?cream|icecrm|gelato|popsicle|freezie|dessert|pudding|gum\b|mints|granola bar|fruit snack|pop ?tart|cracker|goldfish|cheez|nibs|\bpop\b|soda|coke|coca|pepsi|sprite|7 ?up|ginger ale|dr ?pepper|mountain dew|fanta|crush|root beer|iced tea|nestea|energy|red ?bull|monster|rockstar|slurpee|sweets|cinnamon bun|danish|eggo/],
@@ -2125,6 +2170,16 @@ service cloud.firestore {
       allow delete: if isOwner() || (signedIn()
         && getAfter(/databases/$(database)/documents/admins/$(request.auth.uid)).data.code == code);
     }
+    match /shares/{code} {
+      allow create: if signedIn() && code.size() == 6
+        && request.resource.data.keys().hasOnly(['json', 'exp', 'by'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.json is string && request.resource.data.json.size() < 30000
+        && request.resource.data.exp is int
+        && request.resource.data.exp < request.time.toMillis() + 3 * 86400000;
+      allow get: if signedIn();
+      allow delete: if signedIn() && resource.data.by == request.auth.uid;
+    }
     match /admins/{uid} {
       allow read: if isOwner() || (signedIn() && request.auth.uid == uid);
       allow delete: if isOwner() || (signedIn() && request.auth.uid == uid);
@@ -2187,6 +2242,17 @@ service cloud.firestore {
  $('devCodeF').addEventListener('submit',async e=>{e.preventDefault();const u=auth.currentUser||{uid:devUid},c=$('devCodeIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(!c||!devUid)return;
   try{const bt=fs.batch();bt.set(fs.doc('admins/'+devUid),{code:c,name:String(devName||'').slice(0,40),at:Date.now(),ok:false});bt.delete(fs.doc('invites/'+c));await bt.commit();$('devCodeIn').value='';isWait=true;showDev();toast('Code accepted. Developer turns on once the owner approves you.')}
   catch(er){toast('That code didn\'t work. It may be used up or older than 7 days.')}});
+ // short codes for sharing a shopping list between accounts: shares/{6 letters} holds a copy for 2 days
+ const SC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',shCode=()=>{const a=new Uint32Array(6);crypto.getRandomValues(a);return [...a].map(v=>SC[v%SC.length]).join('')};
+ const perm=e=>/permission/i.test(String(e&&(e.code||e.message)||''));
+ window.__shareCode=async list=>{const u=auth.currentUser;if(!u)return {err:'out'};const json=JSON.stringify(list);if(json.length>=30000)return {err:'big'};
+  for(let i=0;i<4;i++){const c=shCode();try{await fs.doc('shares/'+c).set({json,exp:Date.now()+2*864e5,by:u.uid});return {code:c}}catch(e){if(!perm(e))return {err:'fail'};
+   // a clash with an old code is also refused, so only give up once a few fresh codes fail
+   if(i===3)return {err:'rules'}}}};
+ window.__readCode=async c=>{const u=auth.currentUser;if(!u)return {err:'out'};c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6)return {err:'bad'};
+  let s;try{s=await fs.doc('shares/'+c).get()}catch(e){return {err:perm(e)?'rules':'fail'}}
+  if(!s.exists)return {err:'bad'};const d=s.data()||{};if(!(+d.exp>Date.now()))return {err:'old'};
+  try{const l=JSON.parse(d.json);return l&&typeof l==='object'?{list:l}:{err:'bad'}}catch(e){return {err:'bad'}}};
  loadKey(null);
  auth.onAuthStateChanged(async u=>{
   if(u&&cur===u.uid)return;
