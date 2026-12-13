@@ -1362,6 +1362,7 @@ function makeFold(card,key,open){if(!card||card.classList.contains('fold'))retur
  const body=document.createElement('div');body.className='fb';while(h.nextSibling)body.appendChild(h.nextSibling);card.appendChild(body);card.classList.add('fold');card.classList.toggle('open',!!open);card.dataset.fold=key;
  b.addEventListener('click',()=>{const o=!card.classList.contains('open');card.classList.toggle('open',o);b.setAttribute('aria-expanded',String(o))})}
 function initLayout(){
+ {const pp=$('p-pay'),bc=$('items').closest('.card');if(pp&&bc&&pp.firstElementChild!==bc)pp.insertBefore(bc,pp.firstElementChild)}
  const bar=$('bar');if(bar)makeFold(bar.closest('.card'),'where',false);
  makeFold($('goalSum'),'goalsum',false);
  for(const c of document.querySelectorAll('#p-pay > .card')){const h=[...c.children].find(e=>e.tagName==='H2');if(!h)continue;const t=h.textContent.trim();makeFold(c,t,false)}
