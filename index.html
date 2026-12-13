@@ -235,6 +235,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
 .shp input{min-height:38px;padding-top:5px;padding-bottom:5px}
 .shx{width:36px;min-height:36px;padding:0;border:0;background:transparent;color:var(--muted);display:grid;place-items:center}.shx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .shempty{padding:10px 0;color:var(--muted);font-size:14px}
+.rccmp{margin:12px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.rccl li{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.rccl li>span:first-child small{display:block;color:var(--muted);font-size:12px;font-weight:400}.rccl i{color:var(--muted);font-style:normal;font-size:13px}.rccv{display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap}.rccv small{color:var(--muted);font-size:12px}.rccv em{font-style:normal;font-size:12px;font-weight:600}.rccl li.under .rccv em{color:var(--neg)}.rccl li.over .rccv em{color:var(--good)}.rcx{margin:6px 0 0}
 .shsec{display:flex;justify-content:space-between;align-items:baseline;padding:12px 2px 4px;font-size:13px;font-weight:600;color:var(--muted);text-transform:none;border-bottom:1px solid var(--line,rgba(127,127,127,.2))}.shsec:first-child{padding-top:2px}.shsec small{font-weight:500}
 .shch{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;font-weight:600;font-size:14px;color:var(--muted)}.shch b{color:var(--ink);font-variant-numeric:tabular-nums}
 .shdone,.mlbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.shdone button,.mlbtns button{flex:1 1 140px;margin:0}
@@ -537,7 +538,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
   <div class="card" id="devCard" hidden><h2><span class="ic" data-ic="chart"></span>Developer</h2><div id="devBody"></div></div>
   <div class="card" id="bankCard" hidden><h2><span class="ic" data-ic="bank"></span>Bank connection</h2><p class="hint" style="margin-top:0">Developer only. Nobody else who uses the app sees this.</p><div id="bankBody"></div></div>
   <div class="card wrapcards">
-   <div class="foot"><span class="appver" id="appVer">Version 2026.12.13.12</span>
+   <div class="foot"><span class="appver" id="appVer">Version 2026.12.13.13</span>
     <div><button id="reset">Start over</button>
      <div class="confirm" id="confirm"><span id="resetQ">Reset everything?</span><button class="danger" id="yes">Reset</button><button id="no">Cancel</button></div></div></div>
   </div>
@@ -772,6 +773,7 @@ const cleanShop=x=>{const S=v=>String(v==null?'':v),o={lists:[],cur:'',known:[]}
  if(Array.isArray(x.lists)&&x.lists.length){const ids=new Set();o.lists=x.lists.filter(l=>l&&typeof l==='object').slice(0,12).map(l=>{let id=S(l.id||uid()).slice(0,40);if(ids.has(id))id=uid();ids.add(id);return {id,n:S(l.n).trim().slice(0,30)||'List',items:cItems(l.items)}});o.cur=S(x.cur).slice(0,40)}
  else o.lists=[{id:'main',n:'Groceries',items:cItems(x.items)}];
  if(Array.isArray(x.known))o.known=x.known.filter(k=>k&&typeof k==='object'&&S(k.n).trim()).slice(-300).map(k=>({n:S(k.n).trim().slice(0,60),p:prc(k.p),c:Math.max(0,Math.min(9999,Math.round(+k.c)||0)),...(+k.s>0&&+k.s<1e5?{s:String(Math.round(+k.s*1000)/1000)}:{}),...(SHU.includes(k.u)?{u:k.u}:{})}));
+ if(x.last&&typeof x.last==='object'&&Array.isArray(x.last.items)&&x.last.items.length)o.last={n:S(x.last.n).slice(0,30)||'List',at:ISO.test(S(x.last.at))?S(x.last.at):'',items:cItems(x.last.items)};
  return shLink(o)};
 const cleanMeals=a=>Array.isArray(a)?a.filter(m=>m&&typeof m==='object'&&String(m.n==null?'':m.n).trim()).slice(0,60).map(m=>({id:String(m.id||uid()).slice(0,40),n:String(m.n).trim().slice(0,60),sv:Math.max(1,Math.min(50,Math.round(+m.sv)||1)),ing:(Array.isArray(m.ing)?m.ing:[]).filter(x=>x&&typeof x==='object'&&String(x.n==null?'':x.n).trim()).slice(0,40).map(x=>({n:String(x.n).trim().slice(0,60),a:String(x.a==null?'':x.a).slice(0,30),c:prc(x.c),...(+x.q>0&&+x.q<1e5?{q:String(Math.round(+x.q*1000)/1000)}:{}),...(SHU.includes(x.u)?{u:x.u}:{}),...(x.man?{man:1}:{})})),steps:String(m.steps==null?'':m.steps).slice(0,4000)})):[];
 const cleanRules=r=>{const o={};if(r&&typeof r==='object')for(const k of Object.keys(r).slice(-300))o[String(k).slice(0,60)]=String(r[k]).slice(0,40);return o};
@@ -1949,8 +1951,8 @@ $('shopList').addEventListener('click',e=>{const b=e.target.closest('button[data
  if((a==='qm'||a==='qp')&&it){it.q=Math.max(1,Math.min(99,(it.q|0||1)+(a==='qp'?1:-1)));renderShop();save();return}
  if(a==='ck'&&it){if(it.done)delete it.done;else it.done=1;renderShop();save()}
  else if(a==='rm'&&it){const snap=shSnap();s.items.splice(s.items.indexOf(it),1);renderShop();save();shUndo('Removed '+it.n,snap)}
- else if(a==='clear'){const snap=shSnap(),n=s.items.filter(i=>i.done).length;s.items=s.items.filter(i=>!i.done);renderShop();save();shUndo('Cleared '+n+(n>1?' items':' item')+' from your cart',snap)}
- else if(a==='log'){const snap=shSnap(),got=s.items.filter(i=>i.done),c=Math.round(got.reduce((t,i)=>t+num(i.p)*i.q,0)*100)/100,f=foodCat();s.items=s.items.filter(i=>!i.done);save();renderShop();
+ else if(a==='clear'){const snap=shSnap(),n=s.items.filter(i=>i.done).length;shKeep(s);s.items=s.items.filter(i=>!i.done);renderShop();save();shUndo('Cleared '+n+(n>1?' items':' item')+' from your cart',snap)}
+ else if(a==='log'){const snap=shSnap();shKeep(s);const got=s.items.filter(i=>i.done),c=Math.round(got.reduce((t,i)=>t+num(i.p)*i.q,0)*100)/100,f=foodCat();s.items=s.items.filter(i=>!i.done);save();renderShop();
   show('p-spend');if($('qaCard').hidden)$('addBtn').click();else $('qaKind').querySelector('[data-v=out]').click();
   $('qaAmt').value=c>0?c.toFixed(2):'';if(f&&[...$('qaCat').options].some(o=>o.value===f.id))$('qaCat').value=f.id;$('qaNote').value='Groceries';$('qaDate').value=TODAY;
   setTimeout(()=>{$('qaHead').scrollIntoView({block:'start'});$('qaAmt').focus({preventScroll:true})},60);shUndo('Cart cleared. Check the amount from your receipt, then tap Add purchase.',snap)}});
@@ -2061,17 +2063,49 @@ function rcSplit(items){const by={};let food=0;for(const i of items){const v=num
 function rcRevRead(){const d=rcDraft;if(!d)return;d.store=$('rcStore').value.trim().slice(0,40);d.date=ISO.test($('rcDate').value)&&$('rcDate').value<=TODAY?$('rcDate').value:d.date;
  d.items=[...$('rcItems').children].map(li=>({n:li.querySelector('[data-f=n]').value.trim().slice(0,40),p:prc(li.querySelector('[data-f=p]').value),g:RG[li.querySelector('[data-f=g]').value]?li.querySelector('[data-f=g]').value:'other'}));d.tot=num($('rcTot').value)}
 function rcRevCalc(){const d=rcDraft;if(!d)return;rcRevRead();const isum=d.items.reduce((a,i)=>a+num(i.p),0),gap=Math.round((d.tot-isum-d.tax)*100)/100,{by,food}=rcSplit(d.items),sn=by.snack||0;
+ $('rcCmp').innerHTML=rcCmpHTML(d.items.filter(i=>i.n&&num(i.p)>0),'draft',d.date);
  $('rcCalc').innerHTML=`<span>Items <b>${esc(money(isum))}</b></span><span>Tax <b>${esc(money(d.tax))}</b></span>`;
  $('rcChk').textContent=d.tot>0&&Math.abs(gap)>0.05?(gap>0?'The lines add up to '+money(gap)+' less than the total, so a line may be missing or misread. Fix it below or add a line.':'The lines add up to '+money(-gap)+' more than the total, so a price may be misread.'):'';
  $('rcSn').innerHTML=sn>0&&food>0?`${bub(RG.snack[1],RG.snack[2])}<span>${esc(money(sn)+' on snacks, sweets and pop, '+Math.round(sn/food*100)+'% of the food on this receipt.')}</span>`:'';
  const tw=d.tot>0&&rcBankTwin(d.date,d.tot),f=foodCat();$('rcAddL').hidden=!f||!(d.tot>0);if(f)$('rcAddT').textContent='Add '+money(d.tot)+' to '+f.name+' as a purchase';
  if(tw&&!d.twinSeen){d.twinSeen=1;$('rcAdd').checked=false}
  $('rcAddN').textContent=tw?'Your bank already brought in '+money(d.tot)+' from '+shortDate(tw.date)+', so it\'s left off to avoid counting it twice.':'If your bank brings in the same charge later, it won\'t be counted twice.'}
+/* Compare a receipt with the shopping list, to see how close the list prices were */
+let rcCmpId='',rcCmpLast=null;
+function shKeep(s){const got=s.items.filter(i=>i.done);if(got.length)s.last={n:curList().n,at:TODAY,items:JSON.parse(JSON.stringify(got))}}
+const RCAB={grnd:'ground',grd:'ground',chkn:'chicken',chk:'chicken',chick:'chicken',bnls:'boneless',brst:'breast',bf:'beef',lean:'lean',mlk:'milk',tom:'tomato',toms:'tomatoes',pot:'potato',pots:'potatoes',ban:'banana',bana:'banana',appl:'apple',org:'',ww:'whole',wht:'white',brd:'bread',chs:'cheese',ched:'cheddar',yog:'yogurt',ygrt:'yogurt',grn:'green',pep:'pepper',pepp:'pepper',carr:'carrot',crt:'carrot',onio:'onion',lett:'lettuce',bkn:'bacon',sau:'sauce',spag:'spaghetti',pst:'pasta',ric:'rice',frz:'frozen',fz:'frozen',jce:'juice',btr:'butter',egg:'eggs',lg:'',sm:'',med:'',pkg:'',ea:'',kg:'',lb:'',the:'',and:'',with:'',pc:''};
+function rcToks(n){return String(n||'').toLowerCase().replace(/[^a-z ]+/g,' ').split(/\s+/).map(t=>t in RCAB?RCAB[t]:t).filter(t=>t.length>=3)}
+function rcScore(ln,rn){const a=rcToks(ln),b=rcToks(rn);if(!a.length||!b.length)return 0;let m=0;for(const t of a)if(b.some(r=>t.startsWith(r)||r.startsWith(t)))m++;
+ const ea=est(ln),eb=est(rn),same=ea&&eb&&ea.nm===eb.nm;if(!m&&!same)return 0;if(ea&&eb&&!same&&m<a.length)return 0;return m/a.length+(same?1:0)}
+function rcCmpSrc(date){const s=SH(),l=curList(),done=l.items.filter(i=>i.done);if(done.length)return {items:done,lbl:'the cart on '+l.n,live:1};
+ const lastOk=s.last&&s.last.items.length,recent=lastOk&&(!date||!s.last.at||Math.abs(Date.parse(date)-Date.parse(s.last.at))<=3*864e5);if(recent||lastOk&&!l.items.length)return {items:s.last.items,lbl:'the cart you cleared from '+s.last.n+(s.last.at?' on '+shortDate(s.last.at):''),live:0};
+ if(l.items.length)return {items:l.items,lbl:l.n,live:1};
+ if(lastOk)return {items:s.last.items,lbl:'the cart you cleared from '+s.last.n+(s.last.at?' on '+shortDate(s.last.at):''),live:0};return null}
+function rcCmp(rItems,date){const src=rcCmpSrc(date);if(!src)return null;const L=src.items.filter(i=>i.n),got=new Map(),extra=[];
+ for(const r of rItems){if(!r.n||!(num(r.p)>0))continue;let best=null,bs=0;for(const i of L){const sc=rcScore(i.n,r.n);if(sc>bs+1e-9){bs=sc;best=i}}
+  if(best&&bs>=0.5){const g=got.get(best)||{i:best,rs:[],rp:0};g.rs.push(r);g.rp+=num(r.p);got.set(best,g)}else extra.push(r)}
+ const pairs=[...got.values()].map(g=>{const lp=num(g.i.p)*(g.i.q||1),rp=Math.round(g.rp*100)/100,d=Math.round((lp-rp)*100)/100;return {...g,rp,lp,d,has:num(g.i.p)>0,ok:num(g.i.p)>0&&Math.abs(d)<Math.max(0.25,rp*0.03)}});
+ const missing=L.filter(i=>!got.has(i));return {src,pairs,extra,missing}}
+function rcCmpHTML(rItems,key,date){const C=rcCmp(rItems,date);rcCmpLast=C?{C,key}:null;
+ if(!C)return `<div class="rccmp"><h3 class="rch">Your list vs this receipt</h3><p class="hint" style="margin:0">Your shopping list is empty, so there's nothing to check. Tick items into your cart as you shop, and this compares them with the receipt.</p></div>`;
+ const P=C.pairs.filter(x=>x.has),lt=P.reduce((a,x)=>a+x.lp,0),rt=P.reduce((a,x)=>a+x.rp,0),off=P.filter(x=>!x.ok),dd=Math.round((lt-rt)*100)/100;
+ let head;if(!C.pairs.length)head=`I couldn't match anything on this receipt to ${C.src.lbl}. The receipt might use short names, so check the lines above.`;
+ else if(!P.length)head=`I matched ${C.pairs.length} item${C.pairs.length>1?'s':''}, but none of them had a price on your list.`;
+ else head=`Your list had ${money(lt)} for ${P.length} item${P.length>1?'s':''}, and the receipt says ${money(rt)}. `+(Math.abs(dd)<0.5?'That\'s about right.':dd<0?`You were ${money(-dd)} under.`:`You were ${money(dd)} over.`)+(off.length?` ${off.length} price${off.length>1?'s were':' was'} off.`:' Every price was close.');
+ const row=x=>`<li class="${!x.has?'':x.ok?'ok':x.d<0?'under':'over'}"><span>${esc(x.i.n)}${(x.i.q||1)>1?` <i>×${x.i.q}</i>`:''}<small>${esc(x.rs.map(r=>r.n).join(', '))}</small></span><span class="rccv"><small>${x.has?esc('list '+money(x.lp)):'no list price'}</small><b>${esc(money(x.rp))}</b>${x.has&&!x.ok?`<em>${esc((x.d<0?'+':'−')+money(Math.abs(x.d)))}</em>`:''}</span></li>`;
+ const ordered=C.pairs.slice().sort((a,b)=>(a.ok-b.ok)||Math.abs(b.d)-Math.abs(a.d));
+ const fix=C.pairs.filter(x=>!x.ok).length;
+ return `<div class="rccmp"><h3 class="rch">Your list vs this receipt</h3><p class="hint" style="margin:0 0 6px">${esc('Checked against '+C.src.lbl+'. '+head)}</p>${C.pairs.length?`<ul class="mlil rccl">${ordered.map(row).join('')}</ul>`:''}${C.extra.length?`<p class="hint rcx"><b>Not on your list:</b> ${esc(C.extra.map(r=>r.n).join(', '))}</p>`:''}${C.missing.length?`<p class="hint rcx"><b>Not found on the receipt:</b> ${esc(C.missing.map(i=>i.n).join(', '))}</p>`:''}${fix?`<div class="mlbtns"><button type="button" data-a="cmpuse">Use the receipt prices (${fix})</button></div><p class="hint" style="margin:4px 0 0">This updates those prices on your list and in Prices, so next time's guesses are closer.</p>`:''}</div>`}
+function rcCmpUse(){if(!rcCmpLast)return;const {C}=rcCmpLast,snap=shSnap();let n=0;
+ for(const x of C.pairs){if(x.ok)continue;const q=x.i.q||1,each=prc(x.rp/q);if(!each)continue;
+  const it=C.src.live?SH().lists.flatMap(l=>l.items).find(i=>i.id===x.i.id):x.i;if(it){it.p=each;delete it.e}
+  if(num(x.i.a)>0&&UN[x.i.u])learnSize(x.i.n,each,x.i.a,x.i.u);else learn(x.i.n,each,0);n++}
+ if(!n)return;save();renderShop();if(rcDraft&&rcCmpLast&&rcCmpLast.key==='draft')rcRevCalc();shUndo('Updated '+n+(n>1?' prices':' price')+' from your receipt',snap)}
 function rcRevShow(sc){const d=rcDraft,r=$('rcRev');if(!d){r.hidden=true;r.innerHTML='';$('rcScan').hidden=false;return}$('rcScan').hidden=true;r.hidden=false;
  r.innerHTML=`<h3 class="rch">Check what I read</h3><div class="rcrh"><div><label for="rcStore">Store</label><input id="rcStore" maxlength="40" value="${esc(d.store)}" placeholder="Store"></div><div><label for="rcDate">Date</label><input id="rcDate" type="date" max="${TODAY}" value="${esc(d.date)}"></div></div>
  <ul class="rcil" id="rcItems">${d.items.map(rcLine).join('')}</ul><button type="button" class="linkbtn mlplus" id="rcAddLine">+ Add a line</button>
  <div class="rcsum"><div id="rcCalc"></div><label class="rctl">Total <span class="money"><input id="rcTot" inputmode="decimal" maxlength="9" value="${esc(d.tot?d.tot.toFixed(2):'')}"></span></label></div>
- <p class="hint rcchk" id="rcChk"></p><p class="rcsn" id="rcSn"></p>
+ <p class="hint rcchk" id="rcChk"></p><div id="rcCmp"></div><p class="rcsn" id="rcSn"></p>
  <label class="rcopt" id="rcAddL"><input type="checkbox" id="rcAdd" checked><span><span id="rcAddT"></span><small id="rcAddN"></small></span></label>
  <div class="mlbtns"><button type="button" class="primary" id="rcSave">Save receipt</button><button type="button" id="rcCancel">Cancel</button></div>`;
  rcRevCalc();if(sc)setTimeout(()=>{if(r.scrollIntoView)r.scrollIntoView({block:'start',behavior:'smooth'})},30)}
@@ -2088,7 +2122,7 @@ function rcMonth(){const r=RC(),ym=TODAY.slice(0,7),mine=r.list.filter(x=>x.date
 function renderRc(){const r=RC();rcMonth();
  $('rcList').innerHTML=r.list.length?r.list.map(x=>{const op=rcOpen===x.id,gs=Object.keys(RG).filter(g=>x.items.some(i=>i.g===g));
   return `<li class="ml rcr" data-id="${esc(x.id)}"><button type="button" class="mlh" data-a="tog" aria-expanded="${op}"><span class="mln">${esc(x.store||'Receipt')}<small>${esc(shortDate(x.date)+' · '+x.items.length+(x.items.length===1?' item':' items'))}</small></span><span class="mlc"><b>${esc(money(num(x.tot)))}</b>${x.tid?'<small>in your spending</small>':''}</span></button>`+
-  (op?`<div class="mlb">${gs.map(g=>`<h3 class="rcgh">${esc(RG[g][0])}<span>${esc(money(x.items.filter(i=>i.g===g).reduce((a,i)=>a+num(i.p),0)))}</span></h3><ul class="mlil">${x.items.map((i,k)=>i.g===g?`<li data-k="${k}"><span>${esc(i.n)}</span><select data-a="g" aria-label="${esc('Group for '+i.n)}">${rgOpts(i.g)}</select><b>${esc(money(num(i.p)))}</b></li>`:'').join('')}</ul>`).join('')}${num(x.tax)>0?`<p class="hint" style="margin:4px 0 8px">Includes ${esc(money(num(x.tax)))} tax.</p>`:''}<div class="mlbtns"><button type="button" data-a="del">Delete receipt</button></div></div>`:'')+'</li>'}).join(''):(rcDraft?'':'<li class="shempty">Receipts you scan show up here, with what you spent on snacks, meat, produce and more.</li>')}
+  (op?`<div class="mlb">${gs.map(g=>`<h3 class="rcgh">${esc(RG[g][0])}<span>${esc(money(x.items.filter(i=>i.g===g).reduce((a,i)=>a+num(i.p),0)))}</span></h3><ul class="mlil">${x.items.map((i,k)=>i.g===g?`<li data-k="${k}"><span>${esc(i.n)}</span><select data-a="g" aria-label="${esc('Group for '+i.n)}">${rgOpts(i.g)}</select><b>${esc(money(num(i.p)))}</b></li>`:'').join('')}</ul>`).join('')}${num(x.tax)>0?`<p class="hint" style="margin:4px 0 8px">Includes ${esc(money(num(x.tax)))} tax.</p>`:''}${rcCmpId===x.id?rcCmpHTML(x.items,x.id,x.date):''}<div class="mlbtns"><button type="button" data-a="cmp" aria-expanded="${rcCmpId===x.id}">${rcCmpId===x.id?'Hide the list check':'Check my list prices'}</button><button type="button" data-a="del">Delete receipt</button></div></div>`:'')+'</li>'}).join(''):(rcDraft?'':'<li class="shempty">Receipts you scan show up here, with what you spent on snacks, meat, produce and more.</li>')}
 async function rcRead(f){const say=t=>{$('rcMsg').textContent=t};$('rcScan').disabled=true;
  try{if(f.size>15e6)throw 0;ocrLog=m=>{if(/recogniz/.test(m.status))say('Reading your receipt… '+Math.round((m.progress||0)*100)+'%');else say('Getting the receipt reader ready…')};say('Getting the receipt reader ready…');
   const w=await getOcr(),img=await shrink(f),r=await w.recognize(img);ocrLog=null;rcFromText(r&&r.data&&r.data.text||'')}
@@ -2113,7 +2147,9 @@ $('shopRc').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   const f=foodCat();if(f&&$('rcAdd').checked&&tot>0){const t={id:uid(),date:x.date,desc:x.store,amt:tot,cat:f.id,src:'receipt'};state.tx.push(t);state.tx.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);x.tid=t.id}
   r.list.unshift(x);r.list.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);if(r.list.length>40)r.list.length=40;
   rcDraft=null;rcOpen=x.id;$('rcMsg').textContent='Take a photo of a grocery receipt, flat and in good light.';renderShop();renderSpend();results();save();shUndo('Saved your '+x.store+' receipt'+(x.tid?' and added '+money(tot)+' to '+f.name:''),snap);return}
+ if(b.dataset.a==='cmpuse'){rcCmpUse();return}
  const li=b.closest('.rcr'),x=li&&RC().list.find(r=>r.id===li.dataset.id);if(!x)return;
+ if(b.dataset.a==='cmp'){rcCmpId=rcCmpId===x.id?'':x.id;renderRc();return}
  if(b.dataset.a==='tog'){rcOpen=rcOpen===x.id?'':x.id;renderRc()}
  else if(b.dataset.a==='del'){const snap=rcSnap(),r=RC();r.list.splice(r.list.indexOf(x),1);if(x.tid)state.tx=state.tx.filter(t=>t.id!==x.tid);renderShop();renderSpend();results();save();shUndo('Deleted the '+(x.store||'receipt')+' receipt'+(x.tid?' and its purchase':''),snap)}});
 function renderAll(){renderShop();applyLook();$('prov').value=state.prov;$('rollBtn').setAttribute('aria-pressed',String(state.roll));for(const k of ['rate','hours','days','salary','vac'])$(k).value=state[k];renderLists();results();renderSheet()}
