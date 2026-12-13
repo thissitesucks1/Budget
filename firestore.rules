@@ -4,5 +4,16 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+    // Shared shopping lists: a 6-letter code holds a copy of a list for 2 days
+    match /shares/{code} {
+      allow create: if request.auth != null && code.size() == 6
+        && request.resource.data.keys().hasOnly(['json', 'exp', 'by'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.json is string && request.resource.data.json.size() < 30000
+        && request.resource.data.exp is int
+        && request.resource.data.exp < request.time.toMillis() + 3 * 86400000;
+      allow get: if request.auth != null;
+      allow delete: if request.auth != null && resource.data.by == request.auth.uid;
+    }
   }
 }
