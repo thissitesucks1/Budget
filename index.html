@@ -1208,7 +1208,7 @@ function parseShot(text){
  const iso=(y,m,d)=>{if(!y){y=+TODAY.slice(0,4);const t=y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');if(t>TODAY)y--}return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')};
  const AM=/(^|\s)([+-]?)\s?(?:CA\s?)?(?:\$|S(?=\d))?\s?([+-]?)(\d{1,3}(?:,\d{3})*|\d+)\.(\d{2})(?:\s?(CR|DR)\b|(-)(?=\s|$))?/gi;
  const INC=/payroll|direct dep|deposit|interest paid|transfer from|e-?transfer (received|from)|autodeposit|pay from/i;
- let cur='',pendMode=false,lastText='',pend=0,nodate=0;const raw=[];
+ let cur='',pendMode=false,lastText='',pend=0,nodate=0,navCut=false;const raw=[];
  for(let ln of String(text).split(/\r?\n/)){
   ln=ln.replace(/[−–—]/g,'-').replace(/[|]/g,' ').replace(/\s+/g,' ').trim();if(!ln)continue;
   let s=ln.replace(/^(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,?\s+/i,''),date='';
@@ -1217,13 +1217,13 @@ function parseShot(text){
   else{const sd=sdate(s);if(sd&&sd.m>=1&&sd.m<=12&&sd.d>=1&&sd.d<=31){date=iso(sd.y,sd.m,sd.d);s=s.slice(sd.n)}}
   if(/^pending\b/i.test(s)&&!/\d\.\d\d/.test(s)){pendMode=true;lastText='';continue}
   const am=[];let mm;AM.lastIndex=0;while(mm=AM.exec(s))am.push(mm);
-  if(!am.length){if(date){cur=date;pendMode=false;lastText='';continue}lastText=SKIP.test(s)?'':s;continue}
+  if(!am.length){if(date){cur=date;pendMode=false;lastText='';continue}if(new Set((s.match(/\b(home|move money|insights|more|accounts|transfers?|pay bills|payments|menu|settings|cards|profile)\b/gi)||[]).map(x=>x.toLowerCase())).size>=3){if(raw.length)navCut=true;lastText='';continue}lastText=SKIP.test(s)?'':s;continue}
   const a=am[0],neg=a[2]==='-'||a[3]==='-'||a[7]==='-'||/CR/i.test(a[6]||''),pos=a[2]==='+'||a[3]==='+';
   const v=+(a[4].replace(/,/g,'')+'.'+a[5]);
-  let desc=s.slice(0,a.index).trim().replace(/[\s•·:-]+$/,'');if(!desc){desc=lastText;}lastText='';
+  let desc=s.slice(0,a.index).trim().replace(/[\s•·:-]+$/,'');if(!desc){desc=lastText;}else if(lastText&&/^[A-Za-z .'-]{2,30} [A-Z]{2}$/.test(desc)&&/^[A-Z0-9#&*'.\/ -]{3,60}$/.test(lastText)&&!/\d\.\d\d/.test(lastText))desc=lastText+' '+desc;lastText='';
   if(/\bpending\b/i.test(s)||(pendMode&&!date)){pend++;continue}
   if(!desc||SKIP.test(desc)||CARDSUM.test(desc)||/balance/i.test(desc)||!v)continue;
-  const d=date||cur;if(!d){nodate++;continue}
+  const d=date||cur;if(!d){nodate++;continue}if(navCut)continue;
   raw.push({date:d,desc:desc.slice(0,120),v,neg,pos})}
  const core=raw.filter(r=>!PAYMENT.test(r.desc)&&!INC.test(r.desc)),negSpend=core.filter(r=>r.neg).length>core.filter(r=>!r.neg).length;
  const rows=[];
