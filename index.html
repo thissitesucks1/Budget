@@ -536,7 +536,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
   <div class="card" id="devCard" hidden><h2><span class="ic" data-ic="chart"></span>Developer</h2><div id="devBody"></div></div>
   <div class="card" id="bankCard" hidden><h2><span class="ic" data-ic="bank"></span>Bank connection</h2><p class="hint" style="margin-top:0">Developer only. Nobody else who uses the app sees this.</p><div id="bankBody"></div></div>
   <div class="card wrapcards">
-   <div class="foot"><span class="appver" id="appVer">Version 2026.12.13.9</span>
+   <div class="foot"><span class="appver" id="appVer">Version 2026.12.13.10</span>
     <div><button id="reset">Start over</button>
      <div class="confirm" id="confirm"><span id="resetQ">Reset everything?</span><button class="danger" id="yes">Reset</button><button id="no">Cancel</button></div></div></div>
   </div>
@@ -1615,7 +1615,12 @@ function tpData(){const M=tpMonths(),regs=state.items.filter(i=>!isOnce(i)&&mAmt
  work.sort((a,b)=>b.v-a.v);good.sort((a,b)=>b.v-a.v);return {M,L,P,work,good}}
 function tpRow(x,cls){const bb=x.oc?bub(OIC(),OCOL()):catBub(x.i.id);return `<li${cls?` class="${cls}"`:''}>${bb}<span class="hn">${esc(x.t)}<small>${esc(x.s)}</small></span>${x.amt?`<b>${esc(x.amt)}</b>`:''}</li>`}
 function tpEf(){const sv=(state.accts||[]).filter(x=>x.kind==='Savings').reduce((a,x)=>a+toCad(x),0),c=tpCosts();if(c<=0)return '';const mo=sv/c,g=c*3;
- return `<p class="tph">Emergency money</p><div class="ef"><div class="hbar"><i style="width:${Math.min(100,sv/g*100).toFixed(1)}%"></i></div><p class="hnum"><span><b>${esc(money(sv))}</b> of ${esc(money(g))}</span><span>${mo>=10?Math.round(mo):(Math.round(mo*10)/10)} of 3 months</span></p><p class="hint" style="margin:2px 0 0">Aim for 3 to 6 months of your costs (${esc(money(c))} a month) in a savings account you keep apart from chequing. Only accounts set as Savings count here.</p></div>`}
+ return `<p class="tph">Emergency money</p><div class="ef"><div class="hbar"><i style="width:${Math.min(100,sv/g*100).toFixed(1)}%"></i></div><p class="hnum"><span><b>${esc(money(sv))}</b> of ${esc(money(g))}</span><span>${mo>=10?Math.round(mo):(Math.round(mo*10)/10)} of 3 months</span></p><p class="hint" style="margin:2px 0 0">Aim for 3 to 6 months of your costs (${esc(money(c))} a month) in a savings account you keep apart from chequing. Only accounts set as Savings count here.</p>${tpEfAdd()}</div>`}
+function tpEfAdd(){const k=calc(),h=onceHist(),o=h.n?h.avg:0,x=k.left-(state.onceAvg?0:o),L=state.onceAvg?k.left+k.oneA:k.left;let t;
+ if(x>=5)t='You could add about <b>'+esc(money(Math.floor(x)))+'</b> a month here. That\'s your left over after bills and savings'+(o>=1?', minus about '+esc(money(o))+' a month of one-time spending':'')+'.';
+ else if(L<=0)t='Nothing extra to add right now. Your bills and savings use up all of your pay.';
+ else t='Nothing extra to add right now. One-time spending (about '+esc(money(o))+' a month) uses up the '+esc(money(L))+' you have left after bills and savings.';
+ return `<p class="hint efadd" style="margin:6px 0 0">${t}</p>`}
 function tpTyp(D){const H=HHT[state.hh]||HHT['1'],TT=H.tot;for(const b of TYP)b.v=H[b.k];const by={};for(const i of state.items){if(isOnce(i)||i.save||mAmt(i)<=0)continue;const b=tpBucket(i);if(!b)continue;(by[b.k]=by[b.k]||{b,its:[]}).its.push(i)}
  const n=D.M.length,rng=n?(n>1?D.M[0].ln+' to '+D.L.ln:D.L.ln):'';const rows=[];
  for(const b of TYP){const g=by[b.k];if(!g)continue;const plan=g.its.reduce((a,i)=>a+mAmt(i),0),act=n?D.M.reduce((a,x)=>a+g.its.reduce((s,i)=>s+(x.sp[i.id]||0),0),0)/n:0,you=n&&act>0?act:plan,r=you/b.v,cls=r>1.1?'neg':r<.9?'pos':'';
