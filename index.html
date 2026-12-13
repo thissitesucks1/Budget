@@ -240,7 +240,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
    <button type="button" class="gear" id="gearBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
    <p class="k" id="leftK">Left over each month</p>
    <div class="big" id="left">$0.00</div>
-   <p class="lsub">If you stick to your plan</p><p class="realln" id="realLine" hidden></p>
+   <p class="lsub" id="leftSub">If you stick to your plan</p><p class="realln" id="realLine" hidden></p>
    <div class="chips"><span id="next" style="display:contents"></span><span id="spentLine" style="display:contents"></span></div>
    <button type="button" class="more bandmore" id="payDetT" aria-expanded="false">Pay details</button>
    <div id="payDet" hidden>
@@ -734,7 +734,7 @@ function results(){setTimeout(updFolds,0);renderXm();renderInc();syncAccts();if(
  $('leftK').textContent=c.left<0?'Short each month':'Left over each month';
  $('tPay').textContent=money(c.pay);$('tPayI').textContent=money(c.grossPay)+' before tax';$('tPayK').textContent=c.f==='daily'?'Each day':'Each pay';
  $('tMo').textContent=money(c.month);$('tMoI').textContent=money(c.grossMonth)+' before tax';$('tAn').textContent=money(c.yearly);$('tAnI').textContent=money(c.grossYear)+' before tax';
- $('tYr').textContent=money(c.yearSave);{const d0=v=>'$'+Math.round(v).toLocaleString('en-CA');$('tYrI').textContent=c.saveM>0?d0(c.left*12)+' left over + '+d0(c.saveM*12)+' saved':'left over × 12'}
+ $('leftSub').textContent=c.saveM>0?'After bills and '+money(c.saveM)+' a month to savings, if you stick to your plan':'If you stick to your plan'; $('tYr').textContent=money(c.yearSave);{const d0=v=>'$'+Math.round(v).toLocaleString('en-CA');$('tYrI').textContent=c.saveM>0?d0(c.left*12)+' left over + '+d0(c.saveM*12)+' saved':'left over × 12'}
  
  $('mLeft').textContent=money(c.left);$('mLeft').classList.toggle('neg',c.left<0);$('mPay').textContent=money(c.pay);
  $('mPayL').textContent=c.f==='daily'?'Each day':'Each pay';$('mGross').textContent=money(c.grossPay)+' before tax';
