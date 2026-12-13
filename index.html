@@ -248,7 +248,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
     <div class="tile"><span class="tic" data-ic="coin"></span><small id="tPayK">Each pay</small><b id="tPay">$0</b><i id="tPayI">$0 before tax</i></div>
     <div class="tile"><span class="tic" data-ic="cal"></span><small>Each month</small><b id="tMo">$0</b><i id="tMoI">$0 before tax</i></div>
     <div class="tile"><span class="tic" data-ic="chart"></span><small>Each year</small><b id="tAn">$0</b><i id="tAnI">$0 before tax</i></div>
-    <div class="tile"><span class="tic" data-ic="piggy"></span><small>Saved a year</small><b id="tYr">$0</b><i>left over + savings</i></div>
+    <div class="tile"><span class="tic" data-ic="piggy"></span><small>Saved a year</small><b id="tYr">$0</b><i id="tYrI">left over + savings</i></div>
    </div>
    </div>
   </div>
@@ -734,7 +734,7 @@ function results(){setTimeout(updFolds,0);renderXm();renderInc();syncAccts();if(
  $('leftK').textContent=c.left<0?'Short each month':'Left over each month';
  $('tPay').textContent=money(c.pay);$('tPayI').textContent=money(c.grossPay)+' before tax';$('tPayK').textContent=c.f==='daily'?'Each day':'Each pay';
  $('tMo').textContent=money(c.month);$('tMoI').textContent=money(c.grossMonth)+' before tax';$('tAn').textContent=money(c.yearly);$('tAnI').textContent=money(c.grossYear)+' before tax';
- $('tYr').textContent=money(c.yearSave);
+ $('tYr').textContent=money(c.yearSave);{const d0=v=>'$'+Math.round(v).toLocaleString('en-CA');$('tYrI').textContent=c.saveM>0?d0(c.left*12)+' left over + '+d0(c.saveM*12)+' saved':'left over × 12'}
  
  $('mLeft').textContent=money(c.left);$('mLeft').classList.toggle('neg',c.left<0);$('mPay').textContent=money(c.pay);
  $('mPayL').textContent=c.f==='daily'?'Each day':'Each pay';$('mGross').textContent=money(c.grossPay)+' before tax';
