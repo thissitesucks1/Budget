@@ -11,6 +11,14 @@
 
 const JWKS = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 let keyCache = { at: 0, keys: {} };
+// Simple request limits, per running copy of the server: stops one person or script from hammering it.
+const hits = new Map();
+const tooMany = (key, max, ms) => {
+  const now = Date.now(), h = (hits.get(key) || []).filter(t => now - t < ms);
+  h.push(now); hits.set(key, h);
+  if (hits.size > 5000) hits.clear();
+  return h.length > max;
+};
 
 export default {
   async fetch(req, env) {
@@ -29,11 +37,14 @@ export default {
     if (!allowed.includes(origin)) return out({ error: 'origin' }, 403);
     if (!env.PLAID_CLIENT_ID || !env.PLAID_SECRET || !env.TOKENS) return out({ error: 'setup' }, 500);
 
+    const ip = req.headers.get('CF-Connecting-IP') || 'ip';
+    if (tooMany('ip:' + ip, 120, 60e3)) return out({ error: 'busy' }, 429);
     let uid;
     try { uid = await verify((req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, ''), env.FIREBASE_PROJECT || 'budgetapp-68a57'); }
     catch (e) { return out({ error: 'signin' }, 401); }
     const list = String(env.ALLOWED_UIDS || '').split(',').map(s => s.trim()).filter(Boolean);
     if (!list.includes(uid)) return out({ error: 'notallowed', uid }, 403);
+    if (tooMany('u:' + uid, 40, 600e3)) return out({ error: 'busy' }, 429);
 
     let body = {};
     try { body = await req.json(); } catch (e) {}

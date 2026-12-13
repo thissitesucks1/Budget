@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Budget</title>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="manifest" id="mf" href="manifest.json">
 <meta name="theme-color" content="#4fb3e8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -603,6 +605,9 @@ const cleanLook=l=>({style:STY.includes(l&&l.style)?l.style:'sky',mode:['light',
 const CARDSUM=/previous (account |statement )?balance|purchases (&|and) (other )?(debits|charges)|payments (&|and) (other )?credits|^\d{6,} (interest|fees|cash advances?)\b|^cash advances?$|^(interest|fees)( charged)?$|points balance|total (interest|fees)|\bp\. ?o\.? ?box\b|new balance|total account balance|minimum payment|payment due|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2}, \d{4}\b/i;
 const PAYMENT=/payment\s*-?\s*thank|payment received|paiement|^payment$|autopay|pre-?authori[sz]ed payment|payment from/i;
 const XFER=/transfer to (deposit|savings?|chequing|checking|tfsa|rrsp)|to deposit account|between (my )?accounts|^online (banking )?transfer|^(internet|telephone|mobile) (banking )?transfer|credit card payment|(visa|mastercard|amex|card) payment|payment to (visa|mastercard|amex|card)/i;
+const pad=n=>String(n).padStart(2,'0');
+const isoOf=(y,m,d)=>y+'-'+pad(m+1)+'-'+pad(d);
+const now=new Date(),TODAY=isoOf(now.getFullYear(),now.getMonth(),now.getDate());
 const HHT={'1':{n:'Just me',w:'Canadians who live alone',food:541,home:1352,car:489,tot:3673},'2':{n:'Couple',w:'couples with no kids',food:966,home:1940,car:1058,tot:6331},'2k':{n:'Couple with kids',w:'couples with kids',food:1460,home:2791,car:1523,tot:9095},'lp':{n:'Single parent',w:'single parents',food:917,home:1914,car:878,tot:6078}};
 const cleanBank=b=>{const s=x=>String(x==null?'':x);const it=b&&Array.isArray(b.items)?b.items:[];return {items:it.filter(i=>i&&i.id).slice(0,6).map(i=>({id:s(i.id).slice(0,80),name:s(i.name).slice(0,60),cur:s(i.cur).slice(0,400),at:+i.at||0,err:s(i.err).slice(0,40),...(i.test?{test:1}:{}),acc:(Array.isArray(i.acc)?i.acc:[]).slice(0,12).map(a=>({id:s(a.id).slice(0,80),name:s(a.name).slice(0,60),mask:s(a.mask).slice(0,6),type:s(a.type).slice(0,20)}))}))}};
 const cleanTx=a=>Array.isArray(a)?a.slice(-1200).filter(t=>t&&ISO.test(t.date||'')&&isFinite(+t.amt)&&!(t.src==='bank'&&(+t.amt===0||CARDSUM.test(String(t.desc||''))))).map(t=>({id:String(t.id||uid()).slice(0,40),date:t.date,desc:String(t.desc||'').slice(0,120),amt:Math.round(+t.amt*100)/100,cat:(c=>c==='other'&&t.kind!=='in'&&XFER.test(String(t.desc||''))?'skip':c)(String(t.cat||'other').slice(0,40)),src:t.src==='bank'?'bank':'manual',...(t.pic&&t.src==='bank'?{pic:1}:{}),...(t.pid&&t.src==='bank'?{pid:String(t.pid).slice(0,80)}:{}),...(t.kind==='in'?{kind:'in'}:{})})):[];
@@ -759,9 +764,6 @@ function results(){setTimeout(updFolds,0);renderXm();renderInc();syncAccts();if(
  if(typeof renderCal==='function'){renderCal();renderHist();nextLine();renderSpend()}
 }
 // ---- calendar ----
-const pad=n=>String(n).padStart(2,'0');
-const isoOf=(y,m,d)=>y+'-'+pad(m+1)+'-'+pad(d);
-const now=new Date(),TODAY=isoOf(now.getFullYear(),now.getMonth(),now.getDate());
 const parts=iso=>iso.split('-').map(Number);
 const dn=iso=>{const [y,m,d]=parts(iso);return Math.round(Date.UTC(y,m-1,d)/864e5)};
 const dim=(y,m)=>new Date(y,m+1,0).getDate();
@@ -1732,7 +1734,7 @@ service cloud.firestore {
  const B=()=>{if(!state.bank||!Array.isArray(state.bank.items))state.bank={items:[]};return state.bank};
  const ago=t=>{if(!t)return 'not yet';const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
  const accTxt=i=>(i.acc||[]).map(a=>esc((a.name||a.type||'Account').replace(/\s+/g,' ').slice(0,28))+(a.mask?' ••'+esc(a.mask):'')).join(', ');
- const ERR={signin:'Sign in again, then try.',notallowed:'Bank connection is only turned on for the site owner.',setup:'The bank server is missing its Plaid keys or its TOKENS storage.',origin:'The bank server doesn\'t allow this website yet. Check ALLOWED_ORIGIN in Cloudflare.',toomany:'You have the most banks this app allows. Disconnect one first.',net:'Couldn\'t reach the bank server. Check that you\'re online.',ITEM_LOGIN_REQUIRED:'Your bank wants you to sign in again.',INVALID_API_KEYS:'The Plaid keys on the bank server don\'t match. Check PLAID_CLIENT_ID and PLAID_SECRET.',INSTITUTION_DOWN:'Your bank isn\'t answering right now. Try later.',INSTITUTION_NOT_RESPONDING:'Your bank isn\'t answering right now. Try later.'};
+ const ERR={signin:'Sign in again, then try.',notallowed:'Bank connection is only turned on for the site owner.',setup:'The bank server is missing its Plaid keys or its TOKENS storage.',origin:'The bank server doesn\'t allow this website yet. Check ALLOWED_ORIGIN in Cloudflare.',toomany:'You have the most banks this app allows. Disconnect one first.',net:'Couldn\'t reach the bank server. Check that you\'re online.',ITEM_LOGIN_REQUIRED:'Your bank wants you to sign in again.',INVALID_API_KEYS:'The Plaid keys on the bank server don\'t match. Check PLAID_CLIENT_ID and PLAID_SECRET.',INSTITUTION_DOWN:'Your bank isn\'t answering right now. Try later.',INSTITUTION_NOT_RESPONDING:'Your bank isn\'t answering right now. Try later.',busy:'Too many tries in a row. Wait a few minutes and try again.'};
  const say=(c,m)=>m||ERR[c]||'Something went wrong with the bank connection. Try again later.';
  async function call(path,data){const u=me;if(!u||!u.getIdToken)throw {code:'signin'};let tok;try{tok=await u.getIdToken()}catch(e){throw {code:'signin'}}
   let r;try{r=await fetch(url.replace(/\/+$/,'')+path,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify(data||{})})}catch(e){throw {code:'net'}}
