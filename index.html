@@ -253,6 +253,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
 .pbf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 36px;gap:6px;align-items:end;padding:0 0 12px}.pbf label{font-size:12px;margin:0 0 2px}.pbf select{min-height:44px;width:100%}.pbf .hint{grid-column:1 / -1;margin:0}.pbadd{grid-template-columns:minmax(0,1fr) auto;margin:0 0 6px}.mli input{padding-left:8px;padding-right:8px}.mli .money input{padding-left:20px}
 .mli button{width:32px;min-height:32px;padding:0;border:0;background:transparent;color:var(--muted);font-size:20px}
 .mlplus{width:100%;margin-top:4px}
+.appver{font-size:13px;color:var(--muted);align-self:center}
 .mltot{margin:8px 0 12px;font-weight:600;font-variant-numeric:tabular-nums}
 #mlSteps{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;resize:vertical}
 .mll{margin-top:8px}.ml{border-bottom:1px solid var(--line)}
@@ -535,7 +536,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
   <div class="card" id="devCard" hidden><h2><span class="ic" data-ic="chart"></span>Developer</h2><div id="devBody"></div></div>
   <div class="card" id="bankCard" hidden><h2><span class="ic" data-ic="bank"></span>Bank connection</h2><p class="hint" style="margin-top:0">Developer only. Nobody else who uses the app sees this.</p><div id="bankBody"></div></div>
   <div class="card wrapcards">
-   <div class="foot"><span></span>
+   <div class="foot"><span class="appver" id="appVer">Version 2026.12.13.4</span>
     <div><button id="reset">Start over</button>
      <div class="confirm" id="confirm"><span id="resetQ">Reset everything?</span><button class="danger" id="yes">Reset</button><button id="no">Cancel</button></div></div></div>
   </div>
@@ -1701,7 +1702,9 @@ const UN={g:['m',1,'g'],kg:['m',1000,'kg'],ml:['v',1,'ml'],L:['v',1000,'L'],cup:
 const unTxt=(v,u)=>{const r=Math.round(num(v)*100)/100;return r+' '+(r===1&&UN[u][3]||UN[u][2])};
 const unOpts=(sel,blank)=>(blank?`<option value=""${sel?'':' selected'}>–</option>`:'')+Object.keys(UN).map(u=>`<option value="${u}"${u===sel?' selected':''}>${UN[u][2]}</option>`).join('');
 /* What one package of this costs: your own price and size first, then the estimate */
-function info(n){const k=known(n),e=est(n),o={p:'',s:0,u:'',cup:e?e.cup:0,each:e?e.each:0,est:false};
+/* When we don't know how much a cup of something weighs, guess: runny things about 240 g, everything else about 130 g */
+const cupGuess=n=>/sauce|oil|milk|juice|broth|stock|vinegar|syrup|water|cream|dressing|soup|wine|beer|liquid/.test(shKey(n))?240:130;
+function info(n){const k=known(n),e=est(n),o={p:'',s:0,u:'',cup:e&&e.cup?e.cup:0,each:e?e.each:0,est:false};if(!o.cup){o.cup=cupGuess(n);o.cupG=1}
  if(k&&k.p)o.p=k.p;else if(e){o.p=e.p;o.est=true}
  if(k&&num(k.s)>0&&UN[k.u]){o.s=num(k.s);o.u=k.u}else if(e){o.s=e.s;o.u=e.u}
  return o.p||o.s?o:null}
@@ -1757,7 +1760,7 @@ function legacyAmt(a){const m=String(a||'').trim().match(/^(\d+(?:\.\d+)?|\d+\/\
 function mlRowRead(r){const x={n:r.querySelector('[data-f=n]').value.trim().replace(/\s+/g,' ').slice(0,60),q:prc(r.querySelector('[data-f=q]').value)?String(Math.round(num(r.querySelector('[data-f=q]').value)*1000)/1000):'',u:UN[r.querySelector('[data-f=u]').value]?r.querySelector('[data-f=u]').value:'',c:prc(r.querySelector('[data-f=c]').value)};if(r.dataset.man)x.man=1;return x}
 function mlRowCalc(r){const x=mlRowRead(r),note=r.querySelector('[data-f=note]'),inf=info(x.n);
  if(!x.man){const f=inf&&num(inf.p)>0?portion(num(x.q),x.u,inf):null;r.querySelector('[data-f=c]').value=f!=null?(num(inf.p)*f).toFixed(2):''}
- const sz=sizeTxt(inf),cv=inf&&inf.each&&UN[x.u]&&UN[inf.u]&&(UN[x.u][0]==='n')!==(UN[inf.u][0]==='n')&&portion(num(x.q),x.u,inf)!=null?(inf.u==='each'?', 1 is about ':', about ')+inf.each+(inf.u==='each'?' g':' g each'):'';note.textContent=x.n&&inf&&num(inf.p)>0?(sz?money(num(inf.p))+' for '+sz:money(num(inf.p)))+(inf.est?' (estimate)':'')+cv+(x.man?' · you typed the cost':x.q&&x.u&&portion(num(x.q),x.u,inf)==null?' · pick a unit that matches, or type the cost':''):''}
+ const sz=sizeTxt(inf),rough=inf&&inf.cupG&&UN[x.u]&&UN[inf.u]&&((UN[x.u][0]==='v'&&UN[inf.u][0]!=='v')||(UN[x.u][0]!=='v'&&UN[inf.u][0]==='v'))&&portion(num(x.q),x.u,inf)!=null?', guessing about '+inf.cup+' g a cup':'',cv=inf&&inf.each&&UN[x.u]&&UN[inf.u]&&(UN[x.u][0]==='n')!==(UN[inf.u][0]==='n')&&portion(num(x.q),x.u,inf)!=null?(inf.u==='each'?', 1 is about ':', about ')+inf.each+(inf.u==='each'?' g':' g each'):'';note.textContent=x.n&&inf&&num(inf.p)>0?(sz?money(num(inf.p))+' for '+sz:money(num(inf.p)))+(inf.est?' (estimate)':'')+cv+rough+(x.man?' · you typed the cost':x.q&&x.u&&portion(num(x.q),x.u,inf)==null?' · pick a unit that matches, or type the cost':''):''}
 function mlRead(){return [...$('mlIngs').querySelectorAll('.mli')].map(mlRowRead)}
 function mlTot(){const ing=mlRead(),c=ing.reduce((a,x)=>a+num(x.c),0),sv=Math.max(1,Math.min(50,Math.round(num($('mlServes').value))||1));$('mlTot').textContent=c>0?'Costs '+money(c)+(sv>1?', or '+money(c/sv)+' a serving':''):'Add amounts or costs to see what the meal comes to.'}
 function mlOpenForm(ml){mlEdit=ml?ml.id:'new';$('mlErr').hidden=true;$('mlGuessNote').hidden=true;$('mlName').value=ml?ml.n:'';$('mlServes').value=ml?String(ml.sv||1):'';$('mlSteps').value=ml?ml.steps:'';
