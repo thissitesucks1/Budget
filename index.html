@@ -456,7 +456,6 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
    <div class="setrow"><label>Open on</label><div class="seg" id="starts"><button data-v="p-sum">Home</button><button data-v="p-cal">Calendar</button></div></div>
    <div class="setrow"><label>App icon</label><div class="appicons" id="appIcons"></div><p class="hint" style="margin:6px 0 0">The new icon shows on your home screen after you remove the app and add it again.</p></div>
   </div>
-  <div class="card" id="bankCard"><h2><span class="ic" data-ic="bank"></span>Bank connection</h2><div id="bankBody"></div></div>
   <div class="card">
    <h2><span class="ic" data-ic="user"></span>Your account</h2>
    <p class="hint" style="margin-top:0" id="sync">Saved on this device</p>
@@ -470,6 +469,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
    <p class="hint">A backup is all your numbers as text. Paste it into another copy of the app to move them over.</p>
   </div>
   <div class="card" id="devCard" hidden><h2><span class="ic" data-ic="chart"></span>Developer</h2><div id="devBody"></div></div>
+  <div class="card" id="bankCard" hidden><h2><span class="ic" data-ic="bank"></span>Bank connection</h2><p class="hint" style="margin-top:0">Developer only. Nobody else who uses the app sees this.</p><div id="bankBody"></div></div>
   <div class="card wrapcards">
    <div class="foot"><span></span>
     <div><button id="reset">Start over</button>
@@ -1799,7 +1799,7 @@ service cloud.firestore {
   try{await fs.doc('admin/check').get();o=true}catch(e){}
   let w=false,n=0;if(!o){try{const s=await fs.doc('admins/'+u.uid).get();if(s.exists){const x=s.data()||{};d=x.ok===true;w=!d}}catch(e){}}
   else{try{n=(await fs.collection('admins').get()).docs.filter(x=>(x.data()||{}).ok!==true).length}catch(e){}}
-  if(cur!==u.uid)return;isOwner=o;isDev=o||d;isWait=w;showDev();setBadge(n);if(!isDev){devCard.hidden=true;devBody.innerHTML=''}};
+  if(cur!==u.uid)return;isOwner=o;isDev=o||d;isWait=w;showDev();try{window.__bankDev&&window.__bankDev(o)}catch(e){}setBadge(n);if(!isDev){devCard.hidden=true;devBody.innerHTML=''}};
  const setBadge=n=>{$('devBtn').textContent='Developer'+(n?' · '+n+' waiting for you':'')};
  const copy=(t,msg)=>{try{navigator.clipboard.writeText(t).then(()=>toast(msg),()=>toast('Couldn\'t copy. Press and hold to copy it instead'))}catch(e){toast('Couldn\'t copy. Press and hold to copy it instead')}};
  const CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',mkCode=()=>{const a=new Uint32Array(8);crypto.getRandomValues(a);return [...a].map(v=>CH[v%CH.length]).join('')};
@@ -1874,7 +1874,7 @@ service cloud.firestore {
 (()=>{
  const body=$('bankBody'),line=$('bankLine');if(!body||!window.firebase)return;
  let auth,fs;try{auth=firebase.auth();fs=firebase.firestore()}catch(e){return}
- let me=null,url='',busy=false,arm='',lastErr='',cfgLoaded=false;
+ let me=null,url='',busy=false,arm='',lastErr='',cfgLoaded=false,dev=false;
  const B=()=>{if(!state.bank||!Array.isArray(state.bank.items))state.bank={items:[]};return state.bank};
  const ago=t=>{if(!t)return 'not yet';const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
  const accTxt=i=>(i.acc||[]).map(a=>esc((a.name||a.type||'Account').replace(/\s+/g,' ').slice(0,28))+(a.mask?' ••'+esc(a.mask):'')).join(', ');
@@ -1928,7 +1928,7 @@ service cloud.firestore {
  async function remove(id){const b=B(),it=b.items.find(i=>i.id===id);if(!it)return;busy=true;draw();
   try{await call('/remove',{item:id})}catch(e){if(e.code!=='noitem'){busy=false;draw();toast(say(e.code,e.msg));return}}
   b.items=b.items.filter(i=>i.id!==id);if(it.test){const P=pfx(it);state.tx=state.tx.filter(t=>!(t.pid&&t.pid.startsWith(P)));renderCal();renderSheet();renderHist();results();renderSpend()}busy=false;arm='';save();draw();toast(it.test?'Disconnected the test bank and took its test purchases out':'Disconnected '+(it.name||'your bank')+'. Its purchases stay in Spending')}
- function draw(){const b=B(),u=me,its=b.items;
+ function draw(){const b=B(),u=me,its=b.items;const card=$('bankCard');if(card)card.hidden=!dev;if(!dev){if(line)line.hidden=true;body.innerHTML='';return}
   if(line){const show=!!(url&&u&&its.length);line.hidden=!show;if(show){const err=its.find(i=>i.err);line.innerHTML=err?`<span class="bkwarn">${esc(err.name||'Your bank')} wants you to sign in again.</span> <button type="button" class="linkbtn" data-bk="fix" data-id="${esc(err.id)}">Fix it</button>`:`<span>Bank: updated ${busy?'now…':ago(Math.min(...its.map(i=>i.at||0)))}</span> <button type="button" class="linkbtn" data-bk="sync"${busy?' disabled':''}>Check for new</button>`}}
   let h='';
   if(!u)h='<p class="hint" style="margin-top:0">Sign in with Google first, then you can connect your bank so purchases come in by themselves.</p>';
@@ -1944,9 +1944,9 @@ service cloud.firestore {
   else if(a==='rm'){if(arm===id)remove(id);else{arm=id;draw();setTimeout(()=>{if(arm===id){arm='';draw()}},4000)}}};
  body.addEventListener('click',onClick);if(line)line.addEventListener('click',onClick);
  const stale=()=>{const its=B().items;return its.length&&its.every(i=>!i.err||i.err!=='login')&&Date.now()-Math.min(...its.map(i=>i.at||0))>3*36e5};
- let waitT=0;const auto=()=>{clearTimeout(waitT);let n=0;const tick=()=>{if(!me||!url)return;if(typeof dbReady!=='undefined'&&!dbReady&&n++<40){waitT=setTimeout(tick,500);return}if(stale())syncNow(true);else draw()};tick()};
+ let waitT=0;const auto=()=>{clearTimeout(waitT);let n=0;const tick=()=>{if(!me||!url||!dev)return;if(typeof dbReady!=='undefined'&&!dbReady&&n++<40){waitT=setTimeout(tick,500);return}if(stale())syncNow(true);else draw()};tick()};
  const loadCfg=async()=>{try{const s=await fs.doc('config/bank').get();url=s.exists?String((s.data()||{}).url||''):''}catch(e){url=''}cfgLoaded=true;draw();auto()};
- window.__bankAuth=u=>{me=u||null;lastErr='';arm='';cfgLoaded=false;if(u)loadCfg();else draw()};draw();
+ window.__bankDev=on=>{dev=!!on;draw();if(dev&&cfgLoaded)auto()};window.__bankAuth=u=>{me=u||null;dev=false;lastErr='';arm='';cfgLoaded=false;if(u)loadCfg();else draw()};draw();
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')auto()});
  window.__bankDraw=draw;
  // owner setup, shown in Developer
