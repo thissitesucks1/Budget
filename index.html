@@ -241,8 +241,10 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
 .shadd{width:100%;border-style:dashed;background:transparent;display:flex;align-items:center;justify-content:center}
 .mlf{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px}
 .mlrow{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:8px}
-.mlih{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 84px 32px;gap:4px;margin:12px 0 2px;font-size:12px;color:var(--muted);font-weight:600}
-.mli{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 84px 32px;gap:4px;margin-bottom:4px;align-items:center}.mli input{padding-left:8px;padding-right:8px}.mli .money input{padding-left:20px}
+.mlih{margin:12px 0 6px;font-size:13px;color:var(--muted)}
+.mli{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 92px 32px;gap:4px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line);align-items:center}.mli [data-f=n]{grid-column:1 / 4}.mli [data-f=x]{grid-column:4;grid-row:1}.mli select{min-height:44px;padding:6px}.mlnote{grid-column:1 / -1;font-size:12px;color:var(--muted);line-height:1.3}.mlnote:empty{display:none}.shp.est input{color:var(--muted);font-style:italic}
+.pb{border-bottom:1px solid var(--line)}.pbh{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:0;background:transparent;padding:6px 0;min-height:50px;border-radius:0}.pbh span{font-weight:500;overflow-wrap:anywhere}.pbh small{display:block;font-weight:400;font-size:13px;color:var(--muted)}.pbh b{font-variant-numeric:tabular-nums;font-weight:600}
+.pbf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 36px;gap:6px;align-items:end;padding:0 0 12px}.pbf label{font-size:12px;margin:0 0 2px}.pbf select{min-height:44px;width:100%}.pbf .hint{grid-column:1 / -1;margin:0}.pbadd{grid-template-columns:minmax(0,1fr) auto;margin:0 0 6px}.mli input{padding-left:8px;padding-right:8px}.mli .money input{padding-left:20px}
 .mli button{width:32px;min-height:32px;padding:0;border:0;background:transparent;color:var(--muted);font-size:20px}
 .mlplus{width:100%;margin-top:4px}
 .mltot{margin:8px 0 12px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -479,7 +481,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
  <section class="panel" id="p-shop" aria-label="Shopping and meals">
   <button type="button" class="linkbtn setback" id="shopBack">‹ Back to Spending</button>
   <div class="card shopcard">
-   <div class="seg" id="shTab" role="group" aria-label="Shopping list or meals"><button type="button" data-v="list" aria-pressed="true"><span class="ic" data-ic="cart"></span>Shopping list</button><button type="button" data-v="meals" aria-pressed="false"><span class="ic" data-ic="eat"></span>Meals</button></div>
+   <div class="seg" id="shTab" role="group" aria-label="Shopping list or meals"><button type="button" data-v="list" aria-pressed="true"><span class="ic" data-ic="cart"></span>List</button><button type="button" data-v="meals" aria-pressed="false"><span class="ic" data-ic="eat"></span>Meals</button><button type="button" data-v="prices" aria-pressed="false"><span class="ic" data-ic="tag"></span>Prices</button></div>
    <div id="shopList">
     <div id="shSum"></div>
     <form id="shF" class="shf" novalidate autocomplete="off"><input id="shName" maxlength="60" placeholder="Add an item" aria-label="Item to add" list="shKnown" enterkeyhint="done"><span class="money"><input id="shPrice" inputmode="decimal" maxlength="9" placeholder="Price" aria-label="Price, if you know it"></span><button class="primary" type="submit">Add</button></form>
@@ -492,7 +494,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
     <button type="button" class="shadd" id="mlNew"><span class="ic" data-ic="plus"></span>New meal</button>
     <form id="mlF" class="mlf" novalidate autocomplete="off" hidden>
      <div class="mlrow"><div><label for="mlName">Meal</label><input id="mlName" maxlength="60" placeholder="Chicken stir fry"></div><div><label for="mlServes">Serves</label><input id="mlServes" inputmode="numeric" maxlength="2" placeholder="2"></div></div>
-     <div class="mlih" aria-hidden="true"><span>Ingredient</span><span>Amount</span><span>Cost</span><span></span></div>
+     <p class="mlih">Ingredients. Pick how much you use, and the cost works out from the package price.</p>
      <div id="mlIngs"></div>
      <button type="button" class="linkbtn mlplus" id="mlAddIng">+ Add ingredient</button>
      <p class="mltot" id="mlTot"></p>
@@ -501,6 +503,11 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
      <div class="mlbtns"><button class="primary" type="submit">Save meal</button><button type="button" id="mlCancel">Cancel</button></div>
     </form>
     <ul class="shl mll" id="mlList"></ul>
+   </div>
+   <div id="shopPrices" hidden>
+    <p class="hint" style="margin:0 0 10px">What things cost you and how big the package is. Common groceries start with a rough Canadian average price until you type yours.</p>
+    <form id="pbF" class="shf pbadd" novalidate autocomplete="off"><input id="pbName" maxlength="60" placeholder="Add an item, like rice" aria-label="Item" list="shKnown"><button class="primary" type="submit">Add</button></form>
+    <ul class="shl" id="pbList"></ul>
    </div>
   </div>
  </section>
@@ -674,11 +681,12 @@ const HHT={'1':{n:'Just me',w:'Canadians who live alone',food:541,home:1352,car:
 const cleanBank=b=>{const s=x=>String(x==null?'':x);const it=b&&Array.isArray(b.items)?b.items:[];return {items:it.filter(i=>i&&i.id).slice(0,6).map(i=>({id:s(i.id).slice(0,80),name:s(i.name).slice(0,60),cur:s(i.cur).slice(0,400),at:+i.at||0,err:s(i.err).slice(0,40),...(i.test?{test:1}:{}),acc:(Array.isArray(i.acc)?i.acc:[]).slice(0,12).map(a=>({id:s(a.id).slice(0,80),name:s(a.name).slice(0,60),mask:s(a.mask).slice(0,6),type:s(a.type).slice(0,20)}))}))}};
 const cleanTx=a=>Array.isArray(a)?a.slice(-1200).filter(t=>t&&ISO.test(t.date||'')&&isFinite(+t.amt)&&!(t.src==='bank'&&(+t.amt===0||CARDSUM.test(String(t.desc||''))))).map(t=>({id:String(t.id||uid()).slice(0,40),date:t.date,desc:String(t.desc||'').slice(0,120),amt:Math.round(+t.amt*100)/100,cat:(c=>c==='other'&&t.kind!=='in'&&XFER.test(String(t.desc||''))?'skip':c)(String(t.cat||'other').slice(0,40)),src:t.src==='bank'?'bank':'manual',...(t.pic&&t.src==='bank'?{pic:1}:{}),...(t.pid&&t.src==='bank'?{pid:String(t.pid).slice(0,80)}:{}),...(t.kind==='in'?{kind:'in'}:{})})):[];
 const prc=x=>{const v=num(x);return v>0&&v<1e6?String(Math.round(v*100)/100):''};
+const SHU=['g','kg','ml','L','cup','tbsp','tsp','each','serving'];
 const cleanShop=x=>{const S=v=>String(v==null?'':v),o={items:[],known:[]};if(!x||typeof x!=='object')return o;
- if(Array.isArray(x.items))o.items=x.items.filter(i=>i&&typeof i==='object'&&S(i.n).trim()).slice(0,150).map(i=>({id:S(i.id||uid()).slice(0,40),n:S(i.n).trim().slice(0,60),q:Math.max(1,Math.min(99,Math.round(+i.q)||1)),p:prc(i.p),...(i.done?{done:1}:{}),...(i.m?{m:S(i.m).slice(0,40)}:{})}));
- if(Array.isArray(x.known))o.known=x.known.filter(k=>k&&typeof k==='object'&&S(k.n).trim()).slice(-300).map(k=>({n:S(k.n).trim().slice(0,60),p:prc(k.p),c:Math.max(0,Math.min(9999,Math.round(+k.c)||0))}));
+ if(Array.isArray(x.items))o.items=x.items.filter(i=>i&&typeof i==='object'&&S(i.n).trim()).slice(0,150).map(i=>({id:S(i.id||uid()).slice(0,40),n:S(i.n).trim().slice(0,60),q:Math.max(1,Math.min(99,Math.round(+i.q)||1)),p:prc(i.p),...(i.done?{done:1}:{}),...(i.e?{e:1}:{}),...(i.m?{m:S(i.m).slice(0,40)}:{})}));
+ if(Array.isArray(x.known))o.known=x.known.filter(k=>k&&typeof k==='object'&&S(k.n).trim()).slice(-300).map(k=>({n:S(k.n).trim().slice(0,60),p:prc(k.p),c:Math.max(0,Math.min(9999,Math.round(+k.c)||0)),...(+k.s>0&&+k.s<1e5?{s:String(Math.round(+k.s*1000)/1000)}:{}),...(SHU.includes(k.u)?{u:k.u}:{})}));
  return o};
-const cleanMeals=a=>Array.isArray(a)?a.filter(m=>m&&typeof m==='object'&&String(m.n==null?'':m.n).trim()).slice(0,60).map(m=>({id:String(m.id||uid()).slice(0,40),n:String(m.n).trim().slice(0,60),sv:Math.max(1,Math.min(50,Math.round(+m.sv)||1)),ing:(Array.isArray(m.ing)?m.ing:[]).filter(x=>x&&typeof x==='object'&&String(x.n==null?'':x.n).trim()).slice(0,40).map(x=>({n:String(x.n).trim().slice(0,60),a:String(x.a==null?'':x.a).slice(0,30),c:prc(x.c)})),steps:String(m.steps==null?'':m.steps).slice(0,4000)})):[];
+const cleanMeals=a=>Array.isArray(a)?a.filter(m=>m&&typeof m==='object'&&String(m.n==null?'':m.n).trim()).slice(0,60).map(m=>({id:String(m.id||uid()).slice(0,40),n:String(m.n).trim().slice(0,60),sv:Math.max(1,Math.min(50,Math.round(+m.sv)||1)),ing:(Array.isArray(m.ing)?m.ing:[]).filter(x=>x&&typeof x==='object'&&String(x.n==null?'':x.n).trim()).slice(0,40).map(x=>({n:String(x.n).trim().slice(0,60),a:String(x.a==null?'':x.a).slice(0,30),c:prc(x.c),...(+x.q>0&&+x.q<1e5?{q:String(Math.round(+x.q*1000)/1000)}:{}),...(SHU.includes(x.u)?{u:x.u}:{}),...(x.man?{man:1}:{})})),steps:String(m.steps==null?'':m.steps).slice(0,4000)})):[];
 const cleanRules=r=>{const o={};if(r&&typeof r==='object')for(const k of Object.keys(r).slice(-300))o[String(k).slice(0,60)]=String(r[k]).slice(0,40);return o};
 const clean=d=>{const b=defaults();if(!d||typeof d!=='object')return b;
  let deds;
@@ -1568,52 +1576,87 @@ function renderHow(){const b=$('howBody');if(!b)return;
  ${rows.length?'<ul class="hl">'+rows.join('')+'</ul>':''}${(()=>{const last=tx.reduce((m,t)=>t.date>m?t.date:m,'');const gap=(new Date(TODAY)-new Date(last))/864e5;return gap>5?`<p class="hint" style="margin:8px 0 0">Your newest ${esc(mn)} purchase is from ${esc(shortDate(last))}, so this may be missing some spending. Import a newer statement to update it.</p>`:''})()}${nU?`<button class="linkbtn" id="howSort" style="width:100%;margin-top:6px">${nU} purchase${nU===1?'':'s'} to sort first</button>`:''}`;
  const hs=$('howSort');if(hs)hs.onclick=()=>{txF='';spY=ty;spM=tm;show('p-spend');renderSpend()}}
 /* Shopping list and meals */
-let shTab='list',mlEdit=null;const mlOpen=new Set();
+let shTab='list',mlEdit=null,pbOpen='';const mlOpen=new Set();
 const SH=()=>{if(!state.shop||typeof state.shop!=='object'||!Array.isArray(state.shop.items))state.shop={items:[],known:[]};if(!Array.isArray(state.shop.known))state.shop.known=[];return state.shop};
 const MEALS=()=>Array.isArray(state.meals)?state.meals:(state.meals=[]);
 const shKey=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
 const known=n=>{const k=shKey(n);return k?SH().known.find(x=>shKey(x.n)===k):null};
+/* Rough Canadian grocery prices, used only until you type your own. [match, name, price, size, unit, grams per cup, grams each] */
+const EST=[[/chicken breast|chicken breasts/,'Chicken breast',16.5,1,'kg',0,250],[/chicken thigh|chicken drumstick|chicken leg/,'Chicken thighs',11,1,'kg',0,120],[/^chicken$/,'Chicken breast',16.5,1,'kg',0,250],
+ [/ground beef|hamburger|lean beef/,'Ground beef',13.5,1,'kg',0,0],[/steak/,'Steak',28,1,'kg',0,300],[/pork chop/,'Pork chops',11,1,'kg',0,200],[/ground pork/,'Ground pork',9,1,'kg',0,0],[/bacon/,'Bacon',7.5,500,'g',0,0],
+ [/salmon/,'Salmon',27,1,'kg',0,150],[/tuna/,'Canned tuna',2,1,'each',0,0],[/\begg/,'Eggs',4.7,12,'each',0,50],[/\bmilk\b/,'Milk',6.5,4,'L',0,0],[/butter(?!milk)/,'Butter',6.5,454,'g',227,0],
+ [/cheese/,'Cheese',8,450,'g',113,0],[/yogh?urt/,'Yogurt',4.5,650,'g',245,0],[/bread|loaf/,'Bread',3.5,20,'each',0,30],[/tortilla|wrap/,'Tortillas',4.5,10,'each',0,0],
+ [/\brice\b/,'Rice',7,2,'kg',185,0],[/pasta|spaghetti|penne|macaroni|noodle/,'Pasta',2.8,900,'g',100,0],[/flour/,'Flour',6,2.5,'kg',125,0],[/sugar/,'Sugar',4,2,'kg',200,0],[/oat/,'Oats',4.5,1,'kg',90,0],[/cereal/,'Cereal',5,400,'g',30,0],
+ [/potato/,'Potatoes',6.5,4.54,'kg',150,200],[/onion/,'Onions',3,1,'kg',160,150],[/carrot/,'Carrots',3.3,1.36,'kg',128,70],[/tomato(?!.*(sauce|can|paste))/,'Tomatoes',5.5,1,'kg',180,120],
+ [/lettuce|romaine/,'Lettuce',3.5,1,'each',0,0],[/broccoli/,'Broccoli',3,1,'each',90,0],[/pepper(?!oni|corn)/,'Peppers',6,1,'kg',150,160],[/garlic/,'Garlic',0.75,1,'each',0,0],[/cucumber/,'Cucumber',1.5,1,'each',0,0],
+ [/apple(?! ?(juice|sauce))/,'Apples',5,1,'kg',0,180],[/banana/,'Bananas',1.7,1,'kg',0,120],[/orange(?! ?juice)/,'Oranges',4.5,1,'kg',0,200],[/frozen (veg|mixed)|mixed veg/,'Frozen vegetables',3.5,750,'g',130,0],
+ [/beans|chickpea|lentil|canned tomato|tomato sauce|diced tomato/,'Canned goods',1.8,540,'ml',0,0],[/\boil\b/,'Cooking oil',11,3,'L',0,0],[/peanut butter/,'Peanut butter',6.5,1,'kg',256,0],[/coffee/,'Coffee',9,300,'g',0,0],[/juice/,'Juice',4.5,1.75,'L',0,0]];
+const est=n=>{const k=shKey(n);if(!k)return null;for(const e of EST)if(e[0].test(k))return {p:String(e[2]),s:e[3],u:e[4],cup:e[5],each:e[6],nm:e[1]};return null};
+const UN={g:['m',1,'g'],kg:['m',1000,'kg'],ml:['v',1,'ml'],L:['v',1000,'L'],cup:['v',250,'cups','cup'],tbsp:['v',15,'tbsp'],tsp:['v',5,'tsp'],each:['n',1,'each'],serving:['s',1,'servings','serving']};
+const unTxt=(v,u)=>{const r=Math.round(num(v)*100)/100;return r+' '+(r===1&&UN[u][3]||UN[u][2])};
+const unOpts=(sel,blank)=>(blank?`<option value=""${sel?'':' selected'}>–</option>`:'')+Object.keys(UN).map(u=>`<option value="${u}"${u===sel?' selected':''}>${UN[u][2]}</option>`).join('');
+/* What one package of this costs: your own price and size first, then the estimate */
+function info(n){const k=known(n),e=est(n),o={p:'',s:0,u:'',cup:e?e.cup:0,each:e?e.each:0,est:false};
+ if(k&&k.p)o.p=k.p;else if(e){o.p=e.p;o.est=true}
+ if(k&&num(k.s)>0&&UN[k.u]){o.s=num(k.s);o.u=k.u}else if(e){o.s=e.s;o.u=e.u}
+ return o.p||o.s?o:null}
+const sizeTxt=i=>i&&i.s>0&&UN[i.u]?unTxt(i.s,i.u):'';
+function portion(q,u,inf){if(!(q>0)||!UN[u]||!inf||!(inf.s>0)||!UN[inf.u])return null;const [d1,k1]=UN[u],[d2,k2]=UN[inf.u];let a=q*k1;
+ if(d1!==d2){if(d1==='v'&&d2==='m'&&inf.cup)a=a/250*inf.cup;else if(d1==='m'&&d2==='v'&&inf.cup)a=a/inf.cup*250;else if(d1==='n'&&d2==='m'&&inf.each)a=a*inf.each;else if(d1==='m'&&d2==='n'&&inf.each)a=a/inf.each;else if(d1==='v'&&d2==='n'&&inf.cup&&inf.each)a=a/250*inf.cup/inf.each;else return null}
+ return a/(inf.s*k2)}
+const ingCost=x=>{if(!x.man){const inf=info(x.n),f=inf&&num(inf.p)>0?portion(num(x.q),x.u,inf):null;if(f!=null)return {c:num(inf.p)*f,est:inf.est,auto:true}}return {c:num(x.c),est:false,auto:false}};
+const ingAmt=x=>x.q?(UN[x.u]?unTxt(x.q,x.u):String(Math.round(num(x.q)*100)/100)):(x.a||'');
 function learn(n,p,count){const s=SH(),k=known(n);if(k){if(p)k.p=p;if(count)k.c=Math.min(9999,(k.c||0)+1);return}
  s.known.push({n:String(n).trim().slice(0,60),p:p||'',c:count?1:0});if(s.known.length>300){s.known.sort((a,b)=>b.c-a.c);s.known.length=300}}
-function addItem(n,p,m,soft){const s=SH(),k=shKey(n),ex=s.items.find(i=>!i.done&&shKey(i.n)===k),kn=known(n);
- if(ex){ex.q=Math.min(99,ex.q+1);if(p&&(!soft||!ex.p))ex.p=p}else{if(s.items.length>=150)return false;s.items.push({id:uid(),n:String(n).trim().slice(0,60),q:1,p:p||(kn&&kn.p)||'',...(m?{m:String(m).slice(0,40)}:{})})}
+function addItem(n,p,m,soft){const s=SH(),k=shKey(n),ex=s.items.find(i=>!i.done&&shKey(i.n)===k),kn=known(n),inf=info(n);
+ if(ex){ex.q=Math.min(99,ex.q+1);if(p&&(!soft||!ex.p)){ex.p=p;delete ex.e}}
+ else{if(s.items.length>=150)return false;const pp=p||(kn&&kn.p)||'',e=!pp&&inf&&inf.est;s.items.push({id:uid(),n:String(n).trim().slice(0,60),q:1,p:pp||(e?inf.p:''),...(e?{e:1}:{}),...(m?{m:String(m).slice(0,40)}:{})})}
  learn(n,soft?'':p,1);return true}
 const foodCat=()=>state.items.find(i=>!isOnce(i)&&/groc/i.test(i.name||''))||state.items.find(i=>!isOnce(i)&&/food|eat/i.test(i.name||'')&&!/take|out|fast|deliver/i.test(i.name||''));
 function foodLeft(){const f=foodCat();if(!f)return null;const y=+TODAY.slice(0,4),m=+TODAY.slice(5,7)-1;return {f,left:mAmt(f)+((carryInto(y,m)[f.id])||0)-((spentBy(y,m)[f.id])||0)}}
-const mealCost=ml=>ml.ing.reduce((a,x)=>a+num(x.c),0);
+const mealCost=ml=>ml.ing.reduce((a,x)=>a+ingCost(x).c,0),mealEst=ml=>ml.ing.some(x=>ingCost(x).est);
 const shUndo=(msg,snap)=>{undo={fn:()=>{Object.assign(state,JSON.parse(snap))}};toast(msg,1)};
 const shSnap=()=>JSON.stringify({shop:SH(),meals:MEALS()});
-function shRow(i){return `<li class="shi${i.done?' got':''}" data-id="${esc(i.id)}"><button type="button" class="shck" data-a="ck" aria-pressed="${!!i.done}" aria-label="${esc((i.done?'Take out of cart: ':'In cart: ')+i.n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><span class="shn">${esc(i.n)}${i.q>1?` <small>×${i.q}</small>`:''}${i.m?`<small class="shm">${esc('For '+i.m)}</small>`:''}</span><span class="money shp"><input inputmode="decimal" maxlength="9" data-a="p" value="${esc(i.p)}" placeholder="?" aria-label="${esc('Price of '+i.n+(i.q>1?', each':''))}"></span><button type="button" class="shx" data-a="rm" aria-label="${esc('Remove '+i.n)}">${ic('x')}</button></li>`}
-function shHead(){const s=SH(),todo=s.items.filter(i=>!i.done);let tot=0,cart=0,np=0;
- for(const i of s.items){const v=num(i.p)*i.q;tot+=v;if(i.done)cart+=v;else if(!(num(i.p)>0))np++}
+function shRow(i){const inf=info(i.n),sz=sizeTxt(inf);return `<li class="shi${i.done?' got':''}" data-id="${esc(i.id)}"><button type="button" class="shck" data-a="ck" aria-pressed="${!!i.done}" aria-label="${esc((i.done?'Take out of cart: ':'In cart: ')+i.n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><span class="shn">${esc(i.n)}${i.q>1?` <small>×${i.q}</small>`:''}${sz||i.e||i.m?`<small class="shm">${esc([sz,i.e?'estimated price':'',i.m?'for '+i.m:''].filter(Boolean).join(' · '))}</small>`:''}</span><span class="money shp${i.e?' est':''}"><input inputmode="decimal" maxlength="9" data-a="p" value="${esc(i.p)}" placeholder="?" aria-label="${esc('Price of '+i.n+(i.q>1?', each':'')+(i.e?', estimated':''))}"></span><button type="button" class="shx" data-a="rm" aria-label="${esc('Remove '+i.n)}">${ic('x')}</button></li>`}
+function shHead(){const s=SH(),todo=s.items.filter(i=>!i.done);let tot=0,cart=0,np=0,ne=0;
+ for(const i of s.items){const v=num(i.p)*i.q;tot+=v;if(i.done)cart+=v;else if(!(num(i.p)>0))np++;if(i.e)ne++}
  $('shopBtn').innerHTML=`<span class="ic">${ic('cart')}</span>List${todo.length?` <small class="shbn">${todo.length}</small>`:''}`;
- if(s.items.length){const fl=foodLeft();let h=`<div class="shtot"><b>${esc(money(tot))}</b><span>${esc('for '+s.items.length+(s.items.length>1?' items':' item')+(np?', '+np+' with no price yet':''))}</span></div>`;
+ if(s.items.length){const fl=foodLeft();let h=`<div class="shtot"><b>${esc((ne?'about ':'')+money(tot))}</b><span>${esc('for '+s.items.length+(s.items.length>1?' items':' item')+(ne?', '+ne+' estimated':'')+(np?', '+np+' with no price yet':''))}</span></div>`;
   if(fl){const over=tot>fl.left+0.004;h+=`<p class="hint shfood${over?' over':''}">${esc(fl.left<=0?fl.f.name+' is already used up this month.':over?'That\'s '+money(tot-fl.left)+' more than the '+money(fl.left)+' left in '+fl.f.name+' this month.':money(fl.left)+' left in '+fl.f.name+' this month. This list leaves '+money(fl.left-tot)+'.')}</p>`}
   $('shSum').innerHTML=h}
- else $('shSum').innerHTML='<p class="hint" style="margin:0">Add what you need. Prices you type are remembered for next time.</p>';
+ else $('shSum').innerHTML='<p class="hint" style="margin:0">Add what you need. Common groceries get an estimated price, and prices you type are remembered.</p>';
  if($('shCartTot'))$('shCartTot').textContent=money(cart)}
+function pbRow(k){const inf=info(k.n),op=pbOpen===shKey(k.n);return `<li class="pb" data-k="${esc(k.n)}"><button type="button" class="pbh" data-a="pbtog" aria-expanded="${op}"><span>${esc(k.n)}<small>${esc(inf?(sizeTxt(inf)||'No size yet')+(inf.est?' · estimate':''):'No price yet')}</small></span><b>${inf&&num(inf.p)>0?esc(money(num(inf.p))):'–'}</b></button>`+
+ (op?`<div class="pbf"><div><label>Price</label><span class="money"><input inputmode="decimal" maxlength="9" data-f="p" value="${esc(k.p||'')}" placeholder="${esc(inf&&inf.est?inf.p:'')}"></span></div><div><label>Package size</label><input inputmode="decimal" maxlength="7" data-f="s" value="${esc(num(k.s)>0?k.s:'')}" placeholder="${esc(inf&&inf.s?String(inf.s):'')}"></div><div><label>Unit</label><select data-f="u">${unOpts(UN[k.u]?k.u:(inf&&inf.u)||'',true)}</select></div><button type="button" class="shx" data-a="pbrm" aria-label="${esc('Forget '+k.n)}">${ic('x')}</button><p class="hint">For a box of rice that makes 10 cups, pick servings and type 10, then use 1 serving in a meal.</p></div>`:'')+'</li>'}
 function renderShop(){if(!$('p-shop'))return;const s=SH(),ms=MEALS();
  for(const b of $('shTab').children)b.setAttribute('aria-pressed',String(b.dataset.v===shTab));
- $('shopList').hidden=shTab!=='list';$('shopMeals').hidden=shTab!=='meals';
+ $('shopList').hidden=shTab!=='list';$('shopMeals').hidden=shTab!=='meals';$('shopPrices').hidden=shTab!=='prices';
  const todo=s.items.filter(i=>!i.done),got=s.items.filter(i=>i.done);
  const on=new Set(todo.map(i=>shKey(i.n))),us=s.known.filter(k=>k.c>0&&!on.has(shKey(k.n))).sort((a,b)=>b.c-a.c).slice(0,8);
- $('shUsual').hidden=!us.length;$('shUsual').innerHTML=us.length?'<span class="hint" style="margin:0;align-self:center">Usuals:</span>'+us.map(k=>`<button type="button" class="chip shu" data-k="${esc(k.n)}" aria-label="${esc('Add '+k.n)}">+ ${esc(k.n)}${k.p?` <small>${esc(money(num(k.p)))}</small>`:''}</button>`).join(''):'';
- $('shKnown').innerHTML=s.known.slice().sort((a,b)=>b.c-a.c).slice(0,150).map(k=>`<option value="${esc(k.n)}"></option>`).join('');
+ $('shUsual').hidden=!us.length;$('shUsual').innerHTML=us.length?'<span class="hint" style="margin:0;align-self:center">Usuals:</span>'+us.map(k=>{const inf=info(k.n);return `<button type="button" class="chip shu" data-k="${esc(k.n)}" aria-label="${esc('Add '+k.n)}">+ ${esc(k.n)}${inf&&num(inf.p)>0?` <small>${esc((inf.est?'~':'')+money(num(inf.p)))}</small>`:''}</button>`}).join(''):'';
+ $('shKnown').innerHTML=[...new Set(s.known.slice().sort((a,b)=>b.c-a.c).slice(0,150).map(k=>k.n).concat(EST.map(e=>e[1])))].map(n=>`<option value="${esc(n)}"></option>`).join('');
  $('shItems').innerHTML=todo.map(shRow).join('')||(got.length?'<li class="shempty">Everything is in your cart.</li>':'');
  $('shCart').innerHTML=got.length?`<div class="shch"><span>${esc('In your cart · '+got.length)}</span><b id="shCartTot"></b></div><ul class="shl">${got.map(shRow).join('')}</ul><div class="shdone"><button type="button" class="primary" data-a="clear">Clear cart</button><button type="button" data-a="log">Add as a purchase</button></div><p class="hint">Skip adding it if your bank or statement brings it in, so it isn't counted twice.</p>`:'';
  shHead();$('mlNew').hidden=!!mlEdit;$('mlF').hidden=!mlEdit;
- $('mlList').innerHTML=ms.length?ms.map(ml=>{const c=mealCost(ml),sv=ml.sv||1,op=mlOpen.has(ml.id);
-  return `<li class="ml" data-id="${esc(ml.id)}"><button type="button" class="mlh" data-a="tog" aria-expanded="${op}"><span class="mln">${esc(ml.n)}<small>${esc(ml.ing.length+(ml.ing.length===1?' ingredient':' ingredients')+' · serves '+sv)}</small></span><span class="mlc"><b>${esc(money(c))}</b><small>${esc(money(c/sv)+' a serving')}</small></span></button>`+
-  (op?`<div class="mlb">${ml.ing.length?`<ul class="mlil">${ml.ing.map(x=>`<li><span>${esc(x.n)}${x.a?` <i>${esc(x.a)}</i>`:''}</span><b>${num(x.c)>0?esc(money(num(x.c))):'–'}</b></li>`).join('')}</ul>`:''}${ml.steps?`<h3>How to make it</h3><p class="mls">${esc(ml.steps)}</p>`:''}<div class="mlbtns">${ml.ing.length?'<button type="button" class="primary" data-a="tolist">Add to shopping list</button>':''}<button type="button" data-a="edit">Edit</button><button type="button" data-a="del">Delete</button></div></div>`:'')+'</li>'}).join(''):(mlEdit?'':'<li class="shempty">Make a meal once and see what it costs, per plate too. Its ingredients go on your list in one tap.</li>')}
-function mlIngRow(x){return `<div class="mli"><input data-f="n" maxlength="60" placeholder="Rice" aria-label="Ingredient" list="shKnown" value="${esc(x.n||'')}"><input data-f="a" maxlength="30" placeholder="2 cups" aria-label="Amount" value="${esc(x.a||'')}"><span class="money"><input data-f="c" inputmode="decimal" maxlength="9" placeholder="0.00" aria-label="Cost" value="${esc(x.c||'')}"></span><button type="button" data-f="x" aria-label="Remove ingredient">×</button></div>`}
-function mlRead(){return [...$('mlIngs').querySelectorAll('.mli')].map(r=>({n:r.querySelector('[data-f=n]').value.trim().replace(/\s+/g,' ').slice(0,60),a:r.querySelector('[data-f=a]').value.trim().slice(0,30),c:prc(r.querySelector('[data-f=c]').value)}))}
-function mlTot(){const ing=mlRead(),c=ing.reduce((a,x)=>a+num(x.c),0),sv=Math.max(1,Math.min(50,Math.round(num($('mlServes').value))||1));$('mlTot').textContent=c>0?'Costs '+money(c)+(sv>1?', or '+money(c/sv)+' a serving':''):'Add costs to see what the meal comes to.'}
+ $('mlList').innerHTML=ms.length?ms.map(ml=>{const c=mealCost(ml),e=mealEst(ml),sv=ml.sv||1,op=mlOpen.has(ml.id),ab=e?'about ':'';
+  return `<li class="ml" data-id="${esc(ml.id)}"><button type="button" class="mlh" data-a="tog" aria-expanded="${op}"><span class="mln">${esc(ml.n)}<small>${esc(ml.ing.length+(ml.ing.length===1?' ingredient':' ingredients')+' · serves '+sv)}</small></span><span class="mlc"><b>${esc((e?'~':'')+money(c))}</b><small>${esc(ab+money(c/sv)+' a serving')}</small></span></button>`+
+  (op?`<div class="mlb">${ml.ing.length?`<ul class="mlil">${ml.ing.map(x=>{const r=ingCost(x),a=ingAmt(x);return `<li><span>${esc(x.n)}${a?` <i>${esc(a)}</i>`:''}</span><b>${r.c>0?esc((r.est?'~':'')+money(r.c)):'–'}</b></li>`}).join('')}</ul>${e?'<p class="hint" style="margin:0 0 8px">~ is an estimated price. Set your own in Prices.</p>':''}`:''}${ml.steps?`<h3>How to make it</h3><p class="mls">${esc(ml.steps)}</p>`:''}<div class="mlbtns">${ml.ing.length?'<button type="button" class="primary" data-a="tolist">Add to shopping list</button>':''}<button type="button" data-a="edit">Edit</button><button type="button" data-a="del">Delete</button></div></div>`:'')+'</li>'}).join(''):(mlEdit?'':'<li class="shempty">Make a meal once and see what it costs, per plate too. Its ingredients go on your list in one tap.</li>');
+ if(shTab==='prices'){const ks=s.known.slice().sort((a,b)=>a.n.localeCompare(b.n));$('pbList').innerHTML=ks.length?ks.map(pbRow).join(''):'<li class="shempty">Items you add to your list or meals show up here, so you can set their price and package size.</li>'}}
+function mlIngRow(x){const q=x.q||'',u=x.u||'';return `<div class="mli"${x.man?' data-man="1"':''}><input data-f="n" maxlength="60" placeholder="Rice" aria-label="Ingredient" list="shKnown" value="${esc(x.n||'')}"><input data-f="q" inputmode="decimal" maxlength="7" placeholder="1" aria-label="How much" value="${esc(q)}"><select data-f="u" aria-label="Unit">${unOpts(u,true)}</select><span class="money"><input data-f="c" inputmode="decimal" maxlength="9" placeholder="0.00" aria-label="Cost" value="${esc(x.c||'')}"></span><button type="button" data-f="x" aria-label="Remove ingredient">×</button><small class="mlnote" data-f="note"></small></div>`}
+function legacyAmt(a){const m=String(a||'').trim().match(/^(\d+(?:\.\d+)?|\d+\/\d+)\s*([a-zA-Z]+)?\.?$/);if(!m)return null;const q=m[1].includes('/')?(+m[1].split('/')[0]/+m[1].split('/')[1]):+m[1],w=(m[2]||'').toLowerCase();
+ const u={g:'g',gram:'g',grams:'g',kg:'kg',ml:'ml',l:'L',litre:'L',liter:'L',cup:'cup',cups:'cup',c:'cup',tbsp:'tbsp',tsp:'tsp',serving:'serving',servings:'serving','':'each',each:'each'}[w];return u&&q>0?{q:String(Math.round(q*1000)/1000),u}:null}
+function mlRowRead(r){const x={n:r.querySelector('[data-f=n]').value.trim().replace(/\s+/g,' ').slice(0,60),q:prc(r.querySelector('[data-f=q]').value)?String(Math.round(num(r.querySelector('[data-f=q]').value)*1000)/1000):'',u:UN[r.querySelector('[data-f=u]').value]?r.querySelector('[data-f=u]').value:'',c:prc(r.querySelector('[data-f=c]').value)};if(r.dataset.man)x.man=1;return x}
+function mlRowCalc(r){const x=mlRowRead(r),note=r.querySelector('[data-f=note]'),inf=info(x.n);
+ if(!x.man){const f=inf&&num(inf.p)>0?portion(num(x.q),x.u,inf):null;r.querySelector('[data-f=c]').value=f!=null?(num(inf.p)*f).toFixed(2):''}
+ const sz=sizeTxt(inf);note.textContent=x.n&&inf&&num(inf.p)>0?(sz?money(num(inf.p))+' for '+sz:money(num(inf.p)))+(inf.est?' (estimate)':'')+(x.man?' · you typed the cost':x.q&&x.u&&portion(num(x.q),x.u,inf)==null?' · pick a unit that matches, or type the cost':''):''}
+function mlRead(){return [...$('mlIngs').querySelectorAll('.mli')].map(mlRowRead)}
+function mlTot(){const ing=mlRead(),c=ing.reduce((a,x)=>a+num(x.c),0),sv=Math.max(1,Math.min(50,Math.round(num($('mlServes').value))||1));$('mlTot').textContent=c>0?'Costs '+money(c)+(sv>1?', or '+money(c/sv)+' a serving':''):'Add amounts or costs to see what the meal comes to.'}
 function mlOpenForm(ml){mlEdit=ml?ml.id:'new';$('mlErr').hidden=true;$('mlName').value=ml?ml.n:'';$('mlServes').value=ml?String(ml.sv||1):'';$('mlSteps').value=ml?ml.steps:'';
- const ing=ml&&ml.ing.length?ml.ing:[{},{},{}];$('mlIngs').innerHTML=ing.map(mlIngRow).join('');renderShop();mlTot();setTimeout(()=>{$('mlF').scrollIntoView({block:'start',behavior:'smooth'});if(!ml)$('mlName').focus({preventScroll:true})},30)}
+ const ing=ml&&ml.ing.length?ml.ing.map(x=>x.q||!x.a?x:{...x,...(legacyAmt(x.a)||{}),man:x.c?1:0}):[{},{},{}];$('mlIngs').innerHTML=ing.map(mlIngRow).join('');for(const r of $('mlIngs').children)mlRowCalc(r);renderShop();mlTot();setTimeout(()=>{$('mlF').scrollIntoView({block:'start',behavior:'smooth'});if(!ml)$('mlName').focus({preventScroll:true})},30)}
 $('shopBtn').addEventListener('click',()=>{show('p-shop');renderShop();if(window.matchMedia&&matchMedia('(min-width:900px)').matches)$('p-shop').scrollIntoView({block:'start',behavior:'smooth'})});
 $('shopBack').addEventListener('click',()=>show('p-spend'));
 $('shTab').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;shTab=b.dataset.v;renderShop()});
-$('shName').addEventListener('input',()=>{const k=known($('shName').value);$('shPrice').placeholder=k&&k.p?String(k.p):'Price'});
+$('shName').addEventListener('input',()=>{const k=known($('shName').value),inf=info($('shName').value);$('shPrice').placeholder=k&&k.p?String(k.p):inf&&inf.est?'~'+inf.p:'Price'});
 $('shF').addEventListener('submit',e=>{e.preventDefault();const n=$('shName').value.trim().replace(/\s+/g,' ').slice(0,60);if(!n){$('shName').focus();return}
  if(!addItem(n,prc($('shPrice').value),'')){toast('Your list is full. Clear a few items first.');return}
  $('shName').value='';$('shPrice').value='';$('shPrice').placeholder='Price';renderShop();save();$('shName').focus({preventScroll:true})});
@@ -1626,15 +1669,25 @@ $('shopList').addEventListener('click',e=>{const b=e.target.closest('button[data
   show('p-spend');if($('qaCard').hidden)$('addBtn').click();else $('qaKind').querySelector('[data-v=out]').click();
   $('qaAmt').value=c>0?c.toFixed(2):'';if(f&&[...$('qaCat').options].some(o=>o.value===f.id))$('qaCat').value=f.id;$('qaNote').value='Groceries';$('qaDate').value=TODAY;
   setTimeout(()=>{$('qaHead').scrollIntoView({block:'start'});$('qaAmt').focus({preventScroll:true})},60);shUndo('Cart cleared. Check the amount from your receipt, then tap Add purchase.',snap)}});
-$('shopList').addEventListener('change',e=>{const t=e.target;if(t.dataset.a!=='p')return;const li=t.closest('[data-id]'),it=li&&SH().items.find(i=>i.id===li.dataset.id);if(!it)return;it.p=prc(t.value);if(it.p)learn(it.n,it.p,0);t.value=it.p;shHead();save()});
+$('shopList').addEventListener('change',e=>{const t=e.target;if(t.dataset.a!=='p')return;const li=t.closest('[data-id]'),it=li&&SH().items.find(i=>i.id===li.dataset.id);if(!it)return;it.p=prc(t.value);delete it.e;li.querySelector('.shp').classList.remove('est');if(it.p)learn(it.n,it.p,0);t.value=it.p;shHead();save()});
+$('pbF').addEventListener('submit',e=>{e.preventDefault();const n=$('pbName').value.trim().replace(/\s+/g,' ').slice(0,60);if(!n)return;if(!known(n))learn(n,'',0);pbOpen=shKey(n);$('pbName').value='';renderShop();save()});
+$('pbList').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const li=b.closest('[data-k]'),k=li&&known(li.dataset.k);if(!k)return;
+ if(b.dataset.a==='pbtog'){pbOpen=pbOpen===shKey(k.n)?'':shKey(k.n);renderShop()}
+ else if(b.dataset.a==='pbrm'){const snap=shSnap(),s=SH();s.known.splice(s.known.indexOf(k),1);pbOpen='';renderShop();save();shUndo('Forgot '+k.n,snap)}});
+$('pbList').addEventListener('change',e=>{const t=e.target,li=t.closest('[data-k]'),k=li&&known(li.dataset.k);if(!k||!t.dataset.f)return;const f=t.dataset.f;
+ if(f==='p'){k.p=prc(t.value);t.value=k.p;for(const i of SH().items)if(!i.done&&shKey(i.n)===shKey(k.n)&&k.p){i.p=k.p;delete i.e}}
+ else if(f==='s'){const v=num(t.value);k.s=v>0&&v<1e5?String(Math.round(v*1000)/1000):'';t.value=k.s;if(k.s&&!UN[k.u]){const inf=info(k.n);k.u=inf&&inf.u||'each'}}
+ else if(f==='u'){k.u=UN[t.value]?t.value:'';if(k.u&&!(num(k.s)>0)){const inf=info(k.n);if(inf&&inf.s&&inf.u===k.u)k.s=String(inf.s)}}
+ const h=li.querySelector('.pbh');const inf=info(k.n);h.querySelector('small').textContent=inf?(sizeTxt(inf)||'No size yet')+(inf.est?' · estimate':''):'No price yet';h.querySelector('b').textContent=inf&&num(inf.p)>0?money(num(inf.p)):'–';save()});
 $('mlNew').addEventListener('click',()=>mlOpenForm(null));
 $('mlAddIng').addEventListener('click',()=>{if($('mlIngs').children.length>=40)return;$('mlIngs').insertAdjacentHTML('beforeend',mlIngRow({}));$('mlIngs').lastElementChild.querySelector('input').focus()});
 $('mlIngs').addEventListener('click',e=>{const b=e.target.closest('[data-f=x]');if(!b)return;b.closest('.mli').remove();if(!$('mlIngs').children.length)$('mlIngs').innerHTML=mlIngRow({});mlTot()});
-$('mlIngs').addEventListener('change',e=>{const t=e.target;if(t.dataset.f!=='n')return;const c=t.closest('.mli').querySelector('[data-f=c]'),k=known(t.value);if(k&&k.p&&!c.value){c.value=k.p;mlTot()}});
+$('mlIngs').addEventListener('input',e=>{const t=e.target,r=t.closest('.mli');if(!r)return;if(t.dataset.f==='c'){if(t.value.trim())r.dataset.man='1';else delete r.dataset.man}else if(t.dataset.f==='q'||t.dataset.f==='n')mlRowCalc(r)});
+$('mlIngs').addEventListener('change',e=>{const t=e.target,r=t.closest('.mli');if(!r)return;if(t.dataset.f==='n'){const inf=info(t.value),u=r.querySelector('[data-f=u]');if(inf&&!u.value)u.value=inf.u==='kg'?'g':inf.u==='L'?'ml':inf.u;if(!r.querySelector('[data-f=q]').value&&inf&&inf.u==='serving')r.querySelector('[data-f=q]').value='1'}mlRowCalc(r);mlTot()});
 $('mlF').addEventListener('input',mlTot);
 $('mlCancel').addEventListener('click',()=>{mlEdit=null;renderShop()});
 $('mlF').addEventListener('submit',e=>{e.preventDefault();const n=$('mlName').value.trim().replace(/\s+/g,' ').slice(0,60);if(!n){$('mlErr').textContent='Give the meal a name.';$('mlErr').hidden=false;$('mlName').focus();return}
- const ms=MEALS(),ing=mlRead().filter(x=>x.n).slice(0,40),sv=Math.max(1,Math.min(50,Math.round(num($('mlServes').value))||1)),steps=$('mlSteps').value.replace(/\r/g,'').trim().slice(0,4000);
+ const ms=MEALS(),ing=mlRead().filter(x=>x.n).slice(0,40).map(x=>{if(x.man&&!x.c)delete x.man;return x}),sv=Math.max(1,Math.min(50,Math.round(num($('mlServes').value))||1)),steps=$('mlSteps').value.replace(/\r/g,'').trim().slice(0,4000);
  let ml=ms.find(m=>m.id===mlEdit);if(!ml){if(ms.length>=60){$('mlErr').textContent='You have 60 meals saved, which is the most. Delete one first.';$('mlErr').hidden=false;return}ml={id:uid()};ms.unshift(ml)}
  Object.assign(ml,{n,sv,ing,steps});for(const x of ing)if(!known(x.n))learn(x.n,'',0);
  mlEdit=null;mlOpen.add(ml.id);renderShop();save();toast('Saved '+n)});
@@ -1642,7 +1695,7 @@ $('mlList').addEventListener('click',e=>{const b=e.target.closest('button[data-a
  if(a==='tog'){mlOpen.has(ml.id)?mlOpen.delete(ml.id):mlOpen.add(ml.id);renderShop()}
  else if(a==='edit')mlOpenForm(ml);
  else if(a==='del'){const snap=shSnap();ms.splice(ms.indexOf(ml),1);if(mlEdit===ml.id)mlEdit=null;renderShop();save();shUndo('Deleted '+ml.n,snap)}
- else if(a==='tolist'){const snap=shSnap();let n=0;for(const x of ml.ing){const kn=known(x.n);if(addItem(x.n,kn&&kn.p?'':x.c,ml.n,1))n++}renderShop();save();shUndo((n?'Added '+n+(n>1?' items':' item')+' to your shopping list':'Your list is full'),snap)}});
+ else if(a==='tolist'){const snap=shSnap();let n=0;for(const x of ml.ing){const inf=info(x.n),pk=inf&&num(inf.p)>0;if(addItem(x.n,pk?'':x.c,ml.n,1))n++}renderShop();save();shUndo((n?'Added '+n+(n>1?' items':' item')+' to your shopping list':'Your list is full'),snap)}});
 function renderAll(){renderShop();applyLook();$('prov').value=state.prov;$('rollBtn').setAttribute('aria-pressed',String(state.roll));for(const k of ['rate','hours','days','salary','vac'])$(k).value=state[k];renderLists();results();renderSheet()}
 
 let edited=false,dbRef=null,dbReady=false,timer=0,chain=Promise.resolve();
