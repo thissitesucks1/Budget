@@ -230,6 +230,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
 .rorow{display:flex;justify-content:flex-end;margin:-4px 0 4px}.rorow #reorderBtn{min-height:32px;font-size:13px;padding:0 12px}
 .appicons{display:flex;flex-wrap:wrap;gap:8px}.appicons button{padding:0;width:54px;height:54px;border-radius:14px;border:3px solid transparent;background:none;min-height:0}.appicons button[aria-pressed=true]{border-color:var(--ink)}.appicons img{width:100%;height:100%;border-radius:11px;display:block}
 .devtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.devtiles span{background:var(--soft,rgba(127,127,127,.1));border-radius:12px;padding:10px;display:flex;flex-direction:column}.devtiles small{color:var(--muted);font-size:12px}.devtiles b{font-size:24px}.devl li{display:flex;justify-content:space-between;align-items:center;gap:8px}.devl small{display:block;color:var(--muted);font-size:12px}.devh{font-size:16px;margin:18px 0 6px}.devcode{display:flex;gap:8px;align-items:center;margin-top:8px}.devcode b{font:600 20px ui-monospace,monospace;letter-spacing:.08em;flex:1}.devcode input{flex:1}.devcode[hidden]{display:none}.devl .devok{min-height:36px;padding:6px 12px;font-size:14px}
+.bkl li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center}.bkl li .bkfix{grid-column:2/4}.bkl li .bkrm{grid-column:2/4;justify-self:start}.bkl .bkn{display:flex;flex-direction:column;min-width:0}.bkl .bkn small{color:var(--muted);font-size:12px;overflow-wrap:anywhere}.bkwarn{color:#e5534b}.bankln{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.bankln[hidden]{display:none}.bankln .linkbtn{min-height:0;padding:0}.bkfix,.bkrm{min-height:36px;padding:6px 12px;font-size:14px}
 </style>
 </head>
 <body>
@@ -278,7 +279,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
    <div class="stubfix" id="stubFix" hidden><p id="stubFixT"></p><button class="primary" id="stubUse">Use these</button></div></div>
  </section>
  <section class="panel" id="p-spend" aria-label="Spending">
-  <div class="card impcard sptop"><div class="sprow"><button class="primary" id="addBtn" type="button" aria-expanded="false"><span class="ic" data-ic="plus"></span>Add</button><button id="impBtn" class="imp impany" type="button"><span class="ic" data-ic="up"></span>Import</button></div><p class="hint impmsg" id="impMsg">Import bank PDFs, CSVs, screenshots or pay stubs.</p><button id="cashBtn" type="button" hidden></button></div>
+  <div class="card impcard sptop"><div class="sprow"><button class="primary" id="addBtn" type="button" aria-expanded="false"><span class="ic" data-ic="plus"></span>Add</button><button id="impBtn" class="imp impany" type="button"><span class="ic" data-ic="up"></span>Import</button></div><p class="hint impmsg" id="impMsg">Import bank PDFs, CSVs, screenshots or pay stubs.</p><p class="hint bankln" id="bankLine" hidden></p><button id="cashBtn" type="button" hidden></button></div>
   <div class="card" id="qaCard" hidden>
    <h2 id="qaHead"><span class="ic" data-ic="plus"></span>Add by hand</h2>
    <div class="seg" id="qaKind" role="group" aria-label="Money out or in" style="margin-bottom:10px"><button type="button" data-v="out" aria-pressed="true">Spent</button><button type="button" data-v="in" aria-pressed="false">Got cash or money</button></div>
@@ -419,6 +420,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
    <div class="setrow"><label>Open on</label><div class="seg" id="starts"><button data-v="p-sum">Home</button><button data-v="p-cal">Calendar</button></div></div>
    <div class="setrow"><label>App icon</label><div class="appicons" id="appIcons"></div><p class="hint" style="margin:6px 0 0">The new icon shows on your home screen after you remove the app and add it again.</p></div>
   </div>
+  <div class="card" id="bankCard"><h2><span class="ic" data-ic="bank"></span>Bank connection</h2><div id="bankBody"></div></div>
   <div class="card">
    <h2><span class="ic" data-ic="user"></span>Your account</h2>
    <p class="hint" style="margin-top:0" id="sync">Saved on this device</p>
@@ -601,14 +603,16 @@ const cleanLook=l=>({style:STY.includes(l&&l.style)?l.style:'sky',mode:['light',
 const CARDSUM=/previous (account |statement )?balance|purchases (&|and) (other )?(debits|charges)|payments (&|and) (other )?credits|^\d{6,} (interest|fees|cash advances?)\b|^cash advances?$|^(interest|fees)( charged)?$|points balance|total (interest|fees)|\bp\. ?o\.? ?box\b|new balance|total account balance|minimum payment|payment due|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2}, \d{4}\b/i;
 const PAYMENT=/payment\s*-?\s*thank|payment received|paiement|^payment$|autopay|pre-?authori[sz]ed payment|payment from/i;
 const XFER=/transfer to (deposit|savings?|chequing|checking|tfsa|rrsp)|to deposit account|between (my )?accounts|^online (banking )?transfer|^(internet|telephone|mobile) (banking )?transfer|credit card payment|(visa|mastercard|amex|card) payment|payment to (visa|mastercard|amex|card)/i;
-const cleanTx=a=>Array.isArray(a)?a.slice(-1200).filter(t=>t&&ISO.test(t.date||'')&&isFinite(+t.amt)&&!(t.src==='bank'&&(+t.amt===0||CARDSUM.test(String(t.desc||''))))).map(t=>({id:String(t.id||uid()).slice(0,40),date:t.date,desc:String(t.desc||'').slice(0,120),amt:Math.round(+t.amt*100)/100,cat:(c=>c==='other'&&t.kind!=='in'&&XFER.test(String(t.desc||''))?'skip':c)(String(t.cat||'other').slice(0,40)),src:t.src==='bank'?'bank':'manual',...(t.pic&&t.src==='bank'?{pic:1}:{}),...(t.kind==='in'?{kind:'in'}:{})})):[];
+const HHT={'1':{n:'Just me',w:'Canadians who live alone',food:541,home:1352,car:489,tot:3673},'2':{n:'Couple',w:'couples with no kids',food:966,home:1940,car:1058,tot:6331},'2k':{n:'Couple with kids',w:'couples with kids',food:1460,home:2791,car:1523,tot:9095},'lp':{n:'Single parent',w:'single parents',food:917,home:1914,car:878,tot:6078}};
+const cleanBank=b=>{const s=x=>String(x==null?'':x);const it=b&&Array.isArray(b.items)?b.items:[];return {items:it.filter(i=>i&&i.id).slice(0,6).map(i=>({id:s(i.id).slice(0,80),name:s(i.name).slice(0,60),cur:s(i.cur).slice(0,400),at:+i.at||0,err:s(i.err).slice(0,40),acc:(Array.isArray(i.acc)?i.acc:[]).slice(0,12).map(a=>({id:s(a.id).slice(0,80),name:s(a.name).slice(0,60),mask:s(a.mask).slice(0,6),type:s(a.type).slice(0,20)}))}))}};
+const cleanTx=a=>Array.isArray(a)?a.slice(-1200).filter(t=>t&&ISO.test(t.date||'')&&isFinite(+t.amt)&&!(t.src==='bank'&&(+t.amt===0||CARDSUM.test(String(t.desc||''))))).map(t=>({id:String(t.id||uid()).slice(0,40),date:t.date,desc:String(t.desc||'').slice(0,120),amt:Math.round(+t.amt*100)/100,cat:(c=>c==='other'&&t.kind!=='in'&&XFER.test(String(t.desc||''))?'skip':c)(String(t.cat||'other').slice(0,40)),src:t.src==='bank'?'bank':'manual',...(t.pic&&t.src==='bank'?{pic:1}:{}),...(t.pid&&t.src==='bank'?{pid:String(t.pid).slice(0,80)}:{}),...(t.kind==='in'?{kind:'in'}:{})})):[];
 const cleanRules=r=>{const o={};if(r&&typeof r==='object')for(const k of Object.keys(r).slice(-300))o[String(k).slice(0,60)]=String(r[k]).slice(0,40);return o};
 const clean=d=>{const b=defaults();if(!d||typeof d!=='object')return b;
  let deds;
  if(Array.isArray(d.deds))deds=d.deds.slice(0,20).map(x=>({id:String(x&&x.id||uid()),name:String(x&&x.name||'').slice(0,40),pct:String(x&&x.pct||'')}));
  else{const off=+(((1-num(d.share??0.772))*100).toFixed(4));const tax=+(off-5.95-1.63).toFixed(2);
   deds=tax>=0?[{id:'tax',name:'Income tax',pct:String(tax)},{id:'cpp',name:'CPP',pct:'5.95'},{id:'ei',name:'EI',pct:'1.63'}]:[{id:'tax',name:'Tax, CPP and EI',pct:String(off)}]}
- return {v:3,at:+d.at||0,inCats:cleanIn(d.inCats),side:cleanSide(d.side),accts:cleanAcct(d.accts),grow:{age:String(d.grow&&d.grow.age||'').replace(/\D/g,'').slice(0,3),rate:String(d.grow&&d.grow.rate!=null&&d.grow.rate!==''?d.grow.rate:'5').slice(0,6),sel:String(d.grow&&d.grow.sel||'inv').slice(0,40),lo:!!(d.grow&&d.grow.lo),loRate:d.grow&&d.grow.loRate!=null&&d.grow.loRate!==''&&isFinite(+d.grow.loRate)?String(Math.max(-20,Math.min(30,+d.grow.loRate))):''},yeGoal:{amt:String(d.yeGoal&&d.yeGoal.amt||'').slice(0,20),yr:/^\d{4}$/.test(d.yeGoal&&d.yeGoal.yr||'')?d.yeGoal.yr:''},buy:cleanBuy(d.buy),fx:d.fx&&num(d.fx.r)>0?{r:String(d.fx.r).slice(0,10),d:ISO.test(d.fx.d||'')?d.fx.d:'',src:d.fx.src==='boc'?'boc':''}:{r:'',d:'',src:''},prov:TAX.P[d.prov]?d.prov:'',roll:!!d.roll,rollNeg:d.rollNeg!==false,hh:HHT[d.hh]?d.hh:'1',onceAvg:!!d.onceAvg,onceLook:{name:'One-time',...(d.onceLook&&ICO[d.onceLook.ic]?{ic:String(d.onceLook.ic)}:{}),...(d.onceLook&&CX.includes(d.onceLook.cx)?{cx:d.onceLook.cx}:{})},groups:Array.isArray(d.groups)?d.groups.slice(0,20).filter(g=>g&&typeof g==='object').map(g=>({id:String(g.id||uid()).slice(0,40),name:String(g.name||'').slice(0,40),...(g.ic&&ICO[g.ic]?{ic:String(g.ic)}:{}),...(Number.isInteger(g.col)&&g.col>=0&&g.col<10?{col:g.col}:{}),...(CX.includes(g.cx)?{cx:g.cx}:{})})):[],goals:Array.isArray(d.goals)?d.goals.slice(0,30).map(g=>({id:String(g&&g.id||uid()).slice(0,40),name:String(g&&g.name||'').slice(0,60),target:String(g&&g.target||'').slice(0,20),saved:String(g&&g.saved||'').slice(0,20),date:ISO.test(g&&g.date||'')?g.date:''})):[],payType:d.payType==='salary'?'salary':'hourly',salary:String(d.salary??'').slice(0,20),days:String(d.days??b.days).slice(0,4),payFreq:FREQ[d.payFreq]?d.payFreq:'biweekly',rate:String(d.rate??b.rate),vac:String(d.vac??b.vac??'').slice(0,8),hours:String(d.hours??b.hours),ot:0,deds,payAnchor:ISO.test(d.payAnchor||'')?d.payAnchor:b.payAnchor,pays:cleanPays(d.pays),look:cleanLook(d.look),tx:cleanTx(d.tx),rules:cleanRules(d.rules),
+ return {v:3,at:+d.at||0,inCats:cleanIn(d.inCats),side:cleanSide(d.side),accts:cleanAcct(d.accts),grow:{age:String(d.grow&&d.grow.age||'').replace(/\D/g,'').slice(0,3),rate:String(d.grow&&d.grow.rate!=null&&d.grow.rate!==''?d.grow.rate:'5').slice(0,6),sel:String(d.grow&&d.grow.sel||'inv').slice(0,40),lo:!!(d.grow&&d.grow.lo),loRate:d.grow&&d.grow.loRate!=null&&d.grow.loRate!==''&&isFinite(+d.grow.loRate)?String(Math.max(-20,Math.min(30,+d.grow.loRate))):''},yeGoal:{amt:String(d.yeGoal&&d.yeGoal.amt||'').slice(0,20),yr:/^\d{4}$/.test(d.yeGoal&&d.yeGoal.yr||'')?d.yeGoal.yr:''},buy:cleanBuy(d.buy),fx:d.fx&&num(d.fx.r)>0?{r:String(d.fx.r).slice(0,10),d:ISO.test(d.fx.d||'')?d.fx.d:'',src:d.fx.src==='boc'?'boc':''}:{r:'',d:'',src:''},prov:TAX.P[d.prov]?d.prov:'',roll:!!d.roll,rollNeg:d.rollNeg!==false,hh:HHT[d.hh]?d.hh:'1',onceAvg:!!d.onceAvg,bank:cleanBank(d.bank),onceLook:{name:'One-time',...(d.onceLook&&ICO[d.onceLook.ic]?{ic:String(d.onceLook.ic)}:{}),...(d.onceLook&&CX.includes(d.onceLook.cx)?{cx:d.onceLook.cx}:{})},groups:Array.isArray(d.groups)?d.groups.slice(0,20).filter(g=>g&&typeof g==='object').map(g=>({id:String(g.id||uid()).slice(0,40),name:String(g.name||'').slice(0,40),...(g.ic&&ICO[g.ic]?{ic:String(g.ic)}:{}),...(Number.isInteger(g.col)&&g.col>=0&&g.col<10?{col:g.col}:{}),...(CX.includes(g.cx)?{cx:g.cx}:{})})):[],goals:Array.isArray(d.goals)?d.goals.slice(0,30).map(g=>({id:String(g&&g.id||uid()).slice(0,40),name:String(g&&g.name||'').slice(0,60),target:String(g&&g.target||'').slice(0,20),saved:String(g&&g.saved||'').slice(0,20),date:ISO.test(g&&g.date||'')?g.date:''})):[],payType:d.payType==='salary'?'salary':'hourly',salary:String(d.salary??'').slice(0,20),days:String(d.days??b.days).slice(0,4),payFreq:FREQ[d.payFreq]?d.payFreq:'biweekly',rate:String(d.rate??b.rate),vac:String(d.vac??b.vac??'').slice(0,8),hours:String(d.hours??b.hours),ot:0,deds,payAnchor:ISO.test(d.payAnchor||'')?d.payAnchor:b.payAnchor,pays:cleanPays(d.pays),look:cleanLook(d.look),tx:cleanTx(d.tx),rules:cleanRules(d.rules),
  items:Array.isArray(d.items)?d.items.slice(0,60).map(i=>({id:String(i&&i.id||uid()),name:String(i&&i.name||'').slice(0,60),amt:String(i&&i.amt||''),save:!!(i&&i.save),auto:!!(i&&i.auto),...(i&&typeof i.carry==='boolean'?{carry:i.carry}:{}),...(i&&i.grp?{grp:String(i.grp).slice(0,40)}:{}),freq:IF[i&&i.freq]?i.freq:'monthly',...(i&&i.ic&&ICO[i.ic]?{ic:String(i.ic)}:{}),...(i&&Number.isInteger(i.col)&&i.col>=0&&i.col<10?{col:i.col}:{}),...(i&&CX.includes(i.cx)?{cx:i.cx}:{}),day:Math.max(0,Math.min(31,Math.round(+(i&&i.day)||0))),...(i&&ISO.test(i.until||'')?{until:i.until}:{})})):b.items}};
 let state=blank(),hadLocal=false;
 try{const raw=localStorage.getItem(K);if(raw){state=clean(JSON.parse(raw));hadLocal=true}}catch(e){}
@@ -1423,7 +1427,6 @@ function updFolds(){const f=k=>{const c=document.querySelector('.fold[data-fold=
   const big=state.items.filter(i=>!isOnce(i)&&mAmt(i)>0).sort((a,b)=>mAmt(b)-mAmt(a));f('where').textContent=big.length?big.slice(0,2).map(i=>i.name).join(', ')+(big.length>2?' + '+(big.length-2)+' more':''):'';
  }catch(e){}}
 let tpTab='prog';
-const HHT={'1':{n:'Just me',w:'Canadians who live alone',food:541,home:1352,car:489,tot:3673},'2':{n:'Couple',w:'couples with no kids',food:966,home:1940,car:1058,tot:6331},'2k':{n:'Couple with kids',w:'couples with kids',food:1460,home:2791,car:1523,tot:9095},'lp':{n:'Single parent',w:'single parents',food:917,home:1914,car:878,tot:6078}};
 const lName=(y,m)=>new Date(y,m,1).toLocaleDateString('en-CA',{month:'long'});
 const TYP=[{k:'food',n:'Food',v:0,ic:'eat',col:'#e0a458',re:/food|grocer|take ?out|restaurant|eat|dining|coffee|lunch|dinner|meal|snack|door ?dash|skip the/i},{k:'home',n:'Housing',v:0,ic:'home',col:'#5b8def',re:/rent|mortgage|hous|hydro|electric|utilit|heat|strata|condo|property/i},{k:'car',n:'Getting around',v:0,ic:'car',col:'#8e7cc3',re:/gas\b|gas |^gas|fuel|car\b|auto|vehicle|transit|bus\b|parking|lyft|tire|icbc|insur/i}];
 function tpBucket(i){const n=String(i.name||'');if(/subscri|membership|prime|netflix|spotify|plus\b/i.test(n))return null;if(/insur/i.test(n)&&/life|health|dental|tenant|renter|home|pet|travel/i.test(n))return null;for(const b of TYP)if(b.re.test(n))return b;return null}
@@ -1618,7 +1621,7 @@ service cloud.firestore {
     }
     match /config/{doc} {
       allow read: if true;
-      allow write: if isOwner() && request.resource.data.keys().hasOnly(['key']);
+      allow write: if isOwner() && request.resource.data.keys().hasOnly(['key', 'url']);
     }
     match /invites/{code} {
       allow create: if isOwner() && request.resource.data.keys().hasOnly(['exp']);
@@ -1658,7 +1661,7 @@ service cloud.firestore {
  const ownerView=async()=>{const box=$('devOwn');if(!box||!isOwner)return;let list=null;
   try{list=(await fs.collection('admins').get()).docs.map(d=>({id:d.id,...d.data()}))}catch(e){}
   box.innerHTML=`<h3 class="devh">Firebase rules</h3><p class="hint" style="margin-top:0">When the app needs new rules, copy these and publish them in Firebase, under Firestore Database, then Rules.</p><div class="bkp"><button class="add" data-dv="rules" type="button">Copy the rules</button></div><h3 class="devh">Live stock prices</h3><p class="hint" style="margin-top:0">${pxKey?'On. Investments with a ticker and shares update from the live price.':'Make a free account at finnhub.io, copy your API key from its dashboard, and paste it here. Everyone using your site then gets live prices, signed in or not.'}</p><form class="devcode" id="pxF"><input id="pxIn" autocomplete="off" placeholder="${pxKey?'Paste a new key to change it':'Finnhub API key'}" aria-label="Finnhub API key"><button class="primary" type="submit">Save</button></form>`+
-  `<h3 class="devh">Give someone dev</h3><p class="hint" style="margin-top:0">Make a code and send it to them. They type it in Settings under their account, then you approve them here. Each code works once, for 7 days.</p><div class="bkp"><button class="primary" data-dv="make" type="button">Make a code</button></div><div id="devNew"></div>`+
+  (window.__bankOwner?window.__bankOwner(devUid):'')+`<h3 class="devh">Give someone dev</h3><p class="hint" style="margin-top:0">Make a code and send it to them. They type it in Settings under their account, then you approve them here. Each code works once, for 7 days.</p><div class="bkp"><button class="primary" data-dv="make" type="button">Make a code</button></div><div id="devNew"></div>`+
    (list===null?ruleNote():list.length?`<ul class="list devl">${list.sort((a,b)=>(a.ok===true)-(b.ok===true)).map(a=>{const dt=a.at?(d=>shortDate(isoOf(d.getFullYear(),d.getMonth(),d.getDate())))(new Date(a.at)):'',ok=a.ok===true;return `<li data-u="${esc(a.id)}"><span>${esc(a.name||'Someone')}<small>${esc(ok?'Has dev':'Used a code '+dt+', waiting for you')}</small></span>${ok?'':`<button class="primary devok" type="button" data-dv="ok">Approve</button>`}<button class="rm" type="button" data-dv="rm" aria-label="${ok?'Remove dev from':'Say no to'} ${esc(a.name||'this person')}">×</button></li>`}).join('')}</ul>`:'<p class="hint">Nobody else has dev yet.</p>');setBadge(list?list.filter(a=>a.ok!==true).length:0)};
  const statsView=async()=>{devBody.innerHTML='<p class="hint" style="margin-top:0">Loading…</p>';let docs;
   try{docs=(await fs.collection('stats').get()).docs.map(d=>d.data()).filter(x=>x&&Array.isArray(x.d))}catch(e){devBody.innerHTML='<p class="hint" style="margin-top:0">Couldn\'t load the numbers. Try again in a moment.</p>'+(isOwner?ruleNote():'');return}
@@ -1674,11 +1677,12 @@ service cloud.firestore {
 <p class="hint">Counts people who sign in with Google, once a day each. It shows no names or budgets. People using it without signing in aren't counted.</p><div class="bkp"><button class="add" data-dv="re" type="button">Refresh</button></div><div id="devOwn"></div>`;
   ownerView()};
  devBody.addEventListener('click',async e=>{const b=e.target.closest('button[data-dv]');if(!b)return;const a=b.dataset.dv;
-  if(a==='re')statsView();else if(a==='rules')copy(RULES(devUid),'Rules copied');else if(a==='copycode')copy(b.dataset.c,'Code copied');
+  if(a==='re')statsView();else if(a==='rules')copy(RULES(devUid),'Rules copied');else if(a==='copycode')copy(b.dataset.c,'Code copied');else if(a==='copyuid')copy(b.dataset.c,'User ID copied');
   else if(a==='make'){const c=mkCode();b.disabled=true;try{await fs.doc('invites/'+c).set({exp:Date.now()+7*864e5});$('devNew').innerHTML=`<div class="devcode"><b>${esc(c)}</b><button class="add" data-dv="copycode" data-c="${esc(c)}" type="button">Copy</button></div>`}catch(er){$('devNew').innerHTML=ruleNote()}b.disabled=false}
   else if(a==='rm'){const li=b.closest('li'),u=li&&li.dataset.u;if(!u)return;try{await fs.doc('admins/'+u).delete();toast('Removed');ownerView()}catch(er){toast('Couldn\'t remove it. Try again.')}}
   else if(a==='ok'){const li=b.closest('li'),u=li&&li.dataset.u;if(!u)return;b.disabled=true;try{await fs.doc('admins/'+u).update({ok:true});toast('Approved. They can open Developer now');ownerView()}catch(er){b.disabled=false;toast('Couldn\'t approve it. Try again.')}}});
- devBody.addEventListener('submit',async e=>{if(e.target.id!=='pxF')return;e.preventDefault();const k=$('pxIn').value.trim().replace(/\s/g,'').slice(0,80);if(!k)return;
+ devBody.addEventListener('submit',async e=>{if(e.target.id==='bankF'){e.preventDefault();const bt=e.target.querySelector('button');bt.disabled=true;const ok=window.__bankSave&&await window.__bankSave($('bankIn').value);bt.disabled=false;if(ok==='rules')$('devNew').innerHTML=ruleNote();else if(ok)ownerView();return}
+ if(e.target.id!=='pxF')return;e.preventDefault();const k=$('pxIn').value.trim().replace(/\s/g,'').slice(0,80);if(!k)return;
   let ok=false;try{const r=await fetch('https://finnhub.io/api/v1/quote?symbol=AAPL&token='+encodeURIComponent(k));const j=r.ok?await r.json():null;ok=!!(j&&+j.c>0)}catch(er){}
   if(!ok){toast('That key didn\'t work with Finnhub. Check it and try again.');return}
   try{await fs.doc('config/prices').set({key:k});pxKey=k;window.PRICE_ON=true;for(const t in pxAt)delete pxAt[t];toast('Live prices are on');ownerView();renderAc();window.__price()}catch(er){toast('Couldn\'t save it. Publish the new rules first.');$('devNew').innerHTML=ruleNote()}});
@@ -1690,6 +1694,7 @@ service cloud.firestore {
  loadKey(null);
  auth.onAuthStateChanged(async u=>{
   if(u&&cur===u.uid)return;
+  try{window.__bankAuth&&window.__bankAuth(u)}catch(e){}
   unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];listen.on=false;dbRef=null;dbReady=false;
   isDev=false;isOwner=false;isWait=false;devUid='';devName='';devRow.hidden=true;dcBox.hidden=true;devCard.hidden=true;devBody.innerHTML='';
   if(!u){authOut.hidden=false;authIn.hidden=true;hint.hidden=false;
@@ -1718,6 +1723,91 @@ service cloud.firestore {
    else sync('Saved on this device');
   }catch(e){if(cur===u.uid)sync(e&&e.code==='permission-denied'?'Saved on this device. Your account said no, so check the Firestore rules':'Saved on this device for now')}
  });
+})();
+// ---- bank connection (Plaid, through the owner's Cloudflare Worker) ----
+(()=>{
+ const body=$('bankBody'),line=$('bankLine');if(!body||!window.firebase)return;
+ let auth,fs;try{auth=firebase.auth();fs=firebase.firestore()}catch(e){return}
+ let me=null,url='',busy=false,arm='',lastErr='',cfgLoaded=false;
+ const B=()=>{if(!state.bank||!Array.isArray(state.bank.items))state.bank={items:[]};return state.bank};
+ const ago=t=>{if(!t)return 'not yet';const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+ const accTxt=i=>(i.acc||[]).map(a=>esc((a.name||a.type||'Account').replace(/\s+/g,' ').slice(0,28))+(a.mask?' ••'+esc(a.mask):'')).join(', ');
+ const ERR={signin:'Sign in again, then try.',notallowed:'Bank connection is only turned on for the site owner.',setup:'The bank server is missing its Plaid keys or its TOKENS storage.',origin:'The bank server doesn\'t allow this website yet. Check ALLOWED_ORIGIN in Cloudflare.',toomany:'You have the most banks this app allows. Disconnect one first.',net:'Couldn\'t reach the bank server. Check that you\'re online.',ITEM_LOGIN_REQUIRED:'Your bank wants you to sign in again.',INVALID_API_KEYS:'The Plaid keys on the bank server don\'t match. Check PLAID_CLIENT_ID and PLAID_SECRET.',INSTITUTION_DOWN:'Your bank isn\'t answering right now. Try later.',INSTITUTION_NOT_RESPONDING:'Your bank isn\'t answering right now. Try later.'};
+ const say=(c,m)=>m||ERR[c]||'Something went wrong with the bank connection. Try again later.';
+ async function call(path,data){const u=me;if(!u||!u.getIdToken)throw {code:'signin'};let tok;try{tok=await u.getIdToken()}catch(e){throw {code:'signin'}}
+  let r;try{r=await fetch(url.replace(/\/+$/,'')+path,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify(data||{})})}catch(e){throw {code:'net'}}
+  let j={};try{j=await r.json()}catch(e){}if(!r.ok||j.error)throw {code:j.error||'failed',msg:j.msg||'',uid:j.uid||''};return j}
+ let plaidLib=null;
+ const loadPlaid=()=>plaidLib||(plaidLib=new Promise((res,rej)=>{if(window.Plaid)return res(window.Plaid);const sc=document.createElement('script');sc.src='https://cdn.plaid.com/link/v2/stable/link-initialize.js';sc.onload=()=>window.Plaid?res(window.Plaid):rej();sc.onerror=()=>{plaidLib=null;rej()};document.head.appendChild(sc)}));
+ const openLink=token=>new Promise(async(res,rej)=>{let P;try{P=await loadPlaid()}catch(e){return rej({code:'net'})}
+  const h=P.create({token,onSuccess:(pt,meta)=>{res({pt,meta});try{h.destroy()}catch(e){}},onExit:(err)=>{try{h.destroy()}catch(e){}rej(err?{code:err.error_code||'exit',msg:err.display_message||''}:{code:'exit'})}});h.open()});
+
+ // Plaid: positive amount = money out. Turns one bank line into a purchase, or null to leave it out.
+ function toRow(t,type){let a=+t.amt;if(!isFinite(a)||Math.abs(a)<0.005||!ISO.test(t.date||''))return null;
+  const d=String(t.desc||t.m||'Purchase').slice(0,120),card=t.pd==='LOAN_PAYMENTS_CREDIT_CARD_PAYMENT'||PAYMENT.test(d)||XFER.test(d)&&/card|visa|mastercard|amex/i.test(d);
+  if(type==='credit'||type==='loan'){if(a<0&&(card||t.pc==='TRANSFER_IN'||t.pc==='LOAN_PAYMENTS'))return null;return {date:t.date,desc:d,amt:Math.round(a*100)/100,cat:autoCat(d)}}
+  if(a<0)return null;
+  let cat=autoCat(d);if(cat==='other'&&(card||t.pc==='TRANSFER_OUT'||t.pd==='LOAN_PAYMENTS_CREDIT_CARD_PAYMENT'))cat='skip';
+  return {date:t.date,desc:d,amt:Math.round(a*100)/100,cat}}
+ const dn=s=>Math.round(new Date(s+'T12:00').getTime()/864e5);
+ function apply(it,r){let added=0;const types={};
+  if(Array.isArray(r.accounts)&&r.accounts.length){it.acc=r.accounts.slice(0,12).map(a=>({id:a.id,name:a.name,mask:a.mask,type:a.type}))}
+  for(const a of it.acc||[])types[a.id]=a.type;
+  const gone=new Set(r.removed||[]);if(gone.size)state.tx=state.tx.filter(t=>!(t.pid&&gone.has(t.pid)));
+  for(const m of r.modified||[]){const t=state.tx.find(x=>x.pid===m.id);if(!t)continue;const row=toRow(m,types[m.a]);if(!row){state.tx=state.tx.filter(x=>x!==t);continue}t.date=row.date;t.amt=row.amt;t.desc=row.desc}
+  const have=new Set(state.tx.filter(t=>t.pid).map(t=>t.pid));
+  const olds=state.tx.filter(t=>t.src==='bank'&&!t.pid&&t.kind!=='in').map(t=>({n:dn(t.date),a:t.amt.toFixed(2),used:false}));
+  for(const x of r.added||[]){if(have.has(x.id))continue;const row=toRow(x,types[x.a]);if(!row)continue;
+   const n=dn(row.date),a=row.amt.toFixed(2),o=olds.find(o=>!o.used&&o.a===a&&Math.abs(o.n-n)<=3);if(o){o.used=true;continue}
+   state.tx.push({id:uid(),date:row.date,desc:row.desc,amt:row.amt,cat:row.cat,src:'bank',pid:x.id});have.add(x.id);added++}
+  if(r.cursor)it.cur=r.cursor;it.at=Date.now();it.err='';return added}
+ async function syncNow(quiet){const b=B();if(busy||!url||!b.items.length||!me)return;busy=true;draw();let added=0,errs=[];
+  try{const j=await call('/sync',{items:b.items.map(i=>({id:i.id,cursor:i.cur||''}))});
+   for(const r of j.items||[]){const it=b.items.find(i=>i.id===r.id);if(!it)continue;if(r.error){it.err=r.error==='ITEM_LOGIN_REQUIRED'||r.error==='PENDING_EXPIRATION'?'login':r.error;errs.push(it);continue}added+=apply(it,r)}
+   state.tx.sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0);if(state.tx.length>1200)state.tx=state.tx.slice(-1200);lastErr='';
+   renderCal();renderSheet();renderHist();results();renderSpend();save();
+   if(added)toast('Added '+added+' purchase'+(added===1?'':'s')+' from your bank');else if(!quiet&&!errs.length)toast('No new purchases yet');
+   if(errs.length&&!quiet)toast(errs.some(i=>i.err==='login')?(errs[0].name||'Your bank')+' wants you to sign in again. Open Settings to fix it':say(errs[0].err))}
+  catch(e){lastErr=say(e.code,e.msg)+(e.code==='notallowed'&&e.uid?' If this is your site, add this user ID to ALLOWED_UIDS in Cloudflare: '+e.uid:'');if(!quiet)toast(say(e.code,e.msg))}
+  busy=false;draw()}
+ async function connect(itemId){if(busy)return;busy=true;draw();
+  try{const j=await call('/link-token',itemId?{item:itemId}:{});const {pt,meta}=await openLink(j.link_token);
+   if(itemId){const it=B().items.find(i=>i.id===itemId);if(it)it.err='';busy=false;save();await syncNow();return}
+   const x=await call('/exchange',{public_token:pt});const b=B();b.items=b.items.filter(i=>i.id!==x.item);
+   b.items.push({id:x.item,name:String(meta&&meta.institution&&meta.institution.name||'Bank').slice(0,60),cur:'',at:0,err:'',acc:(x.accounts||[]).map(a=>({id:a.id,name:a.name,mask:a.mask,type:a.type}))});
+   save();busy=false;toast('Connected. Getting your purchases…');await syncNow(true);const n=state.tx.filter(t=>t.pid).length;toast(n?'Your bank is connected. Purchases from the last 90 days are in Spending':'Your bank is connected. Purchases can take a few minutes to show the first time')}
+  catch(e){busy=false;if(e.code!=='exit')toast(say(e.code,e.msg));if(e.code==='notallowed')lastErr=say(e.code)+(e.uid?' If this is your site, add this user ID to ALLOWED_UIDS in Cloudflare: '+e.uid:'')}
+  busy=false;draw()}
+ async function remove(id){const b=B(),it=b.items.find(i=>i.id===id);if(!it)return;busy=true;draw();
+  try{await call('/remove',{item:id})}catch(e){if(e.code!=='noitem'){busy=false;draw();toast(say(e.code,e.msg));return}}
+  b.items=b.items.filter(i=>i.id!==id);busy=false;arm='';save();draw();toast('Disconnected '+(it.name||'your bank')+'. Its purchases stay in Spending')}
+ function draw(){const b=B(),u=me,its=b.items;
+  if(line){const show=!!(url&&u&&its.length);line.hidden=!show;if(show){const err=its.find(i=>i.err);line.innerHTML=err?`<span class="bkwarn">${esc(err.name||'Your bank')} wants you to sign in again.</span> <button type="button" class="linkbtn" data-bk="fix" data-id="${esc(err.id)}">Fix it</button>`:`<span>Bank: updated ${busy?'now…':ago(Math.min(...its.map(i=>i.at||0)))}</span> <button type="button" class="linkbtn" data-bk="sync"${busy?' disabled':''}>Check for new</button>`}}
+  let h='';
+  if(!u)h='<p class="hint" style="margin-top:0">Sign in with Google first, then you can connect your bank so purchases come in by themselves.</p>';
+  else if(!cfgLoaded)h='<p class="hint" style="margin-top:0">Loading…</p>';
+  else if(!url)h='<p class="hint" style="margin-top:0">Bank connection isn\'t set up on this website yet. The site owner turns it on under Developer.</p>';
+  else{h='<p class="hint" style="margin-top:0">Your purchases come in by themselves. You sign in to your bank in Plaid\'s window, so this app never sees your bank password.</p>';
+   if(its.length)h+='<ul class="list bkl">'+its.map(i=>`<li data-id="${esc(i.id)}"><span class="bub" style="background:var(--soft,rgba(127,127,127,.12))">${ic('bank')}</span><span class="bkn"><b>${esc(i.name||'Bank')}</b><small>${accTxt(i)||'Accounts'}</small><small>${i.err==='login'?'<span class="bkwarn">Wants you to sign in again</span>':i.err?'<span class="bkwarn">'+esc(say(i.err))+'</span>':'Updated '+ago(i.at)}</small></span>${i.err==='login'?`<button type="button" class="primary bkfix" data-bk="fix" data-id="${esc(i.id)}"${busy?' disabled':''}>Fix</button>`:''}<button type="button" class="add bkrm" data-bk="rm" data-id="${esc(i.id)}"${busy?' disabled':''}>${arm===i.id?'Tap again to disconnect':'Disconnect'}</button></li>`).join('')+'</ul>';
+   h+=`<div class="bkp">${its.length?`<button type="button" class="primary" data-bk="sync"${busy?' disabled':''}>${busy?'Working…':'Check for new purchases'}</button>`:''}<button type="button" class="${its.length?'add':'primary'}" data-bk="add"${busy?' disabled':''}>${busy&&!its.length?'Working…':its.length?'Connect another bank':'Connect your bank'}</button></div>`;
+   if(lastErr)h+=`<p class="hint bkwarn">${esc(lastErr)}</p>`}
+  body.innerHTML=h}
+ const onClick=e=>{const b=e.target.closest('button[data-bk]');if(!b||b.disabled)return;const a=b.dataset.bk,id=b.dataset.id;
+  if(a==='sync')syncNow();else if(a==='add')connect();else if(a==='fix')connect(id);
+  else if(a==='rm'){if(arm===id)remove(id);else{arm=id;draw();setTimeout(()=>{if(arm===id){arm='';draw()}},4000)}}};
+ body.addEventListener('click',onClick);if(line)line.addEventListener('click',onClick);
+ const stale=()=>{const its=B().items;return its.length&&its.every(i=>!i.err||i.err!=='login')&&Date.now()-Math.min(...its.map(i=>i.at||0))>3*36e5};
+ let waitT=0;const auto=()=>{clearTimeout(waitT);let n=0;const tick=()=>{if(!me||!url)return;if(typeof dbReady!=='undefined'&&!dbReady&&n++<40){waitT=setTimeout(tick,500);return}if(stale())syncNow(true);else draw()};tick()};
+ const loadCfg=async()=>{try{const s=await fs.doc('config/bank').get();url=s.exists?String((s.data()||{}).url||''):''}catch(e){url=''}cfgLoaded=true;draw();auto()};
+ window.__bankAuth=u=>{me=u||null;lastErr='';arm='';cfgLoaded=false;if(u)loadCfg();else draw()};draw();
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')auto()});
+ window.__bankDraw=draw;
+ // owner setup, shown in Developer
+ window.__bankOwner=uidMe=>`<h3 class="devh">Bank connection</h3><p class="hint" style="margin-top:0">${url?'On. Paste a new server address to change it.':'Paste the address of your bank server from Cloudflare (it ends in workers.dev).'}</p><form class="devcode" id="bankF"><input id="bankIn" autocomplete="off" inputmode="url" placeholder="${url?esc(url):'https://budget-bank.yourname.workers.dev'}" aria-label="Bank server address"><button class="primary" type="submit">Save</button></form><p class="hint">Your user ID, for ALLOWED_UIDS in Cloudflare:</p><div class="devcode"><b style="font-size:13px;word-break:break-all">${esc(uidMe||'')}</b><button class="add" data-dv="copyuid" data-c="${esc(uidMe||'')}" type="button">Copy</button></div>`;
+ window.__bankSave=async v=>{v=String(v||'').trim();if(!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[^\s]*)?$/i.test(v)){toast('That doesn\'t look like a web address. It should start with https://');return false}
+  let ok=false;try{const r=await fetch(v.replace(/\/+$/,''));const j=await r.json();ok=!!(j&&j.ok)}catch(e){}
+  if(!ok){toast('Couldn\'t reach a bank server at that address. Check it in Cloudflare.');return false}
+  try{await fs.doc('config/bank').set({url:v.replace(/\/+$/,'')});url=v.replace(/\/+$/,'');cfgLoaded=true;draw();toast('Bank connection is on. Connect your bank in Settings');return true}catch(e){toast('Couldn\'t save it. Publish the new rules first.');return 'rules'}};
 })();
 
 (()=>{const box=$('appIcons');if(!box)return;let cur='g';try{cur=localStorage.getItem('budget-icon')||'g'}catch(e){}
