@@ -238,10 +238,16 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
 .shch{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;font-weight:600;font-size:14px;color:var(--muted)}.shch b{color:var(--ink);font-variant-numeric:tabular-nums}
 .shdone,.mlbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.shdone button,.mlbtns button{flex:1 1 140px;margin:0}
 .shu{border:0;cursor:pointer;color:var(--ink);min-height:34px}.shu small{color:var(--muted)}
+.sltabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.sltabs::-webkit-scrollbar{display:none}.slt{flex:none;border:1px solid var(--line);background:transparent;color:var(--ink);min-height:38px;cursor:pointer;white-space:nowrap}.slt[aria-pressed=true]{background:var(--acc,#1f5fa8);border-color:transparent;color:#fff}.slt small{opacity:.75;margin-left:2px}.slnew{border-style:dashed;color:var(--muted)}
+.slf{grid-template-columns:minmax(0,1fr) auto auto;margin-bottom:10px}.slact{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}.slact .linkbtn{font-size:14px;margin:0;min-height:36px}
+.bbbtn{display:flex;align-items:center;gap:8px;width:100%;justify-content:flex-start;margin:2px 0 6px;min-height:44px}.bbbtn .ic svg{width:18px;height:18px}.bbbtn .hchev{margin-left:auto}.bbbtn[aria-expanded=true] .hchev{transform:rotate(180deg)}
+.bb{border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:10px}.bb input{width:100%;margin-bottom:6px}.bbl{list-style:none;margin:0;padding:0;max-height:320px;overflow-y:auto}.bbi{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);padding:8px 4px;min-height:48px;cursor:pointer}.bbi span{font-weight:500;overflow-wrap:anywhere}.bbi small{display:block;font-weight:400;font-size:13px;color:var(--muted)}.bbi i{font-style:normal;font-weight:600;font-size:14px;color:var(--good);white-space:nowrap}.bbi[aria-pressed=true] i{color:var(--muted)}
 .shadd{width:100%;border-style:dashed;background:transparent;display:flex;align-items:center;justify-content:center}
 .mlf{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px}
 .mlrow{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:8px}
-.mlih{margin:12px 0 6px;font-size:13px;color:var(--muted)}
+.mlf>.mlrow{padding-bottom:12px;border-bottom:2px solid var(--line)}#mlName{font-size:20px;font-weight:700;min-height:52px}#mlServes{font-size:18px;font-weight:600;min-height:52px;text-align:center}
+.mlih{margin:14px 0 2px;font-size:17px;font-weight:700;color:var(--ink)}.mlihs{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.mlsh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 6px;padding-top:12px;border-top:2px solid var(--line)}.mlsh label{margin:0;font-size:17px;font-weight:700;color:var(--ink)}.mlsh .linkbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin:0}.mlsh .ic svg{width:18px;height:18px}#mlGuessNote{margin:0 0 8px}
 .mli{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 92px 32px;gap:4px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line);align-items:center}.mli [data-f=n]{grid-column:1 / 4}.mli [data-f=x]{grid-column:4;grid-row:1}.mli select{min-height:44px;padding:6px}.mlnote{grid-column:1 / -1;font-size:12px;color:var(--muted);line-height:1.3}.mlnote:empty{display:none}.shp.est input{color:var(--muted);font-style:italic}
 .pb{border-bottom:1px solid var(--line)}.pbh{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:0;background:transparent;padding:6px 0;min-height:50px;border-radius:0}.pbh span{font-weight:500;overflow-wrap:anywhere}.pbh small{display:block;font-weight:400;font-size:13px;color:var(--muted)}.pbh b{font-variant-numeric:tabular-nums;font-weight:600}
 .pbf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 36px;gap:6px;align-items:end;padding:0 0 12px}.pbf label{font-size:12px;margin:0 0 2px}.pbf select{min-height:44px;width:100%}.pbf .hint{grid-column:1 / -1;margin:0}.pbadd{grid-template-columns:minmax(0,1fr) auto;margin:0 0 6px}.mli input{padding-left:8px;padding-right:8px}.mli .money input{padding-left:20px}
@@ -539,10 +545,13 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
   <div class="card shopcard">
    <div class="seg" id="shTab" role="group" aria-label="Shopping list, meals, prices or receipts"><button type="button" data-v="list" aria-pressed="true"><span class="ic" data-ic="cart"></span>List</button><button type="button" data-v="meals" aria-pressed="false"><span class="ic" data-ic="eat"></span>Meals</button><button type="button" data-v="prices" aria-pressed="false"><span class="ic" data-ic="tag"></span>Prices</button><button type="button" data-v="rc" aria-pressed="false"><span class="ic" data-ic="rcpt"></span>Receipts</button></div>
    <div id="shopList">
+    <div class="sltabs" id="slTabs" role="group" aria-label="Your lists"></div>
+    <form id="slF" class="shf slf" novalidate autocomplete="off" hidden><input id="slName" maxlength="30" placeholder="Costco, Saturday shop…" aria-label="List name" enterkeyhint="done"><button class="primary" type="submit" id="slOk">Make list</button><button type="button" id="slNo">Cancel</button></form>
     <div id="shSum"></div>
     <form id="shF" class="shf" novalidate autocomplete="off"><input id="shName" maxlength="60" placeholder="Add an item" aria-label="Item to add" list="shKnown" enterkeyhint="done"><span class="money"><input id="shPrice" inputmode="decimal" maxlength="9" placeholder="Price" aria-label="Price, if you know it"></span><button class="primary" type="submit">Add</button></form>
     <datalist id="shKnown"></datalist>
-    <div class="chips" id="shUsual" hidden></div>
+    <button type="button" class="linkbtn bbbtn" id="bbBtn" aria-expanded="false" hidden><span class="ic" data-ic="repeat"></span><span id="bbLbl">Bought before</span><span class="hchev" aria-hidden="true">▾</span></button>
+    <div class="bb" id="bbBox" hidden><input id="bbQ" maxlength="40" placeholder="Search what you've bought" aria-label="Search what you've bought before" autocomplete="off"><ul class="bbl" id="bbList"></ul></div>
     <ul class="shl" id="shItems"></ul>
     <div id="shCart"></div>
    </div>
@@ -550,11 +559,11 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
     <button type="button" class="shadd" id="mlNew"><span class="ic" data-ic="plus"></span>New meal</button>
     <form id="mlF" class="mlf" novalidate autocomplete="off" hidden>
      <div class="mlrow"><div><label for="mlName">Meal</label><input id="mlName" maxlength="60" placeholder="Chicken stir fry"></div><div><label for="mlServes">Serves</label><input id="mlServes" inputmode="numeric" maxlength="2" placeholder="2"></div></div>
-     <p class="mlih">Ingredients. Pick how much you use, and the cost works out from the package price.</p>
+     <h3 class="mlih">Ingredients</h3><p class="mlihs">Pick how much you use, and the cost works out from the package price.</p>
      <div id="mlIngs"></div>
      <button type="button" class="linkbtn mlplus" id="mlAddIng">+ Add ingredient</button>
      <p class="mltot" id="mlTot"></p>
-     <label for="mlSteps">How to make it</label><textarea id="mlSteps" rows="6" maxlength="4000" placeholder="1. Cook the rice.&#10;2. Fry the chicken…"></textarea>
+     <div class="mlsh"><label for="mlSteps">How to make it</label><button type="button" class="linkbtn" id="mlGuess"><span class="ic" data-ic="sparkle"></span>Estimate how to cook</button></div><p class="hint" id="mlGuessNote" hidden></p><textarea id="mlSteps" rows="6" maxlength="4000" placeholder="1. Cook the rice.&#10;2. Fry the chicken…"></textarea>
      <p class="hint shwarn" id="mlErr" hidden></p>
      <div class="mlbtns"><button class="primary" type="submit">Save meal</button><button type="button" id="mlCancel">Cancel</button></div>
     </form>
@@ -602,7 +611,7 @@ let seq=0;const uid=()=>'i'+Date.now().toString(36)+(seq++);
 const PAL=['#3b9ede','#8b7cf6','#e9b730','#e8618c','#22b8a6','#8796a8','#b07d52','#5b6ee1','#d16ad6','#6bbf3a'];
 const SAVE='#2fbf71',LEFT='var(--acc)';
 const CX=['#3b9ede','#5b6ee1','#8b7cf6','#d16ad6','#e8618c','#e5534b','#f08a3e','#e0a458','#e9b730','#6bbf3a','#2fbf71','#22b8a6','#8796a8','#b07d52'];
-const ICO={rcpt:'<path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21z"/><path d="M9 8h6M9 12h6M9 16h3.5"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M14.8 9.2c-.4-.9-1.5-1.5-2.8-1.5-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2.1 2.8.9 2.8 2.1-1.2 2-2.8 2c-1.4 0-2.5-.6-2.9-1.6M12 6v1.7M12 16.3V18"/>',
+const ICO={x:'<path d="M6 6l12 12M18 6L6 18"/>',rcpt:'<path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21z"/><path d="M9 8h6M9 12h6M9 16h3.5"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M14.8 9.2c-.4-.9-1.5-1.5-2.8-1.5-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2.1 2.8.9 2.8 2.1-1.2 2-2.8 2c-1.4 0-2.5-.6-2.9-1.6M12 6v1.7M12 16.3V18"/>',
 cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
 chart:'<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>',
 piggy:'<path d="M5 11a7 6 0 0 1 12.5-3.5H20v4l-1.5 1.2c-.4 1.4-1.3 2.6-2.5 3.4V19h-3v-2h-3v2H7v-3c-1.3-1-2-2.6-2-4z"/><path d="M5 11H3M15 10h.01"/>',
@@ -749,10 +758,15 @@ const SHU=['g','kg','ml','L','cup','tbsp','tsp','each','serving'];
 const RG={snack:['Snacks, sweets and pop','sparkle','#e8578a'],drink:['Drinks','coffee','#5b8def'],meat:['Meat and fish','eat','#e05d5d'],prod:['Fruit and veg','leaf','#2fbf71'],dairy:['Dairy and eggs','drop','#3fa9e0'],pantry:['Bread and pantry','box','#e0a458'],frozen:['Frozen and ready meals','pizza','#8e7cc3'],home:['Household, not food','home','#7a8794'],other:['Other','bag','#9aa5b1']};
 const cleanRc=r=>{r=r&&typeof r==='object'?r:{};const map={};if(r.map&&typeof r.map==='object')for(const k of Object.keys(r.map).slice(0,300))if(RG[r.map[k]])map[String(k).slice(0,40)]=r.map[k];
  return {cap:prc(r.cap),map,list:Array.isArray(r.list)?r.list.filter(x=>x&&typeof x==='object'&&ISO.test(x.date||'')).slice(0,40).map(x=>({id:String(x.id||uid()).slice(0,40),date:x.date,store:String(x.store||'').slice(0,40),tot:prc(x.tot)||'0',tax:prc(x.tax),...(x.tid?{tid:String(x.tid).slice(0,40)}:{}),items:Array.isArray(x.items)?x.items.slice(0,60).filter(i=>i&&typeof i==='object').map(i=>({n:String(i.n||'Item').slice(0,40),p:prc(i.p)||'0',g:RG[i.g]?i.g:'other'})):[]})):[]}};
-const cleanShop=x=>{const S=v=>String(v==null?'':v),o={items:[],known:[]};if(!x||typeof x!=='object')return o;
- if(Array.isArray(x.items))o.items=x.items.filter(i=>i&&typeof i==='object'&&S(i.n).trim()).slice(0,150).map(i=>({id:S(i.id||uid()).slice(0,40),n:S(i.n).trim().slice(0,60),q:Math.max(1,Math.min(99,Math.round(+i.q)||1)),p:prc(i.p),...(i.done?{done:1}:{}),...(i.e?{e:1}:{}),...(i.m?{m:S(i.m).slice(0,40)}:{})}));
+/* Shopping lists: items lives on the list you're looking at, so older code that reads shop.items keeps working */
+function shLink(o){if(!Array.isArray(o.lists)||!o.lists.length)o.lists=[{id:'main',n:'Groceries',items:[]}];if(!o.lists.some(l=>l.id===o.cur))o.cur=o.lists[0].id;
+ if(!Object.getOwnPropertyDescriptor(o,'items')||Object.getOwnPropertyDescriptor(o,'items').enumerable){delete o.items;Object.defineProperty(o,'items',{get(){return (o.lists.find(l=>l.id===o.cur)||o.lists[0]).items},set(v){(o.lists.find(l=>l.id===o.cur)||o.lists[0]).items=v},enumerable:false,configurable:true})}return o}
+const cleanShop=x=>{const S=v=>String(v==null?'':v),o={lists:[],cur:'',known:[]};if(!x||typeof x!=='object')return shLink(o);
+ const cItems=a=>(Array.isArray(a)?a:[]).filter(i=>i&&typeof i==='object'&&S(i.n).trim()).slice(0,150).map(i=>({id:S(i.id||uid()).slice(0,40),n:S(i.n).trim().slice(0,60),q:Math.max(1,Math.min(99,Math.round(+i.q)||1)),p:prc(i.p),...(i.done?{done:1}:{}),...(i.e?{e:1}:{}),...(i.m?{m:S(i.m).slice(0,40)}:{})}));
+ if(Array.isArray(x.lists)&&x.lists.length){const ids=new Set();o.lists=x.lists.filter(l=>l&&typeof l==='object').slice(0,12).map(l=>{let id=S(l.id||uid()).slice(0,40);if(ids.has(id))id=uid();ids.add(id);return {id,n:S(l.n).trim().slice(0,30)||'List',items:cItems(l.items)}});o.cur=S(x.cur).slice(0,40)}
+ else o.lists=[{id:'main',n:'Groceries',items:cItems(x.items)}];
  if(Array.isArray(x.known))o.known=x.known.filter(k=>k&&typeof k==='object'&&S(k.n).trim()).slice(-300).map(k=>({n:S(k.n).trim().slice(0,60),p:prc(k.p),c:Math.max(0,Math.min(9999,Math.round(+k.c)||0)),...(+k.s>0&&+k.s<1e5?{s:String(Math.round(+k.s*1000)/1000)}:{}),...(SHU.includes(k.u)?{u:k.u}:{})}));
- return o};
+ return shLink(o)};
 const cleanMeals=a=>Array.isArray(a)?a.filter(m=>m&&typeof m==='object'&&String(m.n==null?'':m.n).trim()).slice(0,60).map(m=>({id:String(m.id||uid()).slice(0,40),n:String(m.n).trim().slice(0,60),sv:Math.max(1,Math.min(50,Math.round(+m.sv)||1)),ing:(Array.isArray(m.ing)?m.ing:[]).filter(x=>x&&typeof x==='object'&&String(x.n==null?'':x.n).trim()).slice(0,40).map(x=>({n:String(x.n).trim().slice(0,60),a:String(x.a==null?'':x.a).slice(0,30),c:prc(x.c),...(+x.q>0&&+x.q<1e5?{q:String(Math.round(+x.q*1000)/1000)}:{}),...(SHU.includes(x.u)?{u:x.u}:{}),...(x.man?{man:1}:{})})),steps:String(m.steps==null?'':m.steps).slice(0,4000)})):[];
 const cleanRules=r=>{const o={};if(r&&typeof r==='object')for(const k of Object.keys(r).slice(-300))o[String(k).slice(0,60)]=String(r[k]).slice(0,40);return o};
 const clean=d=>{const b=defaults();if(!d||typeof d!=='object')return b;
@@ -1652,20 +1666,36 @@ function renderHow(){const b=$('howBody');if(!b)return;
  const hs=$('howSort');if(hs)hs.onclick=()=>{txF='';spY=ty;spM=tm;show('p-spend');renderSpend()}}
 /* Shopping list and meals */
 let shTab='list',mlEdit=null,pbOpen='';const mlOpen=new Set();
-const SH=()=>{if(!state.shop||typeof state.shop!=='object'||!Array.isArray(state.shop.items))state.shop={items:[],known:[]};if(!Array.isArray(state.shop.known))state.shop.known=[];return state.shop};
+const SH=()=>{if(!state.shop||typeof state.shop!=='object')state.shop={};const o=state.shop;if(!Array.isArray(o.lists)){const old=Array.isArray(o.items)?o.items:[];delete o.items;o.lists=[{id:'main',n:'Groceries',items:old}]}
+ for(const l of o.lists)if(!Array.isArray(l.items))l.items=[];if(!Array.isArray(o.known))o.known=[];return shLink(o)};
+const curList=()=>{const s=SH();return s.lists.find(l=>l.id===s.cur)||s.lists[0]};let slForm='',bbOpen=false,bbQ='';
 const MEALS=()=>Array.isArray(state.meals)?state.meals:(state.meals=[]);
 const shKey=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
 const known=n=>{const k=shKey(n);return k?SH().known.find(x=>shKey(x.n)===k):null};
 /* Rough Canadian grocery prices, used only until you type your own. [match, name, price, size, unit, grams per cup, grams each] */
-const EST=[[/chicken breast|chicken breasts/,'Chicken breast',16.5,1,'kg',0,250],[/chicken thigh|chicken drumstick|chicken leg/,'Chicken thighs',11,1,'kg',0,120],[/^chicken$/,'Chicken breast',16.5,1,'kg',0,250],
- [/ground beef|hamburger|lean beef/,'Ground beef',13.5,1,'kg',0,0],[/steak/,'Steak',28,1,'kg',0,300],[/pork chop/,'Pork chops',11,1,'kg',0,200],[/ground pork/,'Ground pork',9,1,'kg',0,0],[/bacon/,'Bacon',7.5,500,'g',0,0],
- [/salmon/,'Salmon',27,1,'kg',0,150],[/tuna/,'Canned tuna',2,1,'each',0,0],[/\begg/,'Eggs',4.7,12,'each',0,50],[/\bmilk\b/,'Milk',6.5,4,'L',0,0],[/butter(?!milk)/,'Butter',6.5,454,'g',227,0],
- [/cheese/,'Cheese',8,450,'g',113,0],[/yogh?urt/,'Yogurt',4.5,650,'g',245,0],[/bread|loaf/,'Bread',3.5,20,'each',0,30],[/tortilla|wrap/,'Tortillas',4.5,10,'each',0,0],
+const EST=[
+ [/soy sauce|\bsoya\b/,'Soy sauce',4.5,500,'ml',255,0],[/teriyaki/,'Teriyaki sauce',4,500,'ml',270,0],[/oyster sauce/,'Oyster sauce',4,500,'ml',290,0],[/fish sauce/,'Fish sauce',4,500,'ml',290,0],[/hoisin/,'Hoisin sauce',4,400,'ml',290,0],
+ [/sriracha|hot sauce|frank'?s|tabasco/,'Hot sauce',5,480,'ml',250,0],[/worcester/,'Worcestershire sauce',4,300,'ml',275,0],[/bbq sauce|barbecue sauce/,'BBQ sauce',3.5,455,'ml',290,0],[/pasta sauce|marinara|spaghetti sauce|alfredo/,'Pasta sauce',3.5,650,'ml',250,0],
+ [/ketchup/,'Ketchup',5,1,'L',270,0],[/mustard/,'Mustard',2.5,400,'ml',250,0],[/mayo/,'Mayonnaise',6.5,890,'ml',220,0],[/dressing|ranch\b|caesar/,'Salad dressing',4,475,'ml',240,0],[/salsa/,'Salsa',4,650,'ml',260,0],
+ [/vinegar/,'Vinegar',2.5,1,'L',240,0],[/sesame oil/,'Sesame oil',5,207,'ml',218,0],[/olive oil/,'Olive oil',13,1,'L',216,0],[/coconut milk/,'Coconut milk',2.5,400,'ml',240,0],
+ [/broth|stock|bouillon/,'Broth',3,900,'ml',240,0],[/tomato paste/,'Tomato paste',1.5,156,'ml',260,0],[/peanut butter/,'Peanut butter',6.5,1,'kg',256,0],
+ [/honey/,'Honey',8,500,'g',340,0],[/maple syrup/,'Maple syrup',12,540,'ml',315,0],[/syrup/,'Pancake syrup',4.5,750,'ml',315,0],[/jam\b|jelly/,'Jam',4.5,500,'ml',320,0],
+ [/black pepper|ground pepper|pepper,? ?(black|ground)|^pepper$/,'Black pepper',3.5,50,'g',110,0],[/garlic powder|onion powder|paprika|cumin|chil[ie] powder|cinnamon|oregano|thyme|dried basil|italian seasoning|curry powder|seasoning|spice/,'Spices',3,50,'g',100,0],
+ [/\bsalt\b/,'Salt',2,1,'kg',290,0],[/baking (soda|powder)/,'Baking soda',3,450,'g',220,0],[/corn ?starch/,'Cornstarch',3,454,'g',128,0],[/bread ?crumbs|panko/,'Bread crumbs',3,425,'g',110,0],
+ [/snap peas?|snow peas?|sugar snap/,'Snap peas',4.5,340,'g',65,5],[/green beans?|string beans?/,'Green beans',5,1,'kg',110,5],[/sweet potato|\byams?\b/,'Sweet potatoes',4.5,1,'kg',133,200],[/cauliflower/,'Cauliflower',4,1,'each',100,600],[/cabbage|coleslaw/,'Cabbage',3,1,'each',90,900],[/\bkale\b/,'Kale',3,1,'each',67,200],[/\bpeas\b/,'Peas',3,750,'g',145,0],[/\bcorn\b(?! ?(starch|flake|chip|syrup))/,'Corn',3,750,'g',165,0],[/brown sugar/,'Brown sugar',4,1,'kg',220,0],[/icing sugar|powdered sugar/,'Icing sugar',3.5,1,'kg',120,0],
+ [/sour cream/,'Sour cream',3.5,500,'ml',230,0],[/cream cheese/,'Cream cheese',4.5,250,'g',230,0],[/whipping cream|heavy cream|\bcream\b(?!.*ice)/,'Cream',5,473,'ml',240,0],
+ [/green onion|scallion/,'Green onions',1.5,1,'each',50,100],[/ginger(?! ?ale)/,'Ginger',8,1,'kg',96,50],[/lemon/,'Lemons',1,1,'each',240,100],[/\blime/,'Limes',0.8,1,'each',240,65],[/cilantro|parsley/,'Fresh herbs',1.5,1,'each',20,60],
+ [/spinach/,'Spinach',4.5,312,'g',30,0],[/mushroom/,'Mushrooms',3.5,227,'g',70,20],[/celery/,'Celery',3,1,'each',100,450],[/avocado/,'Avocados',1.5,1,'each',150,170],[/zucchini/,'Zucchini',4,1,'kg',125,200],
+ [/\bbuns?\b/,'Buns',4,8,'each',0,0],[/fries/,'Frozen fries',4.5,1,'kg',100,0],[/ground turkey/,'Ground turkey',10,1,'kg',225,0],[/shrimp|prawn/,'Shrimp',13,400,'g',145,15],[/sausage/,'Sausages',7,375,'g',140,75],[/\bham\b|deli/,'Deli meat',5,175,'g',140,0],[/tofu/,'Tofu',3.5,350,'g',250,0],
+ [/chicken breast|chicken breasts/,'Chicken breast',16.5,1,'kg',140,250],[/chicken thigh|chicken drumstick|chicken leg/,'Chicken thighs',11,1,'kg',140,120],[/^chicken$/,'Chicken breast',16.5,1,'kg',140,250],
+ [/ground beef|hamburger|lean beef/,'Ground beef',13.5,1,'kg',225,0],[/steak/,'Steak',28,1,'kg',150,300],[/pork chop/,'Pork chops',11,1,'kg',140,200],[/ground pork/,'Ground pork',9,1,'kg',225,0],[/bacon/,'Bacon',7.5,500,'g',80,25],
+ [/salmon/,'Salmon',27,1,'kg',140,150],[/tuna/,'Canned tuna',2,1,'each',160,120],[/\begg/,'Eggs',4.7,12,'each',243,50],[/\bmilk\b/,'Milk',6.5,4,'L',245,0],[/butter(?!milk)/,'Butter',6.5,454,'g',227,0],
+ [/cheese/,'Cheese',8,450,'g',113,0],[/yogh?urt/,'Yogurt',4.5,650,'g',245,0],[/bread|loaf/,'Bread',3.5,20,'each',45,30],[/tortilla|wrap/,'Tortillas',4.5,10,'each',0,50],
  [/\brice\b/,'Rice',7,2,'kg',185,0],[/pasta|spaghetti|penne|macaroni|noodle/,'Pasta',2.8,900,'g',100,0],[/flour/,'Flour',6,2.5,'kg',125,0],[/sugar/,'Sugar',4,2,'kg',200,0],[/oat/,'Oats',4.5,1,'kg',90,0],[/cereal/,'Cereal',5,400,'g',30,0],
- [/potato/,'Potatoes',6.5,4.54,'kg',150,200],[/onion/,'Onions',3,1,'kg',160,150],[/carrot/,'Carrots',3.3,1.36,'kg',128,70],[/tomato(?!.*(sauce|can|paste))/,'Tomatoes',5.5,1,'kg',180,120],
- [/lettuce|romaine/,'Lettuce',3.5,1,'each',0,0],[/broccoli/,'Broccoli',3,1,'each',90,0],[/pepper(?!oni|corn)/,'Peppers',6,1,'kg',150,160],[/garlic/,'Garlic',0.75,1,'each',0,0],[/cucumber/,'Cucumber',1.5,1,'each',0,0],
- [/apple(?! ?(juice|sauce))/,'Apples',5,1,'kg',0,180],[/banana/,'Bananas',1.7,1,'kg',0,120],[/orange(?! ?juice)/,'Oranges',4.5,1,'kg',0,200],[/frozen (veg|mixed)|mixed veg/,'Frozen vegetables',3.5,750,'g',130,0],
- [/beans|chickpea|lentil|canned tomato|tomato sauce|diced tomato/,'Canned goods',1.8,540,'ml',0,0],[/\boil\b/,'Cooking oil',11,3,'L',0,0],[/peanut butter/,'Peanut butter',6.5,1,'kg',256,0],[/coffee/,'Coffee',9,300,'g',0,0],[/juice/,'Juice',4.5,1.75,'L',0,0]];
+ [/potato/,'Potatoes',6.5,4.54,'kg',150,200],[/onion/,'Onions',3,1,'kg',160,150],[/baby carrot|mini carrot/,'Baby carrots',4,907,'g',128,10],[/carrot/,'Carrots',3.3,1.36,'kg',128,70],[/tomato(?!.*(sauce|can|paste))/,'Tomatoes',5.5,1,'kg',180,120],
+ [/lettuce|romaine/,'Lettuce',3.5,1,'each',50,600],[/broccoli/,'Broccoli',3,1,'each',90,350],[/pepper(?!oni|corn)/,'Peppers',6,1,'kg',150,180],[/garlic clove|clove.* garlic|^cloves?$/,'Garlic cloves',0.75,10,'each',136,5],[/garlic/,'Garlic',0.75,1,'each',136,50],[/cucumber/,'Cucumber',1.5,1,'each',120,300],
+ [/apple(?! ?(juice|sauce))/,'Apples',5,1,'kg',125,180],[/banana/,'Bananas',1.7,1,'kg',150,120],[/orange(?! ?juice)/,'Oranges',4.5,1,'kg',180,200],[/frozen (veg|mixed)|mixed veg/,'Frozen vegetables',3.5,750,'g',130,0],
+ [/beans|chickpea|lentil|canned tomato|tomato sauce|diced tomato/,'Canned goods',1.8,540,'ml',250,0],[/\boil\b/,'Cooking oil',11,3,'L',218,0],[/coffee/,'Coffee',9,300,'g',85,0],[/juice/,'Juice',4.5,1.75,'L',250,0]];
 const est=n=>{const k=shKey(n);if(!k)return null;for(const e of EST)if(e[0].test(k))return {p:String(e[2]),s:e[3],u:e[4],cup:e[5],each:e[6],nm:e[1]};return null};
 const UN={g:['m',1,'g'],kg:['m',1000,'kg'],ml:['v',1,'ml'],L:['v',1000,'L'],cup:['v',250,'cups','cup'],tbsp:['v',15,'tbsp'],tsp:['v',5,'tsp'],each:['n',1,'each'],serving:['s',1,'servings','serving']};
 const unTxt=(v,u)=>{const r=Math.round(num(v)*100)/100;return r+' '+(r===1&&UN[u][3]||UN[u][2])};
@@ -1707,11 +1737,15 @@ function renderShop(){if(!$('p-shop'))return;const s=SH(),ms=MEALS();
  for(const b of $('shTab').children)b.setAttribute('aria-pressed',String(b.dataset.v===shTab));
  $('shopList').hidden=shTab!=='list';$('shopMeals').hidden=shTab!=='meals';$('shopPrices').hidden=shTab!=='prices';$('shopRc').hidden=shTab!=='rc';renderRc();if(!!rcDraft===$('rcRev').hidden)rcRevShow(1);
  const todo=s.items.filter(i=>!i.done),got=s.items.filter(i=>i.done);
- const on=new Set(todo.map(i=>shKey(i.n))),us=s.known.filter(k=>k.c>0&&!on.has(shKey(k.n))).sort((a,b)=>b.c-a.c).slice(0,8);
- $('shUsual').hidden=!us.length;$('shUsual').innerHTML=us.length?'<span class="hint" style="margin:0;align-self:center">Usuals:</span>'+us.map(k=>{const inf=info(k.n);return `<button type="button" class="chip shu" data-k="${esc(k.n)}" aria-label="${esc('Add '+k.n)}">+ ${esc(k.n)}${inf&&num(inf.p)>0?` <small>${esc((inf.est?'~':'')+money(num(inf.p)))}</small>`:''}</button>`}).join(''):'';
+ const on=new Set(todo.map(i=>shKey(i.n))),cl=curList();
+ $('slTabs').innerHTML=s.lists.map(l=>{const n=l.items.filter(i=>!i.done).length;return `<button type="button" class="chip slt" data-l="${esc(l.id)}" aria-pressed="${l.id===cl.id}">${esc(l.n)}${n?` <small>${n}</small>`:''}</button>`}).join('')+(s.lists.length<12?'<button type="button" class="chip slt slnew" data-a="slnew">+ New list</button>':'');
+ $('slF').hidden=!slForm;
+ const bb=s.known.filter(k=>k.c>0).sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n)),q=shKey(bbQ),bbs=q?bb.filter(k=>shKey(k.n).includes(q)):bb;
+ $('bbBtn').hidden=!bb.length;$('bbBtn').setAttribute('aria-expanded',String(bbOpen&&!!bb.length));$('bbLbl').textContent='Bought before · '+bb.length;$('bbBox').hidden=!(bbOpen&&bb.length);
+ if(bbOpen)$('bbList').innerHTML=bbs.slice(0,80).map(k=>{const inf=info(k.n),has=on.has(shKey(k.n));return `<li><button type="button" class="bbi" data-k="${esc(k.n)}"${has?' aria-pressed="true"':''} aria-label="${esc((has?'Add another ':'Add ')+k.n)}"><span>${esc(k.n)}<small>${esc([inf&&num(inf.p)>0?(inf.est?'about ':'')+money(num(inf.p)):'',k.c>1?k.c+' times':''].filter(Boolean).join(' · '))}</small></span><i>${has?'On list':'+ Add'}</i></button></li>`}).join('')||'<li class="shempty">Nothing matches.</li>';
  $('shKnown').innerHTML=[...new Set(s.known.slice().sort((a,b)=>b.c-a.c).slice(0,150).map(k=>k.n).concat(EST.map(e=>e[1])))].map(n=>`<option value="${esc(n)}"></option>`).join('');
  $('shItems').innerHTML=todo.map(shRow).join('')||(got.length?'<li class="shempty">Everything is in your cart.</li>':'');
- $('shCart').innerHTML=got.length?`<div class="shch"><span>${esc('In your cart · '+got.length)}</span><b id="shCartTot"></b></div><ul class="shl">${got.map(shRow).join('')}</ul><div class="shdone"><button type="button" class="primary" data-a="clear">Clear cart</button><button type="button" data-a="log">Add as a purchase</button></div><p class="hint">Skip adding it if your bank or statement brings it in, so it isn't counted twice.</p>`:'';
+ $('shCart').innerHTML=`<div class="slact"><button type="button" class="linkbtn" data-a="slren">Rename ${esc(cl.n)}</button>${s.lists.length>1?`<button type="button" class="linkbtn" data-a="sldel">Delete this list</button>`:''}</div>`+(got.length?`<div class="shch"><span>${esc('In your cart · '+got.length)}</span><b id="shCartTot"></b></div><ul class="shl">${got.map(shRow).join('')}</ul><div class="shdone"><button type="button" class="primary" data-a="clear">Clear cart</button><button type="button" data-a="log">Add as a purchase</button></div><p class="hint">Skip adding it if your bank or statement brings it in, so it isn't counted twice.</p>`:'');
  shHead();$('mlNew').hidden=!!mlEdit;$('mlF').hidden=!mlEdit;
  $('mlList').innerHTML=ms.length?ms.map(ml=>{const c=mealCost(ml),e=mealEst(ml),sv=ml.sv||1,op=mlOpen.has(ml.id),ab=e?'about ':'';
   return `<li class="ml" data-id="${esc(ml.id)}"><button type="button" class="mlh" data-a="tog" aria-expanded="${op}"><span class="mln">${esc(ml.n)}<small>${esc(ml.ing.length+(ml.ing.length===1?' ingredient':' ingredients')+' · serves '+sv)}</small></span><span class="mlc"><b>${esc((e?'~':'')+money(c))}</b><small>${esc(ab+money(c/sv)+' a serving')}</small></span></button>`+
@@ -1723,11 +1757,66 @@ function legacyAmt(a){const m=String(a||'').trim().match(/^(\d+(?:\.\d+)?|\d+\/\
 function mlRowRead(r){const x={n:r.querySelector('[data-f=n]').value.trim().replace(/\s+/g,' ').slice(0,60),q:prc(r.querySelector('[data-f=q]').value)?String(Math.round(num(r.querySelector('[data-f=q]').value)*1000)/1000):'',u:UN[r.querySelector('[data-f=u]').value]?r.querySelector('[data-f=u]').value:'',c:prc(r.querySelector('[data-f=c]').value)};if(r.dataset.man)x.man=1;return x}
 function mlRowCalc(r){const x=mlRowRead(r),note=r.querySelector('[data-f=note]'),inf=info(x.n);
  if(!x.man){const f=inf&&num(inf.p)>0?portion(num(x.q),x.u,inf):null;r.querySelector('[data-f=c]').value=f!=null?(num(inf.p)*f).toFixed(2):''}
- const sz=sizeTxt(inf);note.textContent=x.n&&inf&&num(inf.p)>0?(sz?money(num(inf.p))+' for '+sz:money(num(inf.p)))+(inf.est?' (estimate)':'')+(x.man?' · you typed the cost':x.q&&x.u&&portion(num(x.q),x.u,inf)==null?' · pick a unit that matches, or type the cost':''):''}
+ const sz=sizeTxt(inf),cv=inf&&inf.each&&UN[x.u]&&UN[inf.u]&&(UN[x.u][0]==='n')!==(UN[inf.u][0]==='n')&&portion(num(x.q),x.u,inf)!=null?(inf.u==='each'?', 1 is about ':', about ')+inf.each+(inf.u==='each'?' g':' g each'):'';note.textContent=x.n&&inf&&num(inf.p)>0?(sz?money(num(inf.p))+' for '+sz:money(num(inf.p)))+(inf.est?' (estimate)':'')+cv+(x.man?' · you typed the cost':x.q&&x.u&&portion(num(x.q),x.u,inf)==null?' · pick a unit that matches, or type the cost':''):''}
 function mlRead(){return [...$('mlIngs').querySelectorAll('.mli')].map(mlRowRead)}
 function mlTot(){const ing=mlRead(),c=ing.reduce((a,x)=>a+num(x.c),0),sv=Math.max(1,Math.min(50,Math.round(num($('mlServes').value))||1));$('mlTot').textContent=c>0?'Costs '+money(c)+(sv>1?', or '+money(c/sv)+' a serving':''):'Add amounts or costs to see what the meal comes to.'}
-function mlOpenForm(ml){mlEdit=ml?ml.id:'new';$('mlErr').hidden=true;$('mlName').value=ml?ml.n:'';$('mlServes').value=ml?String(ml.sv||1):'';$('mlSteps').value=ml?ml.steps:'';
+function mlOpenForm(ml){mlEdit=ml?ml.id:'new';$('mlErr').hidden=true;$('mlGuessNote').hidden=true;$('mlName').value=ml?ml.n:'';$('mlServes').value=ml?String(ml.sv||1):'';$('mlSteps').value=ml?ml.steps:'';
  const ing=ml&&ml.ing.length?ml.ing.map(x=>x.q||!x.a?x:{...x,...(legacyAmt(x.a)||{}),man:x.c?1:0}):[{},{},{}];$('mlIngs').innerHTML=ing.map(mlIngRow).join('');for(const r of $('mlIngs').children)mlRowCalc(r);renderShop();mlTot();setTimeout(()=>{$('mlF').scrollIntoView({block:'start',behavior:'smooth'});if(!ml)$('mlName').focus({preventScroll:true})},30)}
+/* Basic cooking steps worked out from the ingredients. No AI and no internet: it matches ingredient names to simple rules. */
+const CK={
+ grain:[[/\brice\b/,'rice','Rinse the rice, then simmer it covered in about 1.5 times as much water for 15 to 18 minutes. Let it sit 5 minutes and fluff it with a fork.'],[/quinoa/,'quinoa','Rinse the quinoa and simmer it covered in twice as much water for about 15 minutes.'],[/pasta|spaghetti|penne|macaroni|fettuccine|linguine/,'pasta','Boil the pasta in salted water until tender, usually 9 to 12 minutes (check the box). Save a little pasta water, then drain.'],[/noodle|ramen|udon/,'noodles','Cook the noodles as the package says, usually 3 to 5 minutes, then drain.'],[/sweet potato|\byams?\b/,'sweet potatoes',''],[/potato/,'potatoes','']],
+ meat:[[/chicken/,'chicken','Cut the chicken into bite-size pieces and season with salt and pepper.','Cook the chicken for 6 to 8 minutes, turning it, until no pink is left inside (74°C).'],[/ground (beef|pork|turkey)|lean beef|hamburger/,'ground meat','','Cook the ground meat for 6 to 8 minutes, breaking it up, until browned all through. Drain the extra fat.'],[/steak/,'steak','Pat the steak dry and season with salt and pepper.','Cook the steak 3 to 4 minutes a side for medium, then let it rest 5 minutes before slicing.'],[/pork/,'pork','Season the pork with salt and pepper.','Cook the pork 4 to 5 minutes a side until it reaches 63°C inside.'],[/salmon|\bcod\b|tilapia|fish/,'fish','Pat the fish dry and season it.','Cook the fish 3 to 4 minutes a side until it flakes easily.'],[/shrimp|prawn/,'shrimp','','Cook the shrimp 2 to 3 minutes until pink all over.'],[/sausage/,'sausages','','Cook the sausages 10 to 12 minutes, turning, until cooked through (71°C).'],[/bacon/,'bacon','','Cook the bacon 8 to 10 minutes until crisp, then drain on paper towel.'],[/\bbeef\b/,'beef','Slice the beef thinly and season it.','Cook the beef 3 to 5 minutes until browned.'],[/tofu/,'tofu','Press the tofu dry and cut it into cubes.','Fry the tofu 8 to 10 minutes, turning, until golden.']],
+ aro:/garlic(?! powder)|ginger(?! ?ale)|\bonions?\b(?! powder)|shallot/,
+ firm:/carrot|broccoli|cauliflower|pepper(?!oni|corn)|snap pea|snow pea|green bean|celery|zucchini|mushroom|cabbage|squash|asparagus|frozen (veg|mixed)|mixed veg/,
+ soft:/black beans|kidney beans|pinto|chickpea|lentil|\bbeans\b|spinach|kale|\bpeas\b|\bcorn\b(?! ?starch)|tomato(?!.*(sauce|paste|can))|bean sprout|bok choy/,
+ sauce:/soy|teriyaki|oyster sauce|hoisin|fish sauce|sriracha|hot sauce|bbq|barbecue|worcester|vinegar|honey|sesame oil|pasta sauce|marinara|alfredo|tomato sauce|diced tomato|canned tomato|tomato paste|salsa|coconut milk|curry/,
+ liquid:/broth|stock|bouillon|coconut milk/,
+ top:/cheese|green onion|scallion|cilantro|parsley|sesame seed|sour cream|avocado/,
+ raw:/lettuce|romaine|cucumber|avocado|salad/};
+function guessSteps(name,ings){const nm=shKey(name),list=ings.filter(x=>x.n).map(x=>({k:shKey(x.n),n:x.n.trim(),a:ingAmt(x)}));if(!list.length)return '';
+ const used=new Set(),pick=re=>list.filter(x=>!used.has(x)&&re.test(x.k)).map(x=>{used.add(x);return x}),names=a=>{const n=a.map(x=>x.n.toLowerCase());return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' and '+n[n.length-1]};
+ const steps=[],add=t=>{if(t)steps.push(t)};
+ const top=pick(CK.top),liq=pick(CK.liquid),sauce=pick(CK.sauce),starch=pick(/corn ?starch/),aro=pick(CK.aro);
+ let grain=null,gmeta=null;for(const g of CK.grain){const f=pick(g[0]);if(f.length&&!grain){grain=f[0];gmeta=g}}
+ const meats=[];for(const m of CK.meat){const f=pick(m[0]);if(f.length)meats.push([f[0],m])}
+ const firm=pick(CK.firm),soft=pick(CK.soft),raw=pick(CK.raw),oil=pick(/\boil\b|butter(?!milk)/),seas=pick(/salt|pepper|spice|seasoning|powder|paprika|cumin|oregano|thyme|basil|cinnamon|chili/),egg=pick(/\beggs?\b/),rest=list.filter(x=>!used.has(x));
+ const style=/soup|stew|chili|chowder/.test(nm)?'soup':/curry/.test(nm)?'curry':/salad/.test(nm)&&!grain?'salad':/taco|burrito|wrap|quesadilla|fajita/.test(nm)?'wrap':/bake|roast|sheet pan|casserole|oven/.test(nm)?'oven':'pan';
+ const fat=oil.length?oil[0].n.toLowerCase():'a little oil';
+ if(style==='oven'){add('Heat the oven to 200°C (400°F) and line a baking sheet.');if(grain&&gmeta[2])add(gmeta[2].replace(/^Rinse/,'While it heats, rinse').replace(/^Boil/,'While it heats, boil').replace(/^Cook/,'While it heats, cook'));
+  const pot=grain&&!gmeta[2]?grain:null;const veg=firm.concat(pot?[pot]:[]);
+  if(meats.length)add('Season the '+names(meats.map(m=>m[0]))+' with '+(seas.length?names(seas):'salt and pepper')+' and lay it out on the sheet.');
+  if(veg.length)add('Cut the '+names(veg)+' into even pieces, toss with '+fat+(seas.length&&!meats.length?' and '+names(seas):', salt and pepper')+' and spread them out on the sheet.');
+  add('Roast for 25 to 35 minutes, turning once, until golden'+(meats.some(m=>/chicken/.test(m[1][1]))?' and the chicken reaches 74°C inside':meats.length?' and the meat is cooked through':'')+'.');
+  if(soft.length)add('Add the '+names(soft)+' for the last 5 minutes.');if(sauce.length)add('Drizzle with the '+names(sauce)+' before serving.')}
+ else if(style==='salad'){if(meats.length){add('Cook the '+names(meats.map(m=>m[0]))+' in '+fat+' in a pan over medium-high heat. '+meats.map(m=>m[1][3]).join(' '));add('Let it cool a few minutes, then slice it.')}
+  if(egg.length)add('Hard boil the eggs for 10 minutes, cool them in cold water, then peel and slice.');
+  const veg=raw.concat(firm,soft);if(veg.length)add('Wash and chop the '+names(veg)+'.');add('Toss everything together'+(sauce.length?' with the '+names(sauce):'')+' just before serving.')}
+ else{if(grain&&gmeta[2])add(gmeta[2]);else if(grain)add(style==='soup'?'Peel and cube the '+grain.n.toLowerCase()+'.':'Cut the '+grain.n.toLowerCase()+' into cubes and boil in salted water for 12 to 15 minutes until tender, then drain.');
+  for(const m of meats)add(m[1][2]);
+  if(firm.length||aro.length)add('Chop the '+names(firm.concat(aro))+'.');
+  const pan=style==='soup'||style==='curry'?'a large pot over medium heat':'a large pan or wok over medium-high heat';
+  if(style==='soup'||style==='curry'){add('Heat '+fat+' in '+pan+'.'+(aro.length?' Cook the '+names(aro)+' for 2 to 3 minutes until soft.':''));
+   for(const m of meats)add(m[1][3]);if(seas.length)add('Stir in the '+names(seas)+'.');
+   if(firm.length)add('Add the '+names(firm)+' and cook 3 minutes.');if(grain&&!gmeta[2])add('Add the '+grain.n.toLowerCase()+'.');
+   add('Pour in the '+(liq.concat(sauce).length?names(liq.concat(sauce)):'water or broth')+', bring it to a boil, then turn it down and simmer '+(style==='curry'?'15 minutes':'20 to 30 minutes')+' until everything is tender.');
+   if(soft.length)add('Stir in the '+names(soft)+' for the last few minutes.')}
+  else{add('Heat '+fat+' in '+pan+'.');for(const m of meats){add(m[1][3]+(firm.length||soft.length?' Move it to a plate.':''))}
+   if(egg.length)add('Scramble the eggs in the pan for 1 to 2 minutes until just set'+(firm.length||soft.length?', then set them aside.':'.'));
+   if(firm.length)add('Add the '+names(firm)+' and stir fry 3 to 5 minutes until bright and just tender.');
+   if(aro.length)add('Add the '+names(aro)+' and cook 30 to 60 seconds until it smells good.');if(soft.length)add('Add the '+names(soft)+' and cook 1 to 2 minutes.');
+   if(meats.length&&(firm.length||soft.length))add('Put the '+names(meats.map(m=>m[0]))+' back in the pan'+(egg.length?' with the eggs':'')+'.');
+   if(seas.length)add('Season with '+names(seas)+'.');if(sauce.length||liq.length)add('Pour in the '+names(sauce.concat(liq))+' and stir for 1 to 2 minutes until everything is coated'+(gmeta&&gmeta[1]==='pasta'?', then toss in the pasta with a splash of pasta water':'')+'.')}
+  if(starch.length)add('Mix the '+starch[0].n.toLowerCase()+' with 2 tablespoons of cold water and stir it in. Simmer 1 minute until the sauce thickens.');
+  if(style==='wrap')add('Warm the tortillas in a dry pan or the microwave, then fill them.')}
+ if(rest.length)add('Add the '+names(rest)+' where it fits best.');
+ if(top.length)add('Top with the '+names(top)+'.');
+ add(grain&&gmeta[2]&&gmeta[1]!=='pasta'&&style!=='salad'?'Serve over the '+gmeta[1]+'.':'Taste, add salt and pepper if it needs it, and serve.');
+ return steps.map((t,i)=>(i+1)+'. '+t).join('\n')}
+let mlPrevSteps=null;
+$('mlGuess').addEventListener('click',()=>{const t=guessSteps($('mlName').value,mlRead()),n=$('mlGuessNote');
+ if(!t){n.hidden=false;n.textContent='Add some ingredients first, then I can work out the steps.';return}
+ mlPrevSteps=$('mlSteps').value;$('mlSteps').value=t;n.hidden=false;n.innerHTML='These are basic steps worked out from your ingredients, so check times and change anything you like.'+(mlPrevSteps.trim()?' <button type="button" class="linkbtn" id="mlGuessUndo">Put back what you had</button>':'');
+ const u=$('mlGuessUndo');if(u)u.onclick=()=>{$('mlSteps').value=mlPrevSteps;n.hidden=true}});
 $('shopBtn').addEventListener('click',()=>{show('p-shop');renderShop();if(window.matchMedia&&matchMedia('(min-width:900px)').matches)$('p-shop').scrollIntoView({block:'start',behavior:'smooth'})});
 $('shopBack').addEventListener('click',()=>show('p-spend'));
 $('shTab').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;shTab=b.dataset.v;renderShop()});
@@ -1735,8 +1824,19 @@ $('shName').addEventListener('input',()=>{const k=known($('shName').value),inf=i
 $('shF').addEventListener('submit',e=>{e.preventDefault();const n=$('shName').value.trim().replace(/\s+/g,' ').slice(0,60);if(!n){$('shName').focus();return}
  if(!addItem(n,prc($('shPrice').value),'')){toast('Your list is full. Clear a few items first.');return}
  $('shName').value='';$('shPrice').value='';$('shPrice').placeholder='Price';renderShop();save();$('shName').focus({preventScroll:true})});
-$('shUsual').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;addItem(b.dataset.k,'','');renderShop();save()});
+$('bbBtn').addEventListener('click',()=>{bbOpen=!bbOpen;bbQ='';$('bbQ').value='';renderShop();if(bbOpen)setTimeout(()=>$('bbBox').scrollIntoView({block:'nearest',behavior:'smooth'}),30)});
+$('bbQ').addEventListener('input',()=>{bbQ=$('bbQ').value;renderShop()});
+$('bbList').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;if(!addItem(b.dataset.k,'','')){toast('Your list is full. Clear a few items first.');return}renderShop();save();toast('Added '+b.dataset.k+' to '+curList().n)});
+$('slTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=SH();
+ if(b.dataset.a==='slnew'){slForm='new';$('slName').value='';$('slOk').textContent='Make list';renderShop();$('slName').focus();return}
+ if(b.dataset.l&&b.dataset.l!==s.cur){s.cur=b.dataset.l;slForm='';renderShop();save()}});
+$('slNo').addEventListener('click',()=>{slForm='';renderShop()});
+$('slF').addEventListener('submit',e=>{e.preventDefault();const s=SH(),n=$('slName').value.trim().replace(/\s+/g,' ').slice(0,30);if(!n){$('slName').focus();return}
+ if(slForm==='new'){if(s.lists.length>=12)return;const l={id:uid(),n,items:[]};s.lists.push(l);s.cur=l.id;toast('Made '+n)}else{curList().n=n;toast('Renamed to '+n)}
+ slForm='';renderShop();save()});
 $('shopList').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const s=SH(),li=b.closest('[data-id]'),it=li&&s.items.find(i=>i.id===li.dataset.id),a=b.dataset.a;
+ if(a==='slren'){slForm='ren';$('slName').value=curList().n;$('slOk').textContent='Rename';renderShop();$('slName').focus();$('slName').select();return}
+ if(a==='sldel'&&s.lists.length>1){const snap=shSnap(),l=curList();s.lists.splice(s.lists.indexOf(l),1);s.cur=s.lists[0].id;renderShop();save();shUndo('Deleted '+l.n,snap);return}
  if(a==='ck'&&it){if(it.done)delete it.done;else it.done=1;renderShop();save()}
  else if(a==='rm'&&it){const snap=shSnap();s.items.splice(s.items.indexOf(it),1);renderShop();save();shUndo('Removed '+it.n,snap)}
  else if(a==='clear'){const snap=shSnap(),n=s.items.filter(i=>i.done).length;s.items=s.items.filter(i=>!i.done);renderShop();save();shUndo('Cleared '+n+(n>1?' items':' item')+' from your cart',snap)}
