@@ -328,6 +328,23 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
 #svHead b{font-size:13px;letter-spacing:0;text-transform:none;font-weight:600}
 #billHead{margin-top:16px}
 .lsh[hidden]{display:none}
+.helpb{right:52px;font-size:20px;font-weight:700}.helpb{top:inherit}
+.qacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 12px 0}.qacts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:92px;padding:12px 6px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font-size:14px;font-weight:600;line-height:1.2;text-align:center;cursor:pointer}
+.qi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}.qi .ic svg{width:22px;height:22px}
+.savenote{display:flex;align-items:center;gap:8px;width:calc(100% - 24px);margin:12px 12px 0;padding:10px 12px;min-height:0;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--muted);font-size:13px;font-weight:500;text-align:left;cursor:pointer}.savenote[hidden]{display:none}.savenote u{color:var(--acc)}
+.how .realln{margin:-4px 0 10px;font-size:14px;font-weight:500;color:var(--warn,#e0a458)}.how .realln[hidden]{display:none}
+.phead{display:flex;align-items:center;gap:12px;margin:14px 14px 2px}.phead b{display:block;font-size:22px;font-weight:700;line-height:1.1}.phead small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.pbadge{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--tab) 20%,transparent);color:var(--tab)}.pbadge svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.panel h2 .ic{color:var(--tab,var(--acc))}
+nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs button[data-p=p-spend][aria-selected=true] svg{color:#f08a3c}nav.tabs button[data-p=p-pay][aria-selected=true] svg{color:#2fbf71}nav.tabs button[data-p=p-money][aria-selected=true] svg{color:#9b7be0}nav.tabs button[data-p=p-sum][aria-selected=true] svg{color:#4fb3e8}
+.guide{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}.guide[hidden]{display:none}
+.gdb{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:520px;padding:26px 22px calc(22px + env(safe-area-inset-bottom));text-align:center}
+.gdb h2{font-size:22px;margin:14px 0 8px}.gdb p{margin:0 auto 16px;max-width:380px;color:var(--muted);font-size:15px;line-height:1.45}
+.gdi{width:64px;height:64px;margin:0 auto;border-radius:20px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}.gdi svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gdx{position:absolute;top:12px;right:12px;background:none;border:0;min-height:36px;padding:0 8px;color:var(--muted);font-size:14px;cursor:pointer}
+.gddots{display:flex;justify-content:center;gap:6px;margin:0 0 16px}.gddots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.gddots i.on{background:var(--acc);width:18px;border-radius:4px}
+.gdbtns{display:flex;gap:8px}.gdbtns button{flex:1;min-height:48px;border-radius:14px}
+@media(prefers-reduced-motion:no-preference){.gdb{animation:pin .25s ease-out}.qacts button{transition:transform .1s}.qacts button:active{transform:scale(.96)}}
 .appicons{display:flex;flex-wrap:wrap;gap:8px}.appicons button{padding:0;width:54px;height:54px;border-radius:14px;border:3px solid transparent;background:none;min-height:0}.appicons button[aria-pressed=true]{border-color:var(--ink)}.appicons img{width:100%;height:100%;border-radius:11px;display:block}
 .devtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.devtiles span{background:var(--soft,rgba(127,127,127,.1));border-radius:12px;padding:10px;display:flex;flex-direction:column}.devtiles small{color:var(--muted);font-size:12px}.devtiles b{font-size:24px}.devl li{display:flex;justify-content:space-between;align-items:center;gap:8px}.devl small{display:block;color:var(--muted);font-size:12px}.devh{font-size:16px;margin:18px 0 6px}.devcode{display:flex;gap:8px;align-items:center;margin-top:8px}.devcode b{font:600 20px ui-monospace,monospace;letter-spacing:.08em;flex:1}.devcode input{flex:1}.devcode[hidden]{display:none}.devl .devok{min-height:36px;padding:6px 12px;font-size:14px}
 .bkl li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center}.bkl li .bkfix{grid-column:2/4}.bkl li .bkrm{grid-column:2/4;justify-self:start}.bkl .bkn{display:flex;flex-direction:column;min-width:0}.bkl .bkn small{color:var(--muted);font-size:12px;overflow-wrap:anywhere}.bkwarn{color:#e5534b}.bankln{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.bankln[hidden]{display:none}.bankln .linkbtn{min-height:0;padding:0}.bkfix,.bkrm{min-height:36px;padding:6px 12px;font-size:14px}
@@ -338,10 +355,10 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
 <div class="app">
  <section class="panel on" id="p-sum" aria-label="Home">
   <div class="band">
-   <button type="button" class="gear" id="gearBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+   <button type="button" class="gear helpb" id="helpBtn" aria-label="How to use this app">?</button><button type="button" class="gear" id="gearBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
    <p class="k" id="leftK">Left over each month</p>
    <div class="big" id="left">$0.00</div>
-   <p class="lsub" id="leftSub">If you stick to your plan</p><p class="realln" id="realLine" hidden></p>
+   <p class="lsub" id="leftSub">If you stick to your plan</p>
    <div class="chips"><span id="next" style="display:contents"></span><span id="spentLine" style="display:contents"></span></div>
    <button type="button" class="more bandmore" id="payDetT" aria-expanded="false">Pay details</button>
    <div id="payDet" hidden>
@@ -353,7 +370,9 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
    </div>
    </div>
   </div>
-  <div class="card how" id="how"><h2><span class="ic" data-ic="target"></span>How you're doing</h2><div id="howBody"></div><button type="button" class="linkbtn" id="goIns" style="width:100%;margin-top:8px">Tips and progress ›</button></div>
+  <button type="button" class="savenote" id="saveNote" hidden><span class="ic" data-ic="user"></span><span>Not saved to your account yet. <u>Sign in</u></span></button>
+  <div class="qacts" id="qActs"><button type="button" data-q="add"><span class="qi" style="--c:#f08a3c"><span class="ic" data-ic="plus"></span></span>Add a purchase</button><button type="button" data-q="scan"><span class="qi" style="--c:#2fbf71"><span class="ic" data-ic="rcpt"></span></span>Scan a receipt</button><button type="button" data-q="shop"><span class="qi" style="--c:#9b7be0"><span class="ic" data-ic="cart"></span></span>Shopping list</button></div>
+  <div class="card how" id="how"><h2><span class="ic" data-ic="target"></span>How you're doing</h2><p class="realln" id="realLine" hidden></p><div id="howBody"></div><button type="button" class="linkbtn" id="goIns" style="width:100%;margin-top:8px">Tips and progress ›</button></div>
   <input type="file" id="anyFile" accept=".pdf,application/pdf,.csv,text/csv,.txt,text/plain,image/*" multiple hidden>
   <div class="card">
    <h2><span class="ic" data-ic="pie"></span>Where your pay goes</h2>
@@ -539,7 +558,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
   <div class="card" id="devCard" hidden><h2><span class="ic" data-ic="chart"></span>Developer</h2><div id="devBody"></div></div>
   <div class="card" id="bankCard" hidden><h2><span class="ic" data-ic="bank"></span>Bank connection</h2><p class="hint" style="margin-top:0">Developer only. Nobody else who uses the app sees this.</p><div id="bankBody"></div></div>
   <div class="card wrapcards">
-   <div class="foot"><span class="appver" id="appVer">Version 2026.12.14.4</span>
+   <div class="foot"><span class="appver" id="appVer">Version 2026.12.14.5</span>
     <div><button id="reset">Start over</button>
      <div class="confirm" id="confirm"><span id="resetQ">Reset everything?</span><button class="danger" id="yes">Reset</button><button id="no">Cancel</button></div></div></div>
   </div>
@@ -913,13 +932,13 @@ const motionOK=()=>window.__motion!=null?!!window.__motion:!/jsdom/i.test(naviga
 function cntTo(el,v){if(!el)return;const from=el._v;el._v=v;if(el._raf){cancelAnimationFrame(el._raf);el._raf=0}
  if(from==null||Math.abs(v-from)<0.01||!motionOK()||el.closest('[hidden],.panel:not(.on)')){el.textContent=money(v);return}const t0=performance.now(),D=450;
  const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=money(k<1?from+(v-from)*e:v);el._raf=k<1?requestAnimationFrame(step):0};el._raf=requestAnimationFrame(step)}
-function results(){setTimeout(updFolds,0);renderXm();renderInc();syncAccts();if(window.__price)window.__price();renderAc();renderYe();renderGrow();renderBuy();syncAuto();
+function results(){setTimeout(updFolds,0);if(typeof updSave==='function')setTimeout(updSave,0);renderXm();renderInc();syncAccts();if(window.__price)window.__price();renderAc();renderYe();renderGrow();renderBuy();syncAuto();
  const c=calc(),otTxt=!c.otOK?(c.f==='daily'?'one day\'s pay':'after deductions'):'no overtime';
  cntTo($('left'),c.left);$('left').classList.toggle('neg',c.left<0);
  $('leftK').textContent=c.left<0?'Short each month':'Left over each month';
  cntTo($('tPay'),c.pay);$('tPayI').textContent=money(c.grossPay)+' before tax';$('tPayK').textContent=c.f==='daily'?'Each day':'Each pay';
  cntTo($('tMo'),c.month);$('tMoI').textContent=money(c.grossMonth)+' before tax';$('tAn').textContent=money(c.yearly);$('tAnI').textContent=money(c.grossYear)+' before tax';
- $('leftSub').textContent=c.saveM>0?'After bills and '+money(c.saveM)+' a month to savings, if you stick to your plan':'If you stick to your plan'; $('tYr').textContent=money(c.yearSave);{const d0=v=>'$'+Math.round(v).toLocaleString('en-CA');$('tYrI').textContent=c.saveM>0?d0(c.left*12)+' left over + '+d0(c.saveM*12)+' saved':'left over × 12'}
+ $('leftSub').textContent=c.saveM>0?'After bills and '+money(c.saveM)+' to savings':'After your bills'; $('tYr').textContent=money(c.yearSave);{const d0=v=>'$'+Math.round(v).toLocaleString('en-CA');$('tYrI').textContent=c.saveM>0?d0(c.left*12)+' left over + '+d0(c.saveM*12)+' saved':'left over × 12'}
  
  cntTo($('mLeft'),c.left);$('mLeft').classList.toggle('neg',c.left<0);cntTo($('mPay'),c.pay);
  $('mPayL').textContent=c.f==='daily'?'Each day':'Each pay';$('mGross').textContent=money(c.grossPay)+' before tax';
@@ -2000,8 +2019,10 @@ $('bbList').addEventListener('change',e=>{const t=e.target,li=t.closest('[data-k
  if(f==='n'){const v=t.value.trim().replace(/\s+/g,' ').slice(0,60),o=known(v);if(!v||o===k){t.value=k.n;return}if(o){t.value=k.n;toast('You already have '+o.n+' in Bought before');return}const was=k.n;k.n=v;li.dataset.k=v;bbEdit=shKey(v);save();toast('Renamed '+was+' to '+v);setTimeout(renderShop,0);return}
  knField(k,f,t);const sm=li.querySelector('.bbi small');if(sm)sm.textContent=bbSmall(k,info(k.n));save()});
 function kbFit(el){const go=()=>{if(!el||!el.isConnected||document.activeElement!==el)return;const vv=window.visualViewport,vt=vv?vv.offsetTop:0,vh=vv?vv.height:innerHeight,kb=Math.max(0,innerHeight-vh-vt),mb=document.querySelector('.mini'),top=Math.max(vt,mb?mb.getBoundingClientRect().bottom:0)+12,bot=vt+vh-64,r=el.closest('.bbf>div,.pbf>div')||el,b=r.getBoundingClientRect();document.body.style.paddingBottom=kb>80?kb+'px':'';let d=0;if(b.bottom>bot)d=b.bottom-bot;else if(b.top<top)d=b.top-top;if(Math.abs(d)>2)window.scrollBy(0,d)};go();setTimeout(go,250);setTimeout(go,600)}
-for(const id of ['bbList','pbList']){$(id).addEventListener('focusin',e=>{if(e.target.matches('input,select'))kbFit(e.target)});$(id).addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!a.closest('#bbList,#pbList'))document.body.style.paddingBottom=''},300))}
-if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const a=document.activeElement;if(a&&a.closest&&a.closest('#bbList,#pbList'))kbFit(a)});
+const KBF='input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]),textarea,select';
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.matches&&t.matches(KBF)&&!t.closest('#guide,.guide,.icpick,.slsheet'))kbFit(t)});
+document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches||!a.matches(KBF))document.body.style.paddingBottom=''},300));
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const a=document.activeElement;if(a&&a.matches&&a.matches(KBF)&&!a.closest('#guide,.guide,.icpick,.slsheet'))kbFit(a)});
 $('bbList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.f){e.preventDefault();e.target.blur()}});
 $('slTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=SH();
  if(b.dataset.a==='slmenu'){slMenu=!slMenu;slForm='';slPan='';renderShop();return}
@@ -2265,6 +2286,34 @@ function show(id){for(const b of tabs)b.setAttribute('aria-selected',b.dataset.p
  const was=document.querySelector('.panel.on');for(const p of document.querySelectorAll('.panel'))p.classList.toggle('on',p.id===id);{const np=$(id);if(np&&np!==was&&motionOK()){np.classList.remove('pin');void np.offsetWidth;np.classList.add('pin')}}
  $('mini').hidden=id==='p-sum';window.scrollTo(0,0);document.querySelector('.app').scrollTop=0}
 tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.p)));
+/* Home quick actions, page headers, first-time guide */
+{const QA=e=>{const b=e.target.closest('button[data-q]');if(!b)return;const q=b.dataset.q;
+  if(q==='add'){show('p-spend');if($('qaCard').hidden)$('addBtn').click();setTimeout(()=>{$('qaCard').scrollIntoView({block:'start',behavior:'smooth'});$('qaAmt').focus({preventScroll:true})},60)}
+  else if(q==='scan'){show('p-shop');shTab='rc';renderShop();$('rcScan').click()}
+  else{show('p-shop');shTab='list';renderShop()}};$('qActs').addEventListener('click',QA)}
+const PH={'p-cal':['cal','#2fb5a8','Calendar','Paydays, bills and spending by day'],'p-spend':['bag','#f08a3c','Spending','What you spent this month'],'p-pay':['coin','#2fbf71','Plan','Your pay and your bills'],'p-money':['chart','#9b7be0','Money','Savings, what ifs, tips and tax'],'p-shop':['cart','#e07ab8','Shopping','Lists, meals, prices and receipts'],'p-set':['gear','#7a8691','Settings','Saving, backups and how it looks']};
+for(const id in PH){const p=$(id);if(!p)continue;const [i,c,t,d]=PH[id];p.style.setProperty('--tab',c);const h=document.createElement('div');h.className='phead';h.innerHTML=`<span class="pbadge">${ic(i)}</span><div><b>${esc(t)}</b><small>${esc(d)}</small></div>`;p.prepend(h)}
+const GD=()=>{const web=!!$('signIn');return [
+ ['target','#4fb3e8','Welcome to Budget','It shows what you have left after your bills, every payday. Here are 4 quick steps.',null],
+ ['coin','#2fbf71','1. Add your pay','On the Plan tab, type your wage or salary and when you get paid. Tax is worked out for you.','p-pay'],
+ ['home','#2fbf71','2. Add your bills','Also on Plan. Add rent, phone, insurance and anything else that repeats. Left over updates as you go.','bills'],
+ ['bag','#f08a3c','3. Track your spending','On Spending, add what you buy or import a bank statement. Scan receipts on the Shopping tab.','p-spend'],
+ ['user','#9b7be0','4. Keep it safe',web?'Sign in with Google so your budget is saved and works on any phone or computer.':'Your budget saves to your account by itself, so it\'s on any phone or computer.',web?'signin':null]]};
+let gdI=0;function gdOpen(i){gdI=i||0;let o=$('guide');if(!o){o=document.createElement('div');o.id='guide';o.className='guide';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','How to use this app');document.body.appendChild(o);o.addEventListener('click',gdClick)}o.hidden=false;gdDraw()}
+function gdDraw(){const S=GD(),[i,c,t,d,go]=S[gdI],last=gdI===S.length-1;$('guide').innerHTML=`<div class="gdb"><button type="button" class="gdx" data-g="skip">${last?'Close':'Skip'}</button><span class="gdi" style="--c:${c}">${ic(i)}</span><h2>${esc(t)}</h2><p>${esc(d)}</p><div class="gddots">${S.map((x,k)=>`<i${k===gdI?' class="on"':''}></i>`).join('')}</div><div class="gdbtns">${gdI?'<button type="button" data-g="back">Back</button>':''}${go==='signin'?'<button type="button" class="primary" data-g="signin">Sign in with Google</button>':go?'<button type="button" data-g="go">Take me there</button>':''}<button type="button" class="${go==='signin'?'':'primary'}" data-g="${last?'done':'next'}">${last?(go==='signin'?'Later':'Done'):gdI?'Next':'Start'}</button></div></div>`;const f=$('guide').querySelector('.primary');f&&f.focus({preventScroll:true})}
+function gdClose(){const o=$('guide');if(o)o.hidden=true;try{localStorage.setItem('budget-guide','1')}catch(e){}}
+function gdClick(e){const b=e.target.closest('button[data-g]');if(!b){if(e.target.id==='guide')gdClose();return}const g=b.dataset.g,S=GD();
+ if(g==='next'){gdI=Math.min(S.length-1,gdI+1);gdDraw()}else if(g==='back'){gdI=Math.max(0,gdI-1);gdDraw()}else if(g==='skip'||g==='done')gdClose();
+ else if(g==='signin'){gdClose();$('signIn')&&$('signIn').click()}
+ else if(g==='go'){const go=S[gdI][4];gdClose();if(go==='bills'){show('p-pay');setTimeout(()=>{const c=$('items').closest('.card');c&&c.scrollIntoView({block:'start',behavior:'smooth'})},60)}else show(go)}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('guide')&&!$('guide').hidden)gdClose()});
+$('helpBtn').addEventListener('click',()=>gdOpen(0));
+function hasData(){return num(state.rate)>0||num(state.salary)>0||state.items.some(i=>num(i.amt)>0)||(state.tx||[]).length>0}
+function updSave(){const ao=$('authOut'),n=$('saveNote');if(!n)return;n.hidden=!(ao&&!ao.hidden&&hasData())}
+$('saveNote').addEventListener('click',()=>{$('signIn')&&$('signIn').click()});
+if($('authOut'))new MutationObserver(updSave).observe($('authOut'),{attributes:true,attributeFilter:['hidden']});
+setTimeout(()=>{updSave();let seen=false;try{seen=localStorage.getItem('budget-guide')==='1'}catch(e){}const fresh=!hasData();if(!seen&&fresh)gdOpen(0)},900);
+
 {const ANI='.bbf,.pbf,.mlb,#bbBox,#phList,form.ncf,#txl li.sub,#slMenu,#slF,#wiDebt,#wiBill,#wiPay,#wiBuy,#wdRows li,#wiRows li,#hist,.fold.open>:not(h2)';let seen=new Set(),tap=0,q=0;
  const key=el=>{const h=el.parentElement&&el.parentElement.closest('[data-k],[data-id]');return (el.id||el.className.replace(/\s*rise/,''))+'|'+(el.dataset.k||el.dataset.id||'')+'|'+(h?h.dataset.k||h.dataset.id:'')+'|'+(el.parentElement&&el.parentElement.dataset.fold?el.parentElement.dataset.fold+[...el.parentElement.children].indexOf(el):'')};
  const scan=()=>{q=0;const now=new Set(),go=Date.now()-tap<700&&motionOK();for(const el of document.querySelectorAll(ANI)){if(el.hidden||el.closest('[hidden],.panel:not(.on)'))continue;const k=key(el);now.add(k);if(go&&!seen.has(k)){el.classList.remove('rise');void el.offsetWidth;el.classList.add('rise')}}seen=now};
