@@ -65,7 +65,7 @@ h2,.big,.tile b,.mini b{font-family:Outfit,Inter,system-ui,sans-serif}
 .step{display:flex;align-items:center;flex:none}
 .step button{width:44px;height:44px;border-radius:10px;border:0;font-size:22px;background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.14));color:inherit;cursor:pointer}
 .step output{min-width:36px;text-align:center;font-weight:700;font-size:18px}
-.remind{margin:12px 12px 0;display:flex;flex-direction:column;gap:6px}.remrow{display:flex;align-items:center;gap:10px;background:var(--tile);border-radius:12px;padding:8px 6px 8px 12px;font-size:14px}.remrow>svg{flex:none;font-size:18px}.remrow>span{flex:1;min-width:0}.remx{flex:none;min-width:40px;min-height:40px;border:0;background:transparent;color:var(--muted);font-size:20px}
+.remind{margin:12px 12px 0;display:flex;flex-direction:column;gap:6px}.remrow{display:flex;align-items:center;gap:10px;background:var(--tile);border-radius:12px;padding:8px 6px 8px 12px;font-size:14px}.remrow>svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--amb)}.remrow>span{flex:1;min-width:0}.remx{flex:none;min-width:40px;min-height:40px;border:0;background:transparent;color:var(--muted);font-size:20px}
 .pbsh{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--tile);font-size:13px;grid-column:1 / -1}
 .pdnext{margin:0 0 8px;color:var(--muted)}.pdnext b{color:var(--ink)}.pdl{list-style:none;margin:0;padding:0}.pdl li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.pdl li small{color:var(--muted);display:block}.pdl li.tot{font-weight:600}.pdfree{display:flex;flex-direction:column;margin-top:10px;padding:10px 12px;background:var(--tile);border-radius:12px}.pdfree small{color:var(--muted)}.pdfree b{font-size:22px}.pdfree i{font-style:normal;color:var(--muted);font-size:13px}.pdfree.neg b{color:var(--neg)}.pdcf{margin-top:10px}.pdcf label{display:block;margin-bottom:4px}.pdcb{display:flex;gap:8px;margin-top:8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 12px 0}
@@ -575,7 +575,7 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
   <div class="card" id="devCard" hidden><h2><span class="ic" data-ic="chart"></span>Developer</h2><div id="devBody"></div></div>
   <div class="card" id="bankCard" hidden><h2><span class="ic" data-ic="bank"></span>Bank connection</h2><p class="hint" style="margin-top:0">Developer only. Nobody else who uses the app sees this.</p><div id="bankBody"></div></div>
   <div class="card wrapcards">
-   <div class="foot"><span class="appver" id="appVer">Version 2026.12.14.14</span>
+   <div class="foot"><span class="appver" id="appVer">Version 2026.12.14.15</span>
     <div><button id="reset">Start over</button>
      <div class="confirm" id="confirm"><span id="resetQ">Reset everything?</span><button class="danger" id="yes">Reset</button><button id="no">Cancel</button></div></div></div>
    <p class="hint disc" id="disc">The figures in this app, like tax, savings and payoff dates, are estimates to help you plan. They aren't financial, tax or investment advice.</p>
