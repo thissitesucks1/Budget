@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Budget">
 <link rel="apple-touch-icon" id="ati" href="icons/apple-touch-icon.png">
 <link rel="icon" id="fav" href="icons/icon-192.png">
+<script>window.LEGAL={on:false,privacy:'privacy.html',terms:'terms.html',email:'',minAge:13};</script>
 <script>window.APP_ICONS=[["g","Dollar"],["a","Sky"],["b","Cash"],["c","Coin"],["d","Blue fade"],["e","Orange"],["f","Lightning"],["h","Outline"]];
 window.setAppIcon=function(k){var ok=APP_ICONS.some(function(x){return x[0]===k});if(!ok)k='g';
 document.getElementById('mf').href=k==='g'?'manifest.json':'manifest-'+k+'.json';document.getElementById('ati').href='icons/'+k+'-180.png';document.getElementById('fav').href='icons/'+k+'-192.png';return k};
@@ -347,7 +348,9 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
 @media(prefers-reduced-motion:no-preference){.gdb{animation:pin .25s ease-out}.gdb.sw{animation:gdf .2s ease-out}@keyframes gdf{from{opacity:.4}to{opacity:1}}.qacts button{transition:transform .1s}.qacts button:active{transform:scale(.96)}}
 .cats small.rl.otip{color:var(--good);margin-top:2px}.cats small.rl.otd{color:var(--muted);font-weight:400;margin-top:4px}.cats .otwhy{color:inherit}.cats small.rl.crb{color:var(--amb);font-weight:600}.cats small.rl.crt{display:block;color:var(--amb);opacity:.85;margin-top:2px}
 [hidden]{display:none!important}
+.exh{font-size:15px;margin:16px 0 0}.disc{margin:12px 0 0;font-size:13px}.legal{margin:6px 0 0;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 12px}.legal[hidden]{display:none}.legal a{color:var(--accent,inherit)}
 .appicons{display:flex;flex-wrap:wrap;gap:8px}.appicons button{padding:0;width:54px;height:54px;border-radius:14px;border:3px solid transparent;background:none;min-height:0}.appicons button[aria-pressed=true]{border-color:var(--ink)}.appicons img{width:100%;height:100%;border-radius:11px;display:block}
+.delacc{color:#e5534b;margin-top:10px;min-height:0;padding:4px 0}#delQ{margin-top:6px}.cns{text-align:left}.cns h2{text-align:center}.cns ul{margin:0 0 12px;padding-left:20px;color:var(--muted);font-size:15px;line-height:1.45}.cns li{margin-bottom:8px}.cns .cnsl{min-height:0;margin:0 0 10px;font-size:14px;max-width:none}.cns .cnsa{min-height:0;margin:0 0 14px;font-size:14px;max-width:none}
 .devtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.devtiles span{background:var(--soft,rgba(127,127,127,.1));border-radius:12px;padding:10px;display:flex;flex-direction:column}.devtiles small{color:var(--muted);font-size:12px}.devtiles b{font-size:24px}.devl li{display:flex;justify-content:space-between;align-items:center;gap:8px}.devl small{display:block;color:var(--muted);font-size:12px}.devh{font-size:16px;margin:18px 0 6px}.devcode{display:flex;gap:8px;align-items:center;margin-top:8px}.devcode b{font:600 20px ui-monospace,monospace;letter-spacing:.08em;flex:1}.devcode input{flex:1}.devcode[hidden]{display:none}.devl .devok{min-height:36px;padding:6px 12px;font-size:14px}
 .bkl li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center}.bkl li .bkfix{grid-column:2/4}.bkl li .bkrm{grid-column:2/4;justify-self:start}.bkl .bkn{display:flex;flex-direction:column;min-width:0}.bkl .bkn small{color:var(--muted);font-size:12px;overflow-wrap:anywhere}.bkwarn{color:#e5534b}.bankln{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.bankln[hidden]{display:none}.bankln .linkbtn{min-height:0;padding:0}.bkfix,.bkrm{min-height:36px;padding:6px 12px;font-size:14px}
 </style>
@@ -552,17 +555,23 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
    <div id="authIn" class="bk" hidden><p class="hint" id="who" style="margin:0;flex:1"></p><button class="add" id="signOut" type="button">Sign out</button></div>
    <div id="devRow" class="bk" hidden><button class="add" id="devBtn" type="button">Developer</button></div>
    <div id="devCodeBox" hidden><button class="linkbtn" id="devCodeOpen" type="button">Have a developer code?</button><form id="devCodeF" class="devcode" hidden><input id="devCodeIn" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="Code" aria-label="Developer code"><button class="primary" type="submit">Use</button></form><p class="hint" id="devWait" hidden>Your developer code is in. Developer turns on once the owner approves you.</p></div>
+   <div id="delBox" hidden><button class="linkbtn delacc" id="delOpen" type="button">Delete my account</button><div id="delQ" hidden><p class="hint">This deletes your budget from your Google account, your usage record, any list codes you made, and your sign-in with this app. It can't be undone. Use Download my data first if you want a copy.</p><div class="bkp"><button class="danger" id="delYes" type="button">Delete my account</button><button class="add" id="delNo" type="button">Cancel</button></div></div></div>
    <p class="hint" id="authHint">Sign in to keep your budget in your Google account, on any phone or computer. Everyone who signs in gets their own budget.</p>
    <div class="bkp"><button class="add" id="bkCopy" type="button">Copy a backup</button><button class="add" id="bkOpen" type="button">Restore a backup</button></div>
    <form id="bkForm" hidden><textarea id="bkText" rows="4" placeholder="Paste a backup here" aria-label="Backup to restore"></textarea><p class="hint">This replaces everything in the app with the backup.</p><div class="bkp"><button class="primary" type="submit">Restore</button><button class="add" type="button" id="bkCancel">Cancel</button></div></form>
    <p class="hint">A backup is all your numbers as text. Paste it into another copy of the app to move them over.</p>
+   <h3 class="exh">Your data</h3>
+   <div class="bkp"><button class="add" id="exJson" type="button">Download my data</button><button class="add" id="exCsv" type="button">Purchases spreadsheet</button></div>
+   <p class="hint" id="exHint">Download my data saves everything in the app as one file. The spreadsheet lists every purchase and money in, for Excel or Numbers.</p>
   </div>
   <div class="card" id="devCard" hidden><h2><span class="ic" data-ic="chart"></span>Developer</h2><div id="devBody"></div></div>
   <div class="card" id="bankCard" hidden><h2><span class="ic" data-ic="bank"></span>Bank connection</h2><p class="hint" style="margin-top:0">Developer only. Nobody else who uses the app sees this.</p><div id="bankBody"></div></div>
   <div class="card wrapcards">
-   <div class="foot"><span class="appver" id="appVer">Version 2026.12.14.12</span>
+   <div class="foot"><span class="appver" id="appVer">Version 2026.12.14.13</span>
     <div><button id="reset">Start over</button>
      <div class="confirm" id="confirm"><span id="resetQ">Reset everything?</span><button class="danger" id="yes">Reset</button><button id="no">Cancel</button></div></div></div>
+   <p class="hint disc" id="disc">The figures in this app, like tax, savings and payoff dates, are estimates to help you plan. They aren't financial, tax or investment advice.</p>
+   <p class="hint legal" id="legal" hidden></p>
   </div>
  </section>
  <section class="panel" id="p-shop" aria-label="Shopping and meals">
@@ -919,7 +928,7 @@ function renderInc(){const B=$('incBody');if(!B)return;const t=taxInfo(),c=t.c,s
  else if(incSel==='job'){h=row('Before tax',money(t.J)+' a year')+(t.e?row('Income tax','−'+money(t.e.tax),1)+row('CPP','−'+money(t.e.cpp),1)+row('EI','−'+money(t.e.ei),1)+row('After tax',money(t.J-t.owJ)+' a year'):hint('Pick your province under Budget, Taken off, to see your tax.'))}
  else{const x=side.find(y=>y.id===incSel),yr=x.amt*SIDEF[x.freq],e1=state.prov?estTax(state.prov,t.J):null,e2=state.prov?estTax(state.prov,t.J+yr):null,tx=e1&&e2?Math.max(0,e2.tax-e1.tax)+Math.max(0,Math.min(t.J+yr,76700)-Math.max(t.J,3500))*.119:0;
   h=row('Each time',money(x.amt))+row('A month',money(yr/12),1)+row('A year',money(yr),1)+(tx?row('Tax at tax time','about '+money(tx)+' a year'):'')+hint(tx?'Nothing is taken off side work, so you pay its tax when you file. Setting aside about <b>'+esc(money(x.amt*tx/yr))+'</b> each time covers it.':'Nothing is taken off side work, so you pay its tax when you file.')+(state.sideNT?hint('You\'ve left side work out of the tax return guess. It still counts as income when you file.'):'')}
- if(state.prov){const r=t.ret,big=Math.abs(r)<50;h+=`<div class="tot" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px"><span>${esc(t.yr)} tax return</span><span style="${r>=50?'color:var(--good)':''}">${big?'About even':r>0?'About '+esc(money(r))+' back':'You may owe about '+esc(money(-r))}</span></div>`+hint((t.n?'Based on what your '+t.n+' pay stub'+(t.n>1?'s':'')+' took off compared with the tax on your pay':'Import pay stubs to see what your work takes off. Until then this assumes it takes off the right amount')+(t.S?', plus tax on side work':'')+(state.sideNT&&t.S0?', leaving out side work as you chose':'')+(t.capT?', plus tax on investments you sold':'')+(t.ded?', plus your RRSP or FHSA deduction':'')+'. It\'s a rough guess, and things like a tools deduction can raise it.')}
+ if(state.prov){const r=t.ret,big=Math.abs(r)<50;h+=`<div class="tot" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px"><span>${esc(t.yr)} tax return</span><span style="${r>=50?'color:var(--good)':''}">${big?'About even':r>0?'About '+esc(money(r))+' back':'You may owe about '+esc(money(-r))}</span></div>`+hint((t.n?'Based on what your '+t.n+' pay stub'+(t.n>1?'s':'')+' took off compared with the tax on your pay':'Import pay stubs to see what your work takes off. Until then this assumes it takes off the right amount')+(t.S?', plus tax on side work':'')+(state.sideNT&&t.S0?', leaving out side work as you chose':'')+(t.capT?', plus tax on investments you sold':'')+(t.ded?', plus your RRSP or FHSA deduction':'')+'. It\'s a rough guess, not tax advice, and things like a tools deduction can raise it.')}
  if(t.S0>0||side.length)h+=`<label class="rcopt" style="margin-top:12px"><input type="checkbox" id="sideNT"${state.sideNT?' checked':''}><span>Leave side work out of the tax return guess<small>Side work has no tax taken off when you're paid, but it still counts when you file. The set-aside amount still shows for each source.</small></span></label>`;
  B.innerHTML=h}
 let xmOpen=false;
@@ -1115,10 +1124,14 @@ function importCSV(text){
   if(!isFinite(spent)||spent===0||CARDSUM.test(ds)||(spent>0&&PAYMENT.test(ds))){skipped++;continue}
   out.push({date,desc:(desc>=0?r[desc]:''),spent})}
  return {...addRows(out),skipped}}
+// A Social Insurance Number is never kept: anything that looks like one is blanked before it's saved.
+function sinOK(d){if(d.length!==9)return false;let s=0;for(let i=0;i<9;i++){let n=+d[i];if(i%2){n*=2;if(n>9)n-=9}s+=n}return s%10===0}
+function noSIN(s){s=String(s||'');s=s.replace(/\b(S\.?I\.?N\.?|SIN|NAS|social\s+insurance(\s+(number|no\.?|#))?)\s*[:#.]?\s*[\d\s-]{6,13}/gi,m=>m.replace(/\d/g,'•'));
+ return s.replace(/\b\d{3}([ -]?)\d{3}\1\d{3}\b/g,m=>sinOK(m.replace(/\D/g,''))?'•••-•••-•••':m)}
 function addRows(rows,pic){const have=new Set(state.tx.map(t=>t.date+'|'+t.desc.toLowerCase()+'|'+t.amt.toFixed(2)));
  const da=new Set(state.tx.filter(t=>t.kind!=='in'&&(pic||t.pic)).map(t=>t.date+'|'+t.amt.toFixed(2))),rcs=state.tx.filter(t=>t.src==='receipt').map(t=>({n:dayN(t.date),a:t.amt.toFixed(2),u:0}));
  let added=0,dupe=0,other=0,first='',lastD='';
- for(const r of rows){const d=String(r.desc||'').slice(0,120)||'Purchase',a=Math.round(r.spent*100)/100,key=r.date+'|'+d.toLowerCase()+'|'+a.toFixed(2);
+ for(const r of rows){const d=noSIN(r.desc).slice(0,120)||'Purchase',a=Math.round(r.spent*100)/100,key=r.date+'|'+d.toLowerCase()+'|'+a.toFixed(2);
   const rt=rcs.find(o=>!o.u&&o.a===a.toFixed(2)&&Math.abs(o.n-dayN(r.date))<=3);if(rt){rt.u=1;dupe++;continue}
   if(have.has(key)||da.has(r.date+'|'+a.toFixed(2))){dupe++;continue}have.add(key);if(pic)da.add(r.date+'|'+a.toFixed(2));
   const cat=autoCat(d);if(cat==='other')other++;state.tx.push({id:uid(),date:r.date,desc:d,amt:a,cat,src:'bank',...(pic?{pic:1}:{})});added++;
@@ -1728,7 +1741,7 @@ function tpTyp(D){const H=HHT[state.hh]||HHT['1'],TT=H.tot;for(const b of TYP)b.
  for(const b of TYP){const g=by[b.k];if(!g)continue;const plan=g.its.reduce((a,i)=>a+mAmt(i),0),act=n?D.M.reduce((a,x)=>a+g.its.reduce((s,i)=>s+(x.sp[i.id]||0),0),0)/n:0,you=n&&act>0?act:plan,r=you/b.v,cls=r>1.1?'neg':r<.9?'pos':'';
   rows.push(`<li class="${cls}">${bub(b.ic,b.col)}<span class="hn">${esc(b.n)}<small>You: ${esc(money(you))} a month${n&&act>0?' (average, '+esc(rng)+')':' (your plan)'} · ${esc(g.its.map(i=>i.name).join(', '))}</small></span><b>${Math.abs(you-b.v)<1?'The same':you>b.v?esc(money(you-b.v))+' more':esc(money(b.v-you))+' less'}</b></li>`)}
  const tot=n?D.M.reduce((a,x)=>a+x.tot,0)/n:0;
- return `<div class="fields" style="margin-bottom:8px"><div style="grid-column:1 / -1"><label for="tpHH">Who you pay for</label><select id="tpHH">${Object.entries(HHT).map(([k,h])=>`<option value="${k}"${k===(HHT[state.hh]?state.hh:'1')?' selected':''}>${esc(h.n)}</option>`).join('')}</select></div></div><p class="hint" style="margin:0 0 6px">Compared with what ${esc(H.w)} spent a month in 2023: food ${esc(money0(H.food))}, housing ${esc(money0(H.home))}, getting around ${esc(money0(H.car))}, and ${esc(money0(TT))} in all. These are averages for every household like this, whatever its size.</p>${rows.length?'<ul class="hl">'+rows.join('')+'</ul>':'<p class="hint">Name your costs things like Food, Rent or Gas to compare them.</p>'}${tot>0?`<ul class="hl"><li class="${tot>TT*1.1?'neg':tot<TT*.9?'pos':''}">${bub('cart','#8796a8')}<span class="hn">Everything you spent<small>${esc(money(tot))} a month (average, ${esc(rng)})</small></span><b>${Math.abs(tot-TT)<1?'The same':tot>TT?esc(money(tot-TT))+' more':esc(money(TT-tot))+' less'}</b></li></ul>`:''}<p class="hint" style="margin:8px 0 0">Costs in BC ran about 8% above the Canadian average, and prices have gone up since 2023. Food includes groceries and eating out. Getting around includes gas, insurance and car payments.</p><p class="src">Sources: <a href="https://www150.statcan.gc.ca/n1/daily-quotidien/250521/dq250521a-eng.htm" target="_blank" rel="noopener">Statistics Canada</a>, <a href="https://wealthnorth.ca/personal-finance/cost-of-living/average-household-expenses-canada/" target="_blank" rel="noopener">WealthNorth</a></p>`}
+ return `<div class="fields" style="margin-bottom:8px"><div style="grid-column:1 / -1"><label for="tpHH">Who you pay for</label><select id="tpHH">${Object.entries(HHT).map(([k,h])=>`<option value="${k}"${k===(HHT[state.hh]?state.hh:'1')?' selected':''}>${esc(h.n)}</option>`).join('')}</select></div></div><p class="hint" style="margin:0 0 6px">Compared with what ${esc(H.w)} spent a month in 2023: food ${esc(money0(H.food))}, housing ${esc(money0(H.home))}, getting around ${esc(money0(H.car))}, and ${esc(money0(TT))} in all. These are averages for every household like this, whatever its size.</p>${rows.length?'<ul class="hl">'+rows.join('')+'</ul>':'<p class="hint">Name your costs things like Food, Rent or Gas to compare them.</p>'}${tot>0?`<ul class="hl"><li class="${tot>TT*1.1?'neg':tot<TT*.9?'pos':''}">${bub('cart','#8796a8')}<span class="hn">Everything you spent<small>${esc(money(tot))} a month (average, ${esc(rng)})</small></span><b>${Math.abs(tot-TT)<1?'The same':tot>TT?esc(money(tot-TT))+' more':esc(money(TT-tot))+' less'}</b></li></ul>`:''}<p class="hint" style="margin:8px 0 0">Costs in BC ran about 8% above the Canadian average, and prices have gone up since 2023. Food includes groceries and eating out. Getting around includes gas, insurance and car payments.</p><p class="src">Source: adapted from <a href="https://www150.statcan.gc.ca/n1/daily-quotidien/250521/dq250521a-eng.htm" target="_blank" rel="noopener">Statistics Canada, Survey of Household Spending, 2023</a> (released May 21, 2025). This does not constitute an endorsement by Statistics Canada of this product. Also: <a href="https://wealthnorth.ca/personal-finance/cost-of-living/average-household-expenses-canada/" target="_blank" rel="noopener">WealthNorth</a>.</p>`}
 const TIPS={food:{n:'Food',ic:'eat',col:'#e0a458',src:['Health Canada','https://www.canada.ca/en/health-canada/services/food-guide/eating-support/meal-planning-grocery-shopping/healthy-eating-budget.html'],t:['Make a list before you shop and stick to it.','Set a weekly grocery limit. For a {plan} monthly plan, that is about {wk} a week.','Compare unit prices and try store brands on the high and low shelves.','Buy fruit and vegetables in season, or frozen and canned.','Cook at home more, and use beans and lentils a few times a week.','Check flyers and ask your store to price match.']},
  car:{n:'Getting around',ic:'car',col:'#8e7cc3',src:['Natural Resources Canada','https://natural-resources.canada.ca/energy-efficiency/transportation-energy-efficiency/personal-vehicles/fuel-efficient-driving-techniques'],t:['Keep a steady speed. Going 120 instead of 100 km/h uses about 20% more gas.','Speed up gently and coast to a stop.','Turn the engine off instead of idling.','Check your tire pressure each month. Low tires can use up to 4% more gas.','Take off roof racks and extra weight you don\'t need.','Compare your insurance options when it renews.']},
  subs:{n:'Subscriptions and small buys',ic:'tv',col:'#5b8def',src:['Financial Consumer Agency of Canada','https://www.canada.ca/en/financial-consumer-agency/services/make-budget.html'],t:['Cancel subscriptions you didn\'t use this month.{subs}','Sort what you buy into needs and wants. Wants are the easiest to cut.','Small things add up. A $3 coffee a day is over $1,000 a year.','Each month, check your plan against what you spent and fix numbers that are always off.']},
@@ -2299,6 +2312,15 @@ $('shopRc').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  if(b.dataset.a==='cmp'){rcCmpId=rcCmpId===x.id?'':x.id;renderRc();return}
  if(b.dataset.a==='tog'){rcOpen=rcOpen===x.id?'':x.id;renderRc()}
  else if(b.dataset.a==='del'){const snap=rcSnap(),r=RC();r.list.splice(r.list.indexOf(x),1);if(x.tid)state.tx=state.tx.filter(t=>t.id!==x.tid);renderShop();renderSpend();results();save();shUndo('Deleted the '+(x.store||'receipt')+' receipt'+(x.tid?' and its purchase':''),snap)}});
+function dlFile(name,type,text){try{const b=new Blob([text],{type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},2000);return true}catch(e){return false}}
+function csvCell(v){v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function txCsv(){const C=cats(),nm=id=>{const c=C.find(x=>x.id===id)||(state.inCats||[]).find(x=>x.id===id);return c?c.name:id==='skip'?'Left out':id||''};
+ const rows=[['Date','Description','Amount','Category','Type','Added by']].concat(state.tx.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).map(t=>[t.date,t.desc,(+t.amt||0).toFixed(2),nm(t.cat),t.kind==='in'?'Money in':'Purchase',t.src==='bank'?'Bank':t.src==='receipt'?'Receipt':t.pic?'Screenshot':t.src||'']));
+ return '\ufeff'+rows.map(r=>r.map((v,i)=>i===2?v:csvCell(v)).join(',')).join('\r\n')+'\r\n'}
+
+async function exportData(kind){const csv=kind==='csv',name=csv?'budget-purchases-'+TODAY+'.csv':'budget-data-'+TODAY+'.json',text=csv?txCsv():JSON.stringify(state,null,2),done=csv?'Purchases spreadsheet downloaded':'Your data downloaded',no='Downloads aren\'t working here. Use Copy a backup instead';
+ 
+ toast(dlFile(name,csv?'text/csv;charset=utf-8':'application/json',text)?done:no)}
 function renderAll(){renderShop();applyLook();$('prov').value=state.prov;$('rollBtn').setAttribute('aria-pressed',String(state.roll));for(const k of ['rate','hours','days','salary','vac'])$(k).value=state[k];renderLists();results();renderSheet()}
 
 let edited=false,dbRef=null,dbReady=false,timer=0,chain=Promise.resolve();
@@ -2397,6 +2419,7 @@ $('groups').addEventListener('click',e=>{const li=e.target.closest('li[data-id]'
  const b=e.target.closest('.rc');if(!b)return;const it=state.items.find(i=>i.id===b.dataset.i);if(!it)return;const was=gOf(it),from=was&&was!==g.id?state.groups.find(x=>x.id===was):null;
  if(it.grp===g.id)delete it.grp;else it.grp=g.id;grpChips();renderSpend();save();toast(it.grp===g.id?(it.name||'It')+' is now in '+(g.name||'this group')+(from?', out of '+(from.name||'the other group'):''):(it.name||'It')+' is out of '+(g.name||'the group'))});
 {const tg=e=>{const r=e.target.closest('[data-b]');if(!r)return;if(e.type==='keydown'){if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault()}const k=r.dataset.b;openB.has(k)?openB.delete(k):openB.add(k);results();const n=[...$('bk').querySelectorAll('[data-b]')].find(x=>x.dataset.b===k);if(n&&e.type==='keydown')n.focus()};$('bk').addEventListener('click',tg);$('bk').addEventListener('keydown',tg)}
+$('exJson').addEventListener('click',()=>exportData('json'));$('exCsv').addEventListener('click',()=>exportData('csv'));
 $('bkCopy').addEventListener('click',async()=>{const t=JSON.stringify(state);try{await navigator.clipboard.writeText(t);toast('Backup copied. Paste it into the other app under Restore a backup')}catch(e){$('bkForm').hidden=false;$('bkText').value=t;$('bkText').select();toast('Copy the text in the box to keep your backup')}});
 $('bkOpen').addEventListener('click',()=>{$('bkForm').hidden=false;$('bkText').value='';$('bkText').focus()});
 $('bkCancel').addEventListener('click',()=>{$('bkForm').hidden=true});
@@ -2428,11 +2451,46 @@ function listen(){try{if(!dbRef||typeof dbRef.onSnapshot!=='function'||listen.on
  const wrap=ref=>({get:async()=>wrapSnap(await ref.get()),set:d=>ref.set({json:JSON.stringify(d),at:+d.at||0}),onSnapshot:(f,er)=>{const u=ref.onSnapshot(s=>f(wrapSnap(s)),er);unsubs.push(u);return u}});
  const prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
  const fail=c=>toast(c==='auth/unauthorized-domain'?'This website isn\'t on the sign-in list yet. Add it under Authorized domains in Firebase.':c==='auth/network-request-failed'?'Sign-in needs the internet. Try again when you\'re online.':'Sign-in didn\'t work. Try again.');
- $('signIn').addEventListener('click',async()=>{try{await auth.signInWithPopup(prov)}catch(e){const c=e&&e.code||'';
+ const goIn=async()=>{try{await auth.signInWithPopup(prov)}catch(e){const c=e&&e.code||'';
   if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c)){try{await auth.signInWithRedirect(prov)}catch(e2){fail(e2&&e2.code)}}
-  else if(!/popup-closed|cancelled-popup/.test(c))fail(c)}});
+  else if(!/popup-closed|cancelled-popup/.test(c))fail(c)}};
+ // consent: shown once per device before the first sign-in (and once to anyone already signed in)
+ const L=window.LEGAL||{},CV='1',CK=K+'-consent';
+ const agreed=()=>{try{return (localStorage.getItem(CK)||'').split(':')[0]===CV}catch(e){return false}};
+ const legalLinks=()=>L.on?[L.privacy?`<a href="${esc(L.privacy)}" target="_blank" rel="noopener">Privacy policy</a>`:'',L.terms?`<a href="${esc(L.terms)}" target="_blank" rel="noopener">Terms of use</a>`:'',L.email?`<a href="mailto:${esc(L.email)}">Privacy questions: ${esc(L.email)}</a>`:''].filter(Boolean):[];
+ const consent=(after,signedIn)=>{let o=$('consent');if(!o){o=document.createElement('div');o.id='consent';o.className='guide';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Before you sign in');document.body.appendChild(o)}
+  const age=+L.minAge||13,lk=legalLinks();
+  o.innerHTML=`<div class="gdb cns"><h2>${signedIn?'How your budget is kept':'Before you sign in'}</h2><ul>
+<li>Your budget, like your pay, bills and purchases, is saved in Google's Firebase cloud so it works on every device. It's used only to run your budget, and the app has no ads.</li>
+<li>Google runs the sign-in and keeps sign-in details in the United States. Data kept outside Canada can be reached by courts and authorities there.</li>
+<li>You can download your data or delete your account at any time in Settings.</li></ul>
+${lk.length?'<p class="cnsl">'+lk.join(' · ')+'</p>':''}<p class="cnsa">By continuing, you agree to this${L.on&&L.terms?' and the terms':''} and confirm you're ${age} or older.</p>
+<div class="gdbtns"><button type="button" data-c="no">${signedIn?'Sign out':'Not now'}</button><button type="button" class="primary" data-c="yes">${signedIn?'Agree':'Agree and sign in'}</button></div></div>`;
+  o.hidden=false;o.onclick=e=>{const b=e.target.closest('button[data-c]');if(!b)return;o.hidden=true;
+   if(b.dataset.c==='yes'){try{localStorage.setItem(CK,CV+':'+TODAY)}catch(er){}if(after)after()}else if(signedIn)auth.signOut().catch(()=>{})};
+  const f=o.querySelector('.primary');f&&f.focus({preventScroll:true})};
+ $('signIn').addEventListener('click',()=>{if(agreed())goIn();else consent(goIn,false)});
+ {const lg=$('legal'),lk=legalLinks();if(lg&&lk.length){lg.innerHTML=lk.join('');lg.hidden=false}}
  auth.getRedirectResult().catch(e=>fail(e&&e.code));
  $('signOut').addEventListener('click',()=>{auth.signOut().catch(()=>{})});
+ let deleting=false;const delBox=$('delBox');
+ $('delOpen').addEventListener('click',()=>{$('delQ').hidden=false;$('delOpen').hidden=true});
+ $('delNo').addEventListener('click',()=>{$('delQ').hidden=true;$('delOpen').hidden=false});
+ $('delYes').addEventListener('click',async()=>{const u=auth.currentUser,b=$('delYes');if(!u||deleting)return;
+  const age=Date.now()-Date.parse(u.metadata&&u.metadata.lastSignInTime||0);
+  if(!(age<4*60e3)){try{await u.reauthenticateWithPopup(prov)}catch(e){const c=e&&e.code||'';if(/popup-closed|cancelled-popup/.test(c))return;
+   toast(c==='auth/user-mismatch'?'Pick the same Google account you\'re signed in with.':'Sign out, sign in again, then delete your account.');return}}
+  deleting=true;b.disabled=true;b.textContent='Deleting…';const id=u.uid;
+  try{clearTimeout(timer);unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];listen.on=false;dbRef=null;dbReady=false;
+   if(window.__bankDropAll){try{await window.__bankDropAll()}catch(e){}}
+   try{const q=await fs.collection('shares').where('by','==',id).get();await Promise.all(q.docs.map(d=>d.ref.delete().catch(()=>{})))}catch(e){}
+   for(const p of ['stats/','admins/'])try{await fs.doc(p+id).delete()}catch(e){}
+   await fs.doc('users/'+id).delete();
+   await u.delete()}
+  catch(e){deleting=false;b.disabled=false;b.textContent='Delete my account';
+   toast(e&&e.code==='auth/requires-recent-login'?'Your budget is deleted. Sign out, sign in again and delete your account to finish.':'Couldn\'t delete everything. Check your connection and try again.');return}
+  try{for(const k of [K,UK,CK,K+'-seen-'+id,K+'-trim-'+id])localStorage.removeItem(k)}catch(e){}
+  $('delQ').hidden=true;$('delOpen').hidden=false;b.disabled=false;b.textContent='Delete my account'});
 
  // usage counts: each signed-in person adds today's date to stats/{uid}, no names or budget numbers
  const devRow=$('devRow'),devCard=$('devCard'),devBody=$('devBody'),dcBox=$('devCodeBox');let isDev=false,isOwner=false,isWait=false,devUid='',devName='';
@@ -2450,7 +2508,8 @@ service cloud.firestore {
     match /stats/{uid} {
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['l', 'd', 'v']);
-      allow read: if isDev();
+      allow read: if isDev() || (signedIn() && request.auth.uid == uid);
+      allow delete: if signedIn() && request.auth.uid == uid;
     }
     match /admin/{doc} {
       allow read: if isOwner();
@@ -2474,6 +2533,7 @@ service cloud.firestore {
         && request.resource.data.exp < request.time.toMillis() + 3 * 86400000;
       allow get: if signedIn() && (resource == null || resource.data.by == request.auth.uid
         || (resource.data.exp is int && resource.data.exp > request.time.toMillis()));
+      allow list: if signedIn() && resource.data.by == request.auth.uid;
       allow delete: if signedIn() && resource.data.by == request.auth.uid;
     }
     match /admins/{uid} {
@@ -2491,6 +2551,10 @@ service cloud.firestore {
 }`;
  const track=u=>{const k=K+'-seen-'+u.uid;try{if(localStorage.getItem(k)===TODAY)return}catch(e){}
   try{const FV=firebase.firestore.FieldValue;fs.doc('stats/'+u.uid).set({l:TODAY,d:FV.arrayUnion(TODAY),v:1},{merge:true}).then(()=>{try{localStorage.setItem(k,TODAY)}catch(e){}}).catch(()=>{})}catch(e){}};
+ const trim=u=>{const k=K+'-trim-'+u.uid,mo=TODAY.slice(0,7);try{if(localStorage.getItem(k)===mo)return}catch(e){}
+  const c=new Date(TODAY+'T12:00');c.setMonth(c.getMonth()-13);const cut=c.toISOString().slice(0,10),ref=fs.doc('stats/'+u.uid);
+  ref.get().then(s=>{const d=s.exists&&Array.isArray((s.data()||{}).d)?s.data().d:null;if(!d)return;const keep=d.filter(x=>String(x)>=cut);if(keep.length<d.length)return ref.update({d:keep})}).then(()=>{try{localStorage.setItem(k,mo)}catch(e){}}).catch(()=>{})};
+ const oldCodes=u=>{fs.collection('shares').where('by','==',u.uid).get().then(q=>{for(const d of q.docs)if(!(+(d.data()||{}).exp>Date.now()))d.ref.delete().catch(()=>{})}).catch(()=>{})};
  let pxKey='';const pxAt={};
  const loadKey=async u=>{try{const s=await fs.doc('config/prices').get();if(u&&cur!==u.uid)return;pxKey=s.exists?String((s.data()||{}).key||''):''}catch(e){pxKey=''}window.PRICE_ON=!!pxKey;renderAc();if(pxKey)window.__price()};
  window.__price=()=>{if(!pxKey||!navigator.onLine)return;const now=Date.now();for(const tk of [...new Set((state.accts||[]).filter(x=>x.tk&&x.kind==='Investment').map(x=>x.tk))]){if(pxAt[tk]&&now-pxAt[tk]<15*6e4)continue;pxAt[tk]=now;
@@ -2555,16 +2619,18 @@ service cloud.firestore {
   try{window.__bankAuth&&window.__bankAuth(u)}catch(e){}
   unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];listen.on=false;dbRef=null;dbReady=false;
   isDev=false;isOwner=false;isWait=false;devUid='';devName='';devRow.hidden=true;dcBox.hidden=true;devCard.hidden=true;devBody.innerHTML='';
-  if(!u){authOut.hidden=false;authIn.hidden=true;hint.hidden=false;
-   if(cur){cur=null;try{localStorage.removeItem(UK)}catch(e){}fresh();toast('Signed out. Your budget stays in your Google account')}
+  if(!u){authOut.hidden=false;authIn.hidden=true;hint.hidden=false;delBox.hidden=true;$('resetQ').textContent='Reset everything?';
+   if(cur){cur=null;try{localStorage.removeItem(UK)}catch(e){}fresh();toast(deleting?'Your account and everything in it are deleted':'Signed out. Your budget stays in your Google account')}
+   deleting=false;
    sync('Saved on this device');return}
   let owner=null;try{owner=localStorage.getItem(UK)}catch(e){}
   if(owner&&owner!==u.uid)fresh();
   const mineHere=owner===u.uid;
   cur=u.uid;try{localStorage.setItem(UK,u.uid)}catch(e){}
-  authOut.hidden=true;authIn.hidden=false;hint.hidden=true;
+  authOut.hidden=true;authIn.hidden=false;hint.hidden=true;delBox.hidden=false;$('resetQ').textContent='Blank your budget here and in your account? Your account stays.';
+  if(!agreed())consent(null,true);
   $('who').textContent='Signed in as '+(u.displayName&&u.email?u.displayName+' ('+u.email+')':u.displayName||u.email||'you');
-  devUid=u.uid;devName=u.displayName||'';showDev();track(u);checkDev(u);
+  devUid=u.uid;devName=u.displayName||'';showDev();track(u);trim(u);oldCodes(u);checkDev(u);
   dbRef=wrap(fs.doc('users/'+u.uid));
   sync('Loading your saved numbers…');
   try{
@@ -2658,7 +2724,9 @@ service cloud.firestore {
  const stale=()=>{const its=B().items;return its.length&&its.every(i=>!i.err||i.err!=='login')&&Date.now()-Math.min(...its.map(i=>i.at||0))>3*36e5};
  let waitT=0;const auto=()=>{clearTimeout(waitT);let n=0;const tick=()=>{if(!me||!url||!dev)return;if(typeof dbReady!=='undefined'&&!dbReady&&n++<40){waitT=setTimeout(tick,500);return}if(stale())syncNow(true);else draw()};tick()};
  const loadCfg=async()=>{try{const s=await fs.doc('config/bank').get();url=s.exists?String((s.data()||{}).url||''):''}catch(e){url=''}cfgLoaded=true;draw();auto()};
- window.__bankDev=on=>{dev=!!on;draw();if(dev&&cfgLoaded)auto()};window.__bankAuth=u=>{me=u||null;dev=false;lastErr='';arm='';cfgLoaded=false;if(u)loadCfg();else draw()};draw();
+ window.__bankDev=on=>{dev=!!on;draw();if(dev&&cfgLoaded)auto()};// on account delete: disconnect every bank so its access key is removed from the server
+window.__bankDropAll=async()=>{const b=B();for(const it of b.items.slice()){try{await call('/remove',{item:it.id})}catch(e){}}b.items=[]};
+window.__bankAuth=u=>{me=u||null;dev=false;lastErr='';arm='';cfgLoaded=false;if(u)loadCfg();else draw()};draw();
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')auto()});
  window.__bankDraw=draw;
  // owner setup, shown in Developer
