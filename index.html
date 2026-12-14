@@ -2472,7 +2472,8 @@ service cloud.firestore {
         && request.resource.data.json is string && request.resource.data.json.size() < 30000
         && request.resource.data.exp is int
         && request.resource.data.exp < request.time.toMillis() + 3 * 86400000;
-      allow get: if signedIn();
+      allow get: if signedIn() && (resource == null || resource.data.by == request.auth.uid
+        || (resource.data.exp is int && resource.data.exp > request.time.toMillis()));
       allow delete: if signedIn() && resource.data.by == request.auth.uid;
     }
     match /admins/{uid} {
@@ -2545,7 +2546,7 @@ service cloud.firestore {
    // a clash with an old code is also refused, so only give up once a few fresh codes fail
    if(i===3)return {err:'rules'}}}};
  window.__readCode=async c=>{const u=auth.currentUser;if(!u)return {err:'out'};c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6)return {err:'bad'};
-  let s;try{s=await fs.doc('shares/'+c).get()}catch(e){return {err:perm(e)?'rules':'fail'}}
+  let s;try{s=await fs.doc('shares/'+c).get()}catch(e){return {err:perm(e)?'old':'fail'}}
   if(!s.exists)return {err:'bad'};const d=s.data()||{};if(!(+d.exp>Date.now()))return {err:'old'};
   try{const l=JSON.parse(d.json);return l&&typeof l==='object'?{list:l}:{err:'bad'}}catch(e){return {err:'bad'}}};
  loadKey(null);
