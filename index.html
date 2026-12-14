@@ -575,7 +575,7 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
   <div class="card" id="devCard" hidden><h2><span class="ic" data-ic="chart"></span>Developer</h2><div id="devBody"></div></div>
   <div class="card" id="bankCard" hidden><h2><span class="ic" data-ic="bank"></span>Bank connection</h2><p class="hint" style="margin-top:0">Developer only. Nobody else who uses the app sees this.</p><div id="bankBody"></div></div>
   <div class="card wrapcards">
-   <div class="foot"><span class="appver" id="appVer">Version 2026.12.14.15</span>
+   <div class="foot"><span class="appver" id="appVer">Version 2026.12.14.16</span>
     <div><button id="reset">Start over</button>
      <div class="confirm" id="confirm"><span id="resetQ">Reset everything?</span><button class="danger" id="yes">Reset</button><button id="no">Cancel</button></div></div></div>
    <p class="hint disc" id="disc">The figures in this app, like tax, savings and payoff dates, are estimates to help you plan. They aren't financial, tax or investment advice.</p>
@@ -2539,16 +2539,19 @@ function listen(){try{if(!dbRef||typeof dbRef.onSnapshot!=='function'||listen.on
  const L=window.LEGAL||{},CV='1',CK=K+'-consent';
  const agreed=()=>{try{return (localStorage.getItem(CK)||'').split(':')[0]===CV}catch(e){return false}};
  const legalLinks=()=>L.on?[L.privacy?`<a href="${esc(L.privacy)}" target="_blank" rel="noopener">Privacy policy</a>`:'',L.terms?`<a href="${esc(L.terms)}" target="_blank" rel="noopener">Terms of use</a>`:'',L.email?`<a href="mailto:${esc(L.email)}">Privacy questions: ${esc(L.email)}</a>`:''].filter(Boolean):[];
+ const cText=signedIn=>({h:signedIn?'How your budget is kept':'Before you sign in',li:['Your budget, like your pay, bills and purchases, is saved in Google\'s Firebase cloud so it works on every device. It\'s used only to run your budget, and the app has no ads.','Google runs the sign-in and keeps sign-in details in the United States. Data kept outside Canada can be reached by courts and authorities there.','You can download your data or delete your account at any time in Settings.'],a:'By continuing, you agree to this'+(L.on&&L.privacy?' and the privacy policy':'')+(L.on&&L.terms?' and the terms':'')+' and confirm you\'re '+(+L.minAge||13)+' or older.'});
+ const cPlain=signedIn=>{const C=cText(signedIn);return [C.h].concat(C.li,[C.a]).join('\n')+(L.on?'\n'+[L.privacy,L.terms].filter(Boolean).join(' '):'')};
+ /* Keep a record in the account of when this person agreed and to what wording. It can't be changed afterwards. */
+ const record=u=>{if(!u||!agreed())return;const RK=CK+'-rec';let done='';try{done=localStorage.getItem(RK)||''}catch(e){}const tag=u.uid+':'+CV;if(done.split(',').includes(tag))return;
+  let txt='',d='';try{txt=localStorage.getItem(CK+'-text')||'';d=(localStorage.getItem(CK)||'').split(':')[1]||''}catch(e){}
+  fs.doc('users/'+u.uid).collection('consents').add({v:CV,at:firebase.firestore.FieldValue.serverTimestamp(),d:/^\d{4}-\d\d-\d\d$/.test(d)?d:'',text:(txt||cPlain(false)).slice(0,3900)}).then(()=>{try{localStorage.setItem(RK,done.split(',').filter(Boolean).concat(tag).slice(-5).join(','))}catch(e){}},()=>{})};
  const consent=(after,signedIn)=>{let o=$('consent');if(!o){o=document.createElement('div');o.id='consent';o.className='guide';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Before you sign in');document.body.appendChild(o)}
-  const age=+L.minAge||13,lk=legalLinks();
-  o.innerHTML=`<div class="gdb cns"><h2>${signedIn?'How your budget is kept':'Before you sign in'}</h2><ul>
-<li>Your budget, like your pay, bills and purchases, is saved in Google's Firebase cloud so it works on every device. It's used only to run your budget, and the app has no ads.</li>
-<li>Google runs the sign-in and keeps sign-in details in the United States. Data kept outside Canada can be reached by courts and authorities there.</li>
-<li>You can download your data or delete your account at any time in Settings.</li></ul>
-${lk.length?'<p class="cnsl">'+lk.join(' · ')+'</p>':''}<p class="cnsa">By continuing, you agree to this${L.on&&L.terms?' and the terms':''} and confirm you're ${age} or older.</p>
+  const C=cText(signedIn),lk=legalLinks();
+  o.innerHTML=`<div class="gdb cns"><h2>${esc(C.h)}</h2><ul>${C.li.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>
+${lk.length?'<p class="cnsl">'+lk.join(' · ')+'</p>':''}<p class="cnsa">${esc(C.a)}</p>
 <div class="gdbtns"><button type="button" data-c="no">${signedIn?'Sign out':'Not now'}</button><button type="button" class="primary" data-c="yes">${signedIn?'Agree':'Agree and sign in'}</button></div></div>`;
   o.hidden=false;o.onclick=e=>{const b=e.target.closest('button[data-c]');if(!b)return;o.hidden=true;
-   if(b.dataset.c==='yes'){try{localStorage.setItem(CK,CV+':'+TODAY)}catch(er){}if(after)after()}else if(signedIn)auth.signOut().catch(()=>{})};
+   if(b.dataset.c==='yes'){try{localStorage.setItem(CK,CV+':'+TODAY);localStorage.setItem(CK+'-text',cPlain(signedIn))}catch(er){}if(signedIn)record(auth.currentUser);if(after)after()}else if(signedIn)auth.signOut().catch(()=>{})};
   const f=o.querySelector('.primary');f&&f.focus({preventScroll:true})};
  $('signIn').addEventListener('click',()=>{if(agreed())goIn();else consent(goIn,false)});
  {const lg=$('legal'),lk=legalLinks();if(lg&&lk.length){lg.innerHTML=lk.join('');lg.hidden=false}}
@@ -2566,12 +2569,12 @@ ${lk.length?'<p class="cnsl">'+lk.join(' · ')+'</p>':''}<p class="cnsa">By cont
    if(window.__bankDropAll){try{await window.__bankDropAll()}catch(e){}}
    try{const q=await fs.collection('shares').where('by','==',id).get();await Promise.all(q.docs.map(d=>d.ref.delete().catch(()=>{})))}catch(e){}
    for(const p of ['stats/','admins/'])try{await fs.doc(p+id).delete()}catch(e){}
-   try{const q=await fs.collection('users/'+id+'/months').get();await Promise.all(q.docs.map(d=>d.ref.delete()))}catch(e){}
+   for(const sub of ['months','consents'])try{const q=await fs.collection('users/'+id+'/'+sub).get();await Promise.all(q.docs.map(d=>d.ref.delete()))}catch(e){}
    await fs.doc('users/'+id).delete();
    await u.delete()}
   catch(e){deleting=false;b.disabled=false;b.textContent='Delete my account';
    toast(e&&e.code==='auth/requires-recent-login'?'Your budget is deleted. Sign out, sign in again and delete your account to finish.':'Couldn\'t delete everything. Check your connection and try again.');return}
-  try{for(const k of [K,UK,CK,K+'-seen-'+id,K+'-trim-'+id])localStorage.removeItem(k)}catch(e){}
+  try{for(const k of [K,UK,CK,CK+'-text',CK+'-rec',K+'-seen-'+id,K+'-trim-'+id])localStorage.removeItem(k)}catch(e){}
   $('delQ').hidden=true;$('delOpen').hidden=false;b.disabled=false;b.textContent='Delete my account'});
 
  // usage counts: each signed-in person adds today's date to stats/{uid}, no names or budget numbers
@@ -2588,6 +2591,13 @@ service cloud.firestore {
       allow read, write: if signedIn() && request.auth.uid == uid;
       match /months/{month} {
         allow read, write: if signedIn() && request.auth.uid == uid;
+      }
+      match /consents/{c} {
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['v', 'at', 'd', 'text'])
+          && request.resource.data.at == request.time
+          && request.resource.data.text is string && request.resource.data.text.size() < 4000;
+        allow read, delete: if signedIn() && request.auth.uid == uid;
       }
     }
     match /stats/{uid} {
@@ -2715,7 +2725,7 @@ service cloud.firestore {
   authOut.hidden=true;authIn.hidden=false;hint.hidden=true;delBox.hidden=false;$('resetQ').textContent='Blank your budget here and in your account? Your account stays.';
   if(!agreed())consent(null,true);
   $('who').textContent='Signed in as '+(u.displayName&&u.email?u.displayName+' ('+u.email+')':u.displayName||u.email||'you');
-  devUid=u.uid;devName=u.displayName||'';showDev();track(u);trim(u);oldCodes(u);checkDev(u);
+  devUid=u.uid;devName=u.displayName||'';showDev();track(u);trim(u);oldCodes(u);record(u);checkDev(u);
   dbRef=wrap(fs.doc('users/'+u.uid));
   sync('Loading your saved numbers…');
   try{
@@ -2797,7 +2807,7 @@ service cloud.firestore {
   if(!u)h='<p class="hint" style="margin-top:0">Sign in with Google first, then you can connect your bank so purchases come in by themselves.</p>';
   else if(!cfgLoaded)h='<p class="hint" style="margin-top:0">Loading…</p>';
   else if(!url)h='<p class="hint" style="margin-top:0">Bank connection isn\'t set up on this website yet. The site owner turns it on under Developer.</p>';
-  else{h='<p class="hint" style="margin-top:0">Your purchases come in by themselves. You sign in to your bank in Plaid\'s window, so this app never sees your bank password.</p>';
+  else{h='<p class="hint" style="margin-top:0">Your purchases come in by themselves. You sign in to your bank in Plaid\'s window, so this app never sees your bank password. Connecting shares your account names and the last 90 days of purchases with Plaid and this app\'s bank server, which keeps a key to your bank link until you disconnect. Plaid shows its own privacy notice before you sign in.</p>';
    if(its.length)h+='<ul class="list bkl">'+its.map(i=>`<li data-id="${esc(i.id)}"><span class="bub" style="background:var(--soft,rgba(127,127,127,.12))">${ic('bank')}</span><span class="bkn"><b>${esc(i.name||'Bank')}${i.test?' (test bank)':''}</b><small>${accTxt(i)||'Accounts'}</small><small>${i.err==='login'?'<span class="bkwarn">Wants you to sign in again</span>':i.err?'<span class="bkwarn">'+esc(say(i.err))+'</span>':'Updated '+ago(i.at)}</small></span>${i.err==='login'?`<button type="button" class="primary bkfix" data-bk="fix" data-id="${esc(i.id)}"${busy?' disabled':''}>Fix</button>`:''}<button type="button" class="add bkrm" data-bk="rm" data-id="${esc(i.id)}"${busy?' disabled':''}>${arm===i.id?'Tap again to disconnect':'Disconnect'}</button></li>`).join('')+'</ul>';
    h+=`<div class="bkp">${its.length?`<button type="button" class="primary" data-bk="sync"${busy?' disabled':''}>${busy?'Working…':'Check for new purchases'}</button>`:''}<button type="button" class="${its.length?'add':'primary'}" data-bk="add"${busy?' disabled':''}>${busy&&!its.length?'Working…':its.length?'Connect another bank':'Connect your bank'}</button></div>`;
    if(lastErr)h+=`<p class="hint bkwarn">${esc(lastErr)}</p>`}
