@@ -201,7 +201,7 @@ input[type=date]{min-height:44px}.fields input[type=date]{display:block;width:10
 .txl b{font-variant-numeric:tabular-nums;font-weight:600}.txl .amt{background:none;border:0;padding:6px 4px;margin:0;min-height:36px;font:inherit;color:inherit;cursor:pointer;text-align:right}.txl .amt b{border-bottom:1px dashed var(--muted)}.txl .amti{width:6.5em;min-height:36px;padding:4px 8px;font-size:16px;text-align:right;font-variant-numeric:tabular-nums}
 .txl select{grid-column:1 / span 2;min-height:36px;padding:4px 8px;font-size:16px;width:auto;justify-self:start;max-width:100%}
 .payrow select{flex:1;width:auto;min-width:0}.fields [hidden],.payrow [hidden]{display:none}.payrow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-radius:12px;padding:6px 6px 6px 12px;margin-bottom:10px}.payrow label{margin:0;font-size:14px}.payrow input{width:auto;min-width:0;flex:none}
-@media(prefers-reduced-motion:no-preference){nav.tabs button{transition:background .15s}}
+@media(prefers-reduced-motion:no-preference){nav.tabs button{transition:background .15s}.rise{animation:rise .22s ease-out}.panel.pin{animation:pin .2s ease-out}.shck.pop{animation:pop .32s ease-out}.shck{transition:background .15s,border-color .15s}.seg button{transition:background .15s,color .15s}}@keyframes rise{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}@keyframes pin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
 .ic{display:inline-flex;vertical-align:-0.15em}.ic svg,.cb svg,.tic svg,.chip svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
 .tile{position:relative}.tic{position:absolute;top:9px;right:11px;font-size:18px;opacity:.75;display:flex}
@@ -539,7 +539,7 @@ h2 .ic{margin-right:8px;color:var(--acc);font-size:.95em}
   <div class="card" id="devCard" hidden><h2><span class="ic" data-ic="chart"></span>Developer</h2><div id="devBody"></div></div>
   <div class="card" id="bankCard" hidden><h2><span class="ic" data-ic="bank"></span>Bank connection</h2><p class="hint" style="margin-top:0">Developer only. Nobody else who uses the app sees this.</p><div id="bankBody"></div></div>
   <div class="card wrapcards">
-   <div class="foot"><span class="appver" id="appVer">Version 2026.12.14.3</span>
+   <div class="foot"><span class="appver" id="appVer">Version 2026.12.14.4</span>
     <div><button id="reset">Start over</button>
      <div class="confirm" id="confirm"><span id="resetQ">Reset everything?</span><button class="danger" id="yes">Reset</button><button id="no">Cancel</button></div></div></div>
   </div>
@@ -908,15 +908,20 @@ function renderXm(){const L=$('xmList');if(!L)return;if(!$('xmDate').value)$('xm
  const srcN=()=>'';
  L.innerHTML=sh.map(t=>`<li data-id="${esc(t.id)}">${bub('in',SAVE)}<span class="d"><span class="dt">${esc(t.desc)}</span><small>${esc(shortDate(t.date)+srcN(t))}</small></span><b class="in">+${esc(money(t.amt))}</b><button class="rm" type="button" aria-label="Delete ${esc(t.desc)}">×</button></li>`).join('');L.hidden=!a.length;
  const b=$('xmAll');b.hidden=a.length<=5;b.textContent=xmOpen?'Show less':'Show all '+a.length}
+/* Motion: small animations, off when the phone's Reduce Motion is on */
+const motionOK=()=>window.__motion!=null?!!window.__motion:!/jsdom/i.test(navigator.userAgent)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function cntTo(el,v){if(!el)return;const from=el._v;el._v=v;if(el._raf){cancelAnimationFrame(el._raf);el._raf=0}
+ if(from==null||Math.abs(v-from)<0.01||!motionOK()||el.closest('[hidden],.panel:not(.on)')){el.textContent=money(v);return}const t0=performance.now(),D=450;
+ const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=money(k<1?from+(v-from)*e:v);el._raf=k<1?requestAnimationFrame(step):0};el._raf=requestAnimationFrame(step)}
 function results(){setTimeout(updFolds,0);renderXm();renderInc();syncAccts();if(window.__price)window.__price();renderAc();renderYe();renderGrow();renderBuy();syncAuto();
  const c=calc(),otTxt=!c.otOK?(c.f==='daily'?'one day\'s pay':'after deductions'):'no overtime';
- $('left').textContent=money(c.left);$('left').classList.toggle('neg',c.left<0);
+ cntTo($('left'),c.left);$('left').classList.toggle('neg',c.left<0);
  $('leftK').textContent=c.left<0?'Short each month':'Left over each month';
- $('tPay').textContent=money(c.pay);$('tPayI').textContent=money(c.grossPay)+' before tax';$('tPayK').textContent=c.f==='daily'?'Each day':'Each pay';
- $('tMo').textContent=money(c.month);$('tMoI').textContent=money(c.grossMonth)+' before tax';$('tAn').textContent=money(c.yearly);$('tAnI').textContent=money(c.grossYear)+' before tax';
+ cntTo($('tPay'),c.pay);$('tPayI').textContent=money(c.grossPay)+' before tax';$('tPayK').textContent=c.f==='daily'?'Each day':'Each pay';
+ cntTo($('tMo'),c.month);$('tMoI').textContent=money(c.grossMonth)+' before tax';$('tAn').textContent=money(c.yearly);$('tAnI').textContent=money(c.grossYear)+' before tax';
  $('leftSub').textContent=c.saveM>0?'After bills and '+money(c.saveM)+' a month to savings, if you stick to your plan':'If you stick to your plan'; $('tYr').textContent=money(c.yearSave);{const d0=v=>'$'+Math.round(v).toLocaleString('en-CA');$('tYrI').textContent=c.saveM>0?d0(c.left*12)+' left over + '+d0(c.saveM*12)+' saved':'left over × 12'}
  
- $('mLeft').textContent=money(c.left);$('mLeft').classList.toggle('neg',c.left<0);$('mPay').textContent=money(c.pay);
+ cntTo($('mLeft'),c.left);$('mLeft').classList.toggle('neg',c.left<0);cntTo($('mPay'),c.pay);
  $('mPayL').textContent=c.f==='daily'?'Each day':'Each pay';$('mGross').textContent=money(c.grossPay)+' before tax';
  const total=Math.max(c.month,c.costs)||1;let k=0;
  const segs=state.items.filter(i=>mAmt(i)>0).map(i=>({n:i.name||'Cost',v:mAmt(i),col:i.save?SAVE:PAL[(k++)%PAL.length],s:i.save,i:catIcon(i.id,i.name,i.save),g:gOf(i)}));
@@ -2021,7 +2026,7 @@ $('shopList').addEventListener('click',e=>{const b=e.target.closest('button[data
  if(a==='nm'&&it){shEdit=it.id;renderShop();const x=$('shItems').querySelector('.shnmi')||$('shCart').querySelector('.shnmi');if(x){x.focus();x.select()}return}
  if(a==='sz'&&it){shSzOpen.add(it.id);renderShop();const x=$('shopList').querySelector('[data-id="'+it.id+'"] [data-a=a]');if(x)x.focus();return}
  if((a==='qm'||a==='qp')&&it){it.q=Math.max(1,Math.min(99,(it.q|0||1)+(a==='qp'?1:-1)));renderShop();save();return}
- if(a==='ck'&&it){if(it.done)delete it.done;else it.done=1;renderShop();save()}
+ if(a==='ck'&&it){if(it.done)delete it.done;else it.done=1;renderShop();save();if(it.done&&motionOK()){const nl=[...document.querySelectorAll('#shopList li[data-id]')].find(l=>l.dataset.id===it.id),nb=nl&&nl.querySelector('.shck');nb&&nb.classList.add('pop')}}
  else if(a==='rm'&&it){const snap=shSnap();s.items.splice(s.items.indexOf(it),1);renderShop();save();shUndo('Removed '+it.n,snap)}
  else if(a==='clear'){const snap=shSnap(),n=s.items.filter(i=>i.done).length;shKeep(s);s.items=s.items.filter(i=>!i.done);renderShop();save();shUndo('Cleared '+n+(n>1?' items':' item')+' from your cart',snap)}
  else if(a==='log'){const snap=shSnap(),got=s.items.filter(i=>i.done),c=Math.round(got.reduce((t,i)=>t+num(i.p)*i.q,0)*100)/100;shKeep(s,c);const f=foodCat();s.items=s.items.filter(i=>!i.done);save();renderShop();
@@ -2257,9 +2262,14 @@ function change(){results();if(!$('sheet').contains(document.activeElement))rend
 
 const tabs=[...document.querySelectorAll('nav.tabs button')];
 function show(id){for(const b of tabs)b.setAttribute('aria-selected',b.dataset.p===(id==='p-shop'?'p-spend':id));if(id==='p-spend')requestAnimationFrame(markLong);
- for(const p of document.querySelectorAll('.panel'))p.classList.toggle('on',p.id===id);
+ const was=document.querySelector('.panel.on');for(const p of document.querySelectorAll('.panel'))p.classList.toggle('on',p.id===id);{const np=$(id);if(np&&np!==was&&motionOK()){np.classList.remove('pin');void np.offsetWidth;np.classList.add('pin')}}
  $('mini').hidden=id==='p-sum';window.scrollTo(0,0);document.querySelector('.app').scrollTop=0}
 tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.p)));
+{const ANI='.bbf,.pbf,.mlb,#bbBox,#phList,form.ncf,#txl li.sub,#slMenu,#slF,#wiDebt,#wiBill,#wiPay,#wiBuy,#wdRows li,#wiRows li,#hist,.fold.open>:not(h2)';let seen=new Set(),tap=0,q=0;
+ const key=el=>{const h=el.parentElement&&el.parentElement.closest('[data-k],[data-id]');return (el.id||el.className.replace(/\s*rise/,''))+'|'+(el.dataset.k||el.dataset.id||'')+'|'+(h?h.dataset.k||h.dataset.id:'')+'|'+(el.parentElement&&el.parentElement.dataset.fold?el.parentElement.dataset.fold+[...el.parentElement.children].indexOf(el):'')};
+ const scan=()=>{q=0;const now=new Set(),go=Date.now()-tap<700&&motionOK();for(const el of document.querySelectorAll(ANI)){if(el.hidden||el.closest('[hidden],.panel:not(.on)'))continue;const k=key(el);now.add(k);if(go&&!seen.has(k)){el.classList.remove('rise');void el.offsetWidth;el.classList.add('rise')}}seen=now};
+ document.addEventListener('pointerdown',()=>{tap=Date.now()},true);document.addEventListener('click',()=>{tap=Date.now()},true);
+ new MutationObserver(()=>{if(!q)q=requestAnimationFrame(scan)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});scan();window.__aniScan=scan}
 $('reorderBtn').addEventListener('click',e=>{const on=!$('items').classList.contains('reorder');$('items').classList.toggle('reorder',on);$('itemsSv').classList.toggle('reorder',on);e.target.setAttribute('aria-pressed',on);e.target.textContent=on?'Done':'Reorder'});
 const SWN={sky:['Sky','#4fb3e8'],forest:['Forest','#43b27f'],graphite:['Graphite','#5f6b78'],berry:['Berry','#ec7a99'],sunrise:['Sunrise','#ffd166']};
 $('styles').innerHTML=STY.map(k=>`<button data-v="${k}"><i style="background:${SWN[k][1]}"></i>${SWN[k][0]}</button>`).join('');
