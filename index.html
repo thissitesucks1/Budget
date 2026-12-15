@@ -156,6 +156,7 @@ nav.tabs button[aria-selected=true]{color:var(--ink);background:light-dark(#e6f3
 .cal button.out{visibility:hidden}
 .cal button.today{border-color:var(--ink)}
 .cal button.pay{background:var(--acc);color:#10223a;font-weight:700}
+.balrows{list-style:none;margin:8px 0;padding:0}.balrows li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.balrows .bl{grid-column:1 / -1;font-weight:600;overflow-wrap:anywhere}.balrows select,.balrows input{min-width:0;width:100%}
 .cal button.pay2{background:#8fd9a8;color:#10223a;font-weight:700}.cal button.pay.pay2{background:linear-gradient(135deg,var(--acc) 50%,#8fd9a8 50%)}
 .cal button.got{box-shadow:inset 0 -4px 0 #10223a33}
 .cal button.sel{outline:3px solid var(--accink);outline-offset:1px}
@@ -531,6 +532,7 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
  <section class="panel" id="p-money" aria-label="Money" data-mn="saved">
   <div class="card mnsw"><div class="seg" id="mnMode" role="group" aria-label="What to show"><button type="button" data-v="saved" aria-pressed="true">Saved</button><button type="button" data-v="whatif" aria-pressed="false">What if?</button><button type="button" data-v="ins" aria-pressed="false">Insights</button><button type="button" data-v="tax" aria-pressed="false">Tax</button></div></div>
   <div class="card" id="acCard" data-mn="saved"><h2><span class="ic" data-ic="piggy"></span>What you have saved</h2>
+   <div class="stubfix balchk" id="balChk" hidden><p id="balChkT"></p><ul class="balrows" id="balRows"></ul><div class="pdcb"><button type="button" class="primary" id="balOk">Update balances</button><button type="button" id="balNo">Cancel</button></div></div>
    <ul class="list acl" id="acList"></ul><div class="tot" id="acTot" hidden><span>Total</span><span id="acSum"></span></div><div id="fxRow" hidden style="margin-top:8px"><button type="button" class="fxsum" id="fxSum" aria-expanded="false"></button><div id="fxEdit" hidden><label for="fxIn">1 US dollar in Canadian dollars</label><input id="fxIn" inputmode="decimal" autocomplete="off" placeholder="1.38" style="max-width:140px"><p class="hint" id="fxNote" style="margin:4px 0 0"></p></div></div>
    <button class="add" type="button" id="acOpen" style="margin-top:10px">+ Add an account</button><form id="acF" class="qa" novalidate style="margin-top:10px" hidden><div class="fields">
     <div style="grid-column:1 / -1"><label for="acName">Account</label><input id="acName" maxlength="40" autocomplete="off" placeholder="TFSA, savings, RRSP…"></div>
@@ -601,7 +603,7 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
   <div class="card" id="devCard" hidden><h2><span class="ic" data-ic="chart"></span>Developer</h2><div id="devBody"></div></div>
   <div class="card" id="bankCard" hidden><h2><span class="ic" data-ic="bank"></span>Bank connection</h2><p class="hint" style="margin-top:0">Developer only. Nobody else who uses the app sees this.</p><div id="bankBody"></div></div>
   <div class="card wrapcards">
-   <div class="foot"><span class="appver" id="appVer">Version 2026.12.15.4</span>
+   <div class="foot"><span class="appver" id="appVer">Version 2026.12.15.5</span>
     <div><button id="reset">Start over</button>
      <div class="confirm" id="confirm"><span id="resetQ">Reset everything?</span><button class="danger" id="yes">Reset</button><button id="no">Cancel</button></div></div></div>
    <p class="hint disc" id="disc">The figures in this app, like tax, savings and payoff dates, are estimates to help you plan. They aren't financial, tax or investment advice.</p>
@@ -1521,11 +1523,28 @@ function parseShot(text){
 async function readShot(f,say){ocrLog=m=>{if(/recogniz/.test(m.status))say('Reading screenshot… '+Math.round((m.progress||0)*100)+'%');else say('Getting the screenshot reader ready…')};
  say('Getting the screenshot reader ready…');const w=await getOcr(),img=await shrink(f);const r=await w.recognize(img);ocrLog=null;
  const tx0=r&&r.data&&r.data.text||'';if(STUBWORDS.test(tx0)&&/net\s*pay|net\s*amount|take[- ]?home|amount deposited|net earnings/i.test(tx0)&&/gross|pay\s*period|earnings|deductions|\bytd\b|\bCPP\b|\bEI\b|income tax/i.test(tx0))throw {stub:tx0};if(looksReceipt(tx0))throw {rc:tx0};
- const x=parseShot(r&&r.data&&r.data.text||'');if(!x.rows.length&&x.nodate&&!x.pend)throw 'nodate';return x}
+ const bl=parseBal(tx0);if(bl.length&&/balance/i.test(tx0)&&dateLines(tx0)<2)throw {bal:bl};
+ const x=parseShot(r&&r.data&&r.data.text||'');if(!x.rows.length&&!x.pend&&bl.length)throw {bal:bl};if(!x.rows.length&&x.nodate&&!x.pend)throw 'nodate';return x}
+// Account balances read from a bank app screenshot. Account numbers are dropped from the names.
+const dateLines=t=>String(t).split(/\r?\n/).filter(l=>{const x=l.replace(/^(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,?\s+/i,'').trim();if(/^(today|yesterday)\b/i.test(x))return true;const d=sdate(x);return !!(d&&d.m>=1&&d.m<=12&&d.d>=1&&d.d<=31)}).length;
+function parseBal(text){const T=String(text);if(!/balance|chequing|checking|savings|account|tfsa|rrsp|fhsa/i.test(T))return [];
+ const AMT=/([+-]?)\s?(?:CA\s?)?\$\s?([+-]?)(\d{1,3}(?:,\d{3})*|\d+)\.(\d{2})|([+-]?)(\d{1,3}(?:,\d{3})+|\d+)\.(\d{2})(?=\s|$)/,
+  GEN=/^(available|current|account|total|book|ledger)?\s*(balance|balances)\b|^(my |bank |all )?accounts?$|^(bank|deposit) accounts$|^(cad|usd|\$)$/i,
+  BAD=/total|net worth|limit|available credit|reward|points|minimum|payment due|statement|interest rate|apy|apr|due date|pending/i;
+ const clean=x=>String(x).replace(/[*•x#X]{2,}\s?\d+|\(\s?\d+\s?\)|\b\d[\d\- ]{2,}\d\b|\b\d{3,}\b/g,' ').replace(/[|:]/g,' ').replace(/\b(available|current|book|ledger)?\s*balance\b/gi,' ').replace(/\s+/g,' ').replace(/^[^A-Za-z]+|[^A-Za-z)]+$/g,'').trim().slice(0,40);
+ let last='';const out=[];
+ for(let ln of T.split(/\r?\n/)){ln=ln.replace(/[−–—]/g,'-').replace(/\s+/g,' ').trim();if(!ln)continue;
+  const d=sdate(ln.replace(/^(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,?\s+/i,''));if(d&&d.m>=1&&d.m<=12&&d.d>=1&&d.d<=31){last='';continue}
+  const m=ln.match(AMT);
+  if(!m){const c=clean(ln);if(c.length>=3&&/[a-z]{3}/i.test(c)&&!GEN.test(c)&&!/^(as of|updated|last updated)\b/i.test(c))last=c;continue}
+  const neg=(m[1]||m[2]||m[5])==='-',v=+((m[3]||m[6]).replace(/,/g,'')+'.'+(m[4]||m[7]))*(neg?-1:1),pre=clean(ln.slice(0,m.index)),lab=pre.length>=3&&!GEN.test(pre)?pre:last;
+  if(!lab||BAD.test(lab)||BAD.test(ln)&&!pre){continue}
+  if(!out.some(o=>o.label.toLowerCase()===lab.toLowerCase()))out.push({label:lab,amt:v});if(lab===last)last=''}
+ return out.slice(0,8)}
 async function importAny(list){const fs=[...(list||[])].slice(0,24);if(!fs.length)return;
  const btns=[...document.querySelectorAll('.impany')],prog=t=>{for(const b of btns){const m=b.parentNode.querySelector('.impmsg');if(m)m.textContent=t}};
  for(const b of btns)b.disabled=true;
- let noDate=0,rcT='';const got=[],chk=[],bad=[],noAi=[],tot={added:0,dupe:0,other:0,first:'',last:''};
+ let noDate=0,rcT='';const bals=[],got=[],chk=[],bad=[],noAi=[],tot={added:0,dupe:0,other:0,first:'',last:''};
  for(let i=0;i<fs.length;i++){const f=fs[i];prog((isImg(f)?'Reading screenshot':'Reading')+(fs.length>1?' '+(i+1)+' of '+fs.length:isImg(f)?'':' '+f.name)+'…');
   try{if(f.size>15e6)throw 0;let r;
    if(isImg(f)){const x=await readShot(f,t=>prog((fs.length>1?(i+1)+' of '+fs.length+': ':'')+t));tot.pend=(tot.pend||0)+x.pend;tot.pics=(tot.pics||0)+1;if(!x.rows.length){if(!x.pend)throw 'empty';continue}r=addRows(x.rows,1)}
@@ -1535,20 +1554,39 @@ async function importAny(list){const fs=[...(list||[])].slice(0,24);if(!fs.lengt
     const rows=parseStatement(pages);if(!rows.length)throw 0;r=addRows(rows)}
    else{r=importCSV(await f.text());if(r.err)throw 0}
    tot.added+=r.added;tot.dupe+=r.dupe;tot.other+=r.other;if(r.first&&(!tot.first||r.first<tot.first))tot.first=r.first;if(r.last>tot.last)tot.last=r.last}
-  catch(err){if(err&&err.stub){const st=parseStubText(err.stub);if(st){st.pic=1;chk.push(st)}else bad.push('that pay stub picture');continue}if(err&&err.rc){rcT=err.rc;continue}if(err==='noocr')noAi.push(f.name);else if(err==='nodate')noDate++;else bad.push(isImg(f)?'that picture':f.name)}}
+  catch(err){if(err&&err.bal){bals.push(...err.bal);continue}if(err&&err.stub){const st=parseStubText(err.stub);if(st){st.pic=1;chk.push(st)}else bad.push('that pay stub picture');continue}if(err&&err.rc){rcT=err.rc;continue}if(err==='noocr')noAi.push(f.name);else if(err==='nodate')noDate++;else bad.push(isImg(f)?'that picture':f.name)}}
  for(const b of btns)b.disabled=false;
- if(rcT&&!rcFromText(rcT))rcT='';if(rcT){prog('That looks like a receipt, so it\'s open in Receipts for you to check.');show('p-shop');if(!(tot.added||tot.dupe||got.length||chk.length||bad.length||noAi.length||noDate)){$('rcRev').scrollIntoView&&setTimeout(()=>$('rcRev').scrollIntoView({block:'start'}),60);return}}
+ if(rcT&&!rcFromText(rcT))rcT='';if(rcT){prog('That looks like a receipt, so it\'s open in Receipts for you to check.');show('p-shop');if(!(tot.added||tot.dupe||got.length||chk.length||bals.length||bad.length||noAi.length||noDate)){$('rcRev').scrollIntoView&&setTimeout(()=>$('rcRev').scrollIntoView({block:'start'}),60);return}}
  const hasS=tot.added||tot.dupe,parts=[];
  if(got.length){const t=applyStubs(got);parts.push(t);$('stubMsg').textContent=t}
  if(hasS){const t=stmtText(tot);parts.push(t);$('impMsg').textContent=t}
  if(chk.length){stubQ.push(...chk);stubChkOpen();parts.push(state.job2&&!chk.some(c=>!c.date)?'Pick which job your pay stub is from below.':chk.some(c=>!c.date)?'I couldn\'t read the pay date on your pay stub. Pick it below.':'Check your pay stub below before it\'s added.')}
+ if(bals.length){balQ=bals.slice(0,8);balChkOpen();parts.push('I read '+(bals.length===1?'a balance':bals.length+' balances')+' from your screenshot. Pick which account '+(bals.length===1?'it updates':'each one updates')+' under Money, Saved.')}
  const badT=[bad.length?`I couldn't read ${bad.length===1?bad[0]:bad.length+' files'}. ${fs.some(isImg)?'For a screenshot, try one that shows the dates and amounts clearly.':'If it\'s a scanned PDF, try your bank\'s CSV download.'}`:'',noAi.length?'The screenshot reader couldn\'t start on this device. Try a PDF or CSV from your bank.':'',noDate?'I couldn\'t see any dates in '+(noDate===1?'that screenshot':noDate+' screenshots')+'. Include the date headings in the picture.':'',tot.pend?`Left out ${tot.pend} pending, since they can change. Add them once they've gone through.`:'',tot.pics&&tot.added?'Check the amounts, since a picture can be misread.':''].filter(Boolean).join(' ');
  prog([...parts,badT].filter(Boolean).join(' ')||'Nothing new in those files.');
  renderCal();renderSheet();renderHist();results();renderSpend();save();
  const sh=[got.length?(got.length===1?'1 pay stub':got.length+' pay stubs')+' ('+[...new Set(got.map(r=>mon(r.date)))].join(', ')+')':'',hasS?tot.added+' purchase'+(tot.added===1?'':'s')+(tot.last?' ('+[...new Set([tot.first,tot.last].filter(Boolean).map(mon))].join(' to ')+')':''):''].filter(Boolean);
  if(sh.length){toast('Added '+sh.join(' and ')+(bad.length+noAi.length?'. '+(bad.length+noAi.length)+' couldn\'t be read':''));if(!document.querySelector('#p-cal.on,#p-spend.on'))show(got.length&&!hasS?'p-cal':'p-spend');else if(got.length&&!hasS&&document.querySelector('#p-spend.on'))show('p-cal');else if(hasS&&!got.length&&document.querySelector('#p-cal.on'))show('p-spend')}
  else if(bad.length||noAi.length||noDate||tot.pend)toast(badT);
- if(chk.length){show('p-cal');setTimeout(()=>{const b=$('stubChk');if(b&&b.scrollIntoView)b.scrollIntoView({block:'center'})},80)}}
+ if(chk.length){show('p-cal');setTimeout(()=>{const b=$('stubChk');if(b&&b.scrollIntoView)b.scrollIntoView({block:'center'})},80)}
+ else if(bals.length){showMoney('saved');show('p-money');setTimeout(()=>{const b=$('balChk');if(b&&b.scrollIntoView)b.scrollIntoView({block:'center'})},80)}}
+// Balances from a screenshot wait here. Nothing is matched by name: each one is skipped unless an account is picked for it.
+let balQ=[];
+function balChkOpen(){const B=$('balChk');if(!B)return;if(!balQ.length){B.hidden=true;return}B.hidden=false;
+ const opts='<option value="">Skip</option>'+state.accts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)} (now ${esc(money(num(a.bal)))})</option>`).join('')+'<option value="__cash">Chequing balance on Home</option><option value="__new">Add as a new account</option>';
+ $('balChkT').textContent=(balQ.length===1?'I read this balance':'I read these balances')+' from your screenshot. Pick which of your accounts '+(balQ.length===1?'it updates':'each one updates')+', or Skip. Small print can be misread, so check the amounts.';
+ $('balRows').innerHTML=balQ.map((b,k)=>`<li data-k="${k}"><span class="bl">${esc(b.label)}</span><div class="money"><input inputmode="decimal" data-a="amt" value="${esc((Math.round(b.amt*100)/100).toFixed(2))}" aria-label="Balance read for ${esc(b.label)}" autocomplete="off"></div><select data-a="to" aria-label="Which account ${esc(b.label)} updates">${opts}</select></li>`).join('')}
+$('balChk').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.id==='balNo'){balQ=[];balChkOpen();toast('Left those balances out');return}
+ if(t.id!=='balOk')return;const rows=[...$('balRows').children].map(li=>({b:balQ[+li.dataset.k],to:li.querySelector('[data-a=to]').value,v:parseFloat(String(li.querySelector('[data-a=amt]').value).replace(/[$,\s]/g,'')),el:li}));
+ const use=rows.filter(r=>r.to);if(!use.length){toast('Pick an account for at least one balance, or tap Cancel');return}
+ const bad=use.find(r=>!isFinite(r.v)||Math.abs(r.v)>=1e8);if(bad){toast('Check the amount for '+bad.b.label);bad.el.querySelector('[data-a=amt]').focus();return}
+ const ids=use.filter(r=>r.to!=='__new').map(r=>r.to);if(new Set(ids).size<ids.length){toast('Two balances are going to the same account');return}
+ const done=[];for(const r of use){const v=String(Math.round(r.v*100)/100);
+  if(r.to==='__cash'){state.cash={v,at:TODAY};done.push('Chequing on Home')}
+  else if(r.to==='__new'){const nm=r.b.label.slice(0,40)||'Account';state.accts.push({id:uid(),name:nm,bal:v,kind:/sav/i.test(nm)?'Savings':/cheq|check/i.test(nm)?'Chequing':/tfsa/i.test(nm)?'TFSA':/rrsp/i.test(nm)?'RRSP':/fhsa/i.test(nm)?'FHSA':'Other',at:TODAY,year:'',cost:'',cur:'CAD',sold:false,link:null,rate:''});done.push(nm)}
+  else{const a=state.accts.find(x=>x.id===r.to);if(a){a.bal=v;a.at=TODAY;done.push(a.name)}}}
+ balQ=[];balChkOpen();renderAc();renderSpend();if(typeof payCardDraw==='function')payCardDraw();change();toast('Updated '+(done.length===1?done[0]:done.length+' balances'))});
 // Pay stubs read from a picture, or with no date, wait here to be checked one at a time
 const stubQ=[];
 function stubChkOpen(){const b=$('stubChk'),r=stubQ[0];if(!b)return;if(!r){b.hidden=true;return}
