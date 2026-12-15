@@ -603,7 +603,7 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
   <div class="card" id="devCard" hidden><h2><span class="ic" data-ic="chart"></span>Developer</h2><div id="devBody"></div></div>
   <div class="card" id="bankCard" hidden><h2><span class="ic" data-ic="bank"></span>Bank connection</h2><p class="hint" style="margin-top:0">Developer only. Nobody else who uses the app sees this.</p><div id="bankBody"></div></div>
   <div class="card wrapcards">
-   <div class="foot"><span class="appver" id="appVer">Version 2026.12.15.5</span>
+   <div class="foot"><span class="appver" id="appVer">Version 2026.12.15.6</span>
     <div><button id="reset">Start over</button>
      <div class="confirm" id="confirm"><span id="resetQ">Reset everything?</span><button class="danger" id="yes">Reset</button><button id="no">Cancel</button></div></div></div>
    <p class="hint disc" id="disc">The figures in this app, like tax, savings and payoff dates, are estimates to help you plan. They aren't financial, tax or investment advice.</p>
@@ -809,6 +809,8 @@ function estTax(pc,G){const P=TAX.P[pc];if(!P||!(G>0))return null;
 const AUTO={tax:'Income tax',cpp:'CPP',ei:'EI'};
 const taxPC=()=>state.prov||(TAX.P[state.live]?state.live:''),tot3=e=>e?e.tax+e.cpp+e.ei:0,
  owe2=(eC,a,b)=>eC.tax+Math.min(eC.cpp,a.cpp+b.cpp)+Math.min(eC.ei,a.ei+b.ei);
+// A second job only counts once it has pay typed in
+const j2Has=j=>!!j&&(j.type==='salary'?num(j.salary):num(j.rate)*num(j.hours))>0;
 function j2calc(){const j=state.job2;if(!j)return null;const sal=j.type==='salary',vp=Math.max(0,Math.min(20,num(j.vac))),G=sal?num(j.salary):num(j.rate)*(1+vp/100)*num(j.hours)*52,ppy=J2F[j.freq][1],pc=taxPC(),e=pc?estTax(pc,G):null,off=state.deds.reduce((a,x)=>a+num(x.pct),0),held=e?tot3(e):G*off/100;
  return {G,ppy,gross:G/ppy,pay:(G-held)/ppy,month:(G-held)/12,held,e,name:j.name.trim()||'Second job'}}
 // Top bracket rates and how much of an extra dollar is kept after income tax, CPP and EI
@@ -883,7 +885,7 @@ function calc(otm){
  const side=sideM(),bi=gross*t,ot1=otOK?I*h*1.5*t:0,pay=bi+ot1*d,yearly=pay*ppy,month=yearly/12;
  const grossPay=gross+(otOK?I*h*1.5*d:0),dedPay=grossPay*off/100,grossYear=grossPay*ppy,grossMonth=grossYear/12;
  const costs=state.items.reduce((a,i)=>a+mAmt(i),0),saveM=state.items.filter(i=>i.save).reduce((a,i)=>a+mAmt(i),0);
- const j2=j2calc(),month2=j2?j2.month:0,inM=month+month2,oneA=oneAvg(),left=inM-costs-oneA,yearSave=left*12+saveM*12;
+ const j2=j2Has(state.job2)?j2calc():null,month2=j2?j2.month:0,inM=month+month2,oneA=oneAvg(),left=inM-costs-oneA,yearSave=left*12+saveM*12;
  return {j2,month2,inM,side,oneA,sal,f,ppy,otOK,I,h,d,om,off,t,gross,grossPay,grossYear,grossMonth,dedPay,bi,ot1,pay,month,yearly,costs,saveM,left,yearSave};
 }
 const openB=new Set();
@@ -1032,7 +1034,7 @@ const isPay=iso=>{const f=state.payFreq,[y,m,d]=parts(iso);
  if(f==='semimonthly')return d===15||d===dim(y,m-1);
  if(f==='monthly'){const ad=+state.payAnchor.slice(8,10);return d===Math.min(ad,dim(y,m-1))}
  const n=f==='weekly'?7:14;return ((dn(iso)-dn(state.payAnchor))%n+n)%n===0};
-const isPay2=iso=>{const j=state.job2;if(!j)return false;const [y,m,d]=parts(iso),f=j.freq;
+const isPay2=iso=>{const j=state.job2;if(!j2Has(j))return false;const [y,m,d]=parts(iso),f=j.freq;
  if(f==='semimonthly')return d===15||d===dim(y,m-1);
  if(f==='monthly'){const ad=+j.anchor.slice(8,10);return d===Math.min(ad,dim(y,m-1))}
  const n=f==='weekly'?7:14;return ((dn(iso)-dn(j.anchor))%n+n)%n===0};
@@ -1550,7 +1552,7 @@ async function importAny(list){const fs=[...(list||[])].slice(0,24);if(!fs.lengt
    if(isImg(f)){const x=await readShot(f,t=>prog((fs.length>1?(i+1)+' of '+fs.length+': ':'')+t));tot.pend=(tot.pend||0)+x.pend;tot.pics=(tot.pics||0)+1;if(!x.rows.length){if(!x.pend)throw 'empty';continue}r=addRows(x.rows,1)}
    else if(isPdf(f)){const Lb=await loadPdf();const pages=await pdfPages(Lb,new Uint8Array(await f.arrayBuffer()));
     const txt=pdfLines(pages).map(l=>l.toks.map(x=>x.s).join(' ')).join('\n');
-    const st=STUBWORDS.test(txt)?parseStub(pages):null;if(st){(st.date&&!state.job2?got:chk).push(st);continue}
+    const st=STUBWORDS.test(txt)?parseStub(pages):null;if(st){(st.date&&!j2Has(state.job2)?got:chk).push(st);continue}
     const rows=parseStatement(pages);if(!rows.length)throw 0;r=addRows(rows)}
    else{r=importCSV(await f.text());if(r.err)throw 0}
    tot.added+=r.added;tot.dupe+=r.dupe;tot.other+=r.other;if(r.first&&(!tot.first||r.first<tot.first))tot.first=r.first;if(r.last>tot.last)tot.last=r.last}
@@ -1560,7 +1562,7 @@ async function importAny(list){const fs=[...(list||[])].slice(0,24);if(!fs.lengt
  const hasS=tot.added||tot.dupe,parts=[];
  if(got.length){const t=applyStubs(got);parts.push(t);$('stubMsg').textContent=t}
  if(hasS){const t=stmtText(tot);parts.push(t);$('impMsg').textContent=t}
- if(chk.length){stubQ.push(...chk);stubChkOpen();parts.push(state.job2&&!chk.some(c=>!c.date)?'Pick which job your pay stub is from below.':chk.some(c=>!c.date)?'I couldn\'t read the pay date on your pay stub. Pick it below.':'Check your pay stub below before it\'s added.')}
+ if(chk.length){stubQ.push(...chk);stubChkOpen();parts.push(j2Has(state.job2)&&!chk.some(c=>!c.date)?'Pick which job your pay stub is from below.':chk.some(c=>!c.date)?'I couldn\'t read the pay date on your pay stub. Pick it below.':'Check your pay stub below before it\'s added.')}
  if(bals.length){balQ=bals.slice(0,8);balChkOpen();parts.push('I read '+(bals.length===1?'a balance':bals.length+' balances')+' from your screenshot. Pick which account '+(bals.length===1?'it updates':'each one updates')+' under Money, Saved.')}
  const badT=[bad.length?`I couldn't read ${bad.length===1?bad[0]:bad.length+' files'}. ${fs.some(isImg)?'For a screenshot, try one that shows the dates and amounts clearly.':'If it\'s a scanned PDF, try your bank\'s CSV download.'}`:'',noAi.length?'The screenshot reader couldn\'t start on this device. Try a PDF or CSV from your bank.':'',noDate?'I couldn\'t see any dates in '+(noDate===1?'that screenshot':noDate+' screenshots')+'. Include the date headings in the picture.':'',tot.pend?`Left out ${tot.pend} pending, since they can change. Add them once they've gone through.`:'',tot.pics&&tot.added?'Check the amounts, since a picture can be misread.':''].filter(Boolean).join(' ');
  prog([...parts,badT].filter(Boolean).join(' ')||'Nothing new in those files.');
@@ -1591,13 +1593,13 @@ $('balChk').addEventListener('click',e=>{const t=e.target.closest('button');if(!
 const stubQ=[];
 function stubChkOpen(){const b=$('stubChk'),r=stubQ[0];if(!b)return;if(!r){b.hidden=true;return}
  {const j2=calc().j2,w=$('stubChkJW');w.hidden=!j2;if(j2){const c1=calc().pay,g=Math.abs(r.net-j2.pay)<Math.abs(r.net-c1);$('stubChkJ').innerHTML=`<option value="1">Main job</option><option value="2"${g?' selected':''}>${esc(j2.name)}</option>`}}
- $('stubChkT').textContent=r.date&&!r.pic&&state.job2?'Which job is this pay stub from? Check the pay date and take-home pay too.'+(stubQ.length>1?' '+(stubQ.length-1)+' more after this.':''):r.date?'I read this pay stub from your picture. Small print can be misread, so check the pay date and take-home pay.'+(stubQ.length>1?' '+(stubQ.length-1)+' more after this.':''):'I couldn\'t read the pay date on this pay stub. Pick it below'+(r.pp?' (the pay period ends '+shortDate(r.pp.to)+')':'')+'.';
+ $('stubChkT').textContent=r.date&&!r.pic&&j2Has(state.job2)?'Which job is this pay stub from? Check the pay date and take-home pay too.'+(stubQ.length>1?' '+(stubQ.length-1)+' more after this.':''):r.date?'I read this pay stub from your picture. Small print can be misread, so check the pay date and take-home pay.'+(stubQ.length>1?' '+(stubQ.length-1)+' more after this.':''):'I couldn\'t read the pay date on this pay stub. Pick it below'+(r.pp?' (the pay period ends '+shortDate(r.pp.to)+')':'')+'.';
  $('stubChkD').value=r.date||'';$('stubChkN').value=(Math.round(r.net*100)/100).toFixed(2);$('stubChkP').textContent=r.pp?'Pay period: '+shortDate(r.pp.from)+' to '+shortDate(r.pp.to):'';$('stubChkP').hidden=!r.pp;b.hidden=false}
 $('stubChk').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const r=stubQ[0];if(!r)return;
  if(t.id==='stubChkNo'){stubQ.shift();stubChkOpen();if(!stubQ.length)$('stubMsg').textContent='Left that pay stub out.';return}
  if(t.id!=='stubChkOk')return;const d=$('stubChkD').value,n=parseFloat(String($('stubChkN').value).replace(/[$,\s]/g,''));
  if(!ISO.test(d)){toast('Pick the pay date first');$('stubChkD').focus();return}if(!(n>0)){toast('Enter the take-home pay');$('stubChkN').focus();return}
- r.date=d;r.net=n;if(r.gross>0&&r.gross<n)r.gross=NaN;stubQ.shift();let m;if(state.job2&&$('stubChkJ').value==='2'){const o=state.pays2[d]||{};state.pays2[d]={amt:String(Math.round(n*100)/100),gross:r.gross>0?String(Math.round(r.gross*100)/100):o.gross||'',ot:'',note:o.note||'From pay stub'};m='Added your '+shortDate(d)+' '+calc().j2.name+' pay stub, '+money(n)+'.'+(isPay2(d)?'':' That date isn\'t on its pay schedule. You can change its payday under Plan, Pay.');sel=d;calY=+d.slice(0,4);calM=+d.slice(5,7)-1}else m=applyStubs([r]);$('stubMsg').textContent=m;stubChkOpen();
+ r.date=d;r.net=n;if(r.gross>0&&r.gross<n)r.gross=NaN;stubQ.shift();let m;if(j2Has(state.job2)&&$('stubChkJ').value==='2'){const o=state.pays2[d]||{};state.pays2[d]={amt:String(Math.round(n*100)/100),gross:r.gross>0?String(Math.round(r.gross*100)/100):o.gross||'',ot:'',note:o.note||'From pay stub'};m='Added your '+shortDate(d)+' '+calc().j2.name+' pay stub, '+money(n)+'.'+(isPay2(d)?'':' That date isn\'t on its pay schedule. You can change its payday under Plan, Pay.');sel=d;calY=+d.slice(0,4);calM=+d.slice(5,7)-1}else m=applyStubs([r]);$('stubMsg').textContent=m;stubChkOpen();
  renderCal();renderSheet();renderHist();results();save();toast('Added your '+shortDate(d)+' pay stub')});
 for(const b of document.querySelectorAll('.impany'))b.addEventListener('click',()=>$('anyFile').click());
 $('anyFile').addEventListener('change',e=>{const f=[...(e.target.files||[])];e.target.value='';importAny(f)});
@@ -1714,10 +1716,10 @@ function renderJobWi(){const b=state.buy,o=$('wjOut'),sal=b.jType==='salary',f=J
  o.innerHTML=`<div class="hst good">${ic('target')}<div><b>${esc('+'+money(real)+' a month')}</b><small>${esc(short>=1?'After tax, and after setting aside for tax time.':'After tax.')}</small></div></div><ul class="hl">${rows.join('')}</ul>`+
   (short>=1?`<p class="hint" style="margin:8px 0 0">Each job takes off tax as if it were your only job, so the two together leave about ${esc(money(short))} owing when you file. Setting aside ${esc(money(short/ppy))} from each pay covers it.</p>`:'')+
   (bi?`<p class="hint" style="margin:8px 0 0">${bo&&bo.k!==bi.k?'Of each extra dollar, you\'d keep about <b>'+bi.k+' cents</b> instead of '+bo.k+'. ':'Of each extra dollar, you\'d keep about <b>'+bi.k+' cents</b>. '}Your top dollars would be taxed ${esc(bi.f)} federal and ${esc(bi.p)} ${esc(bi.n)}.</p>`:'<p class="hint" style="margin:8px 0 0">Pick your province under Budget, Taken off, to see the tax on both jobs.</p>')+
-  `<button type="button" class="add" id="wjReal">${state.job2?'Use this as my second job':'Add as my second job'}</button><p class="hint" style="margin:8px 0 0">Just a test${state.job2?', in place of '+esc(c.j2.name):''}. An estimate. Nothing changes unless you tap the button.</p>`}
+  `<button type="button" class="add" id="wjReal">${c.j2?'Use this as my second job':'Add as my second job'}</button><p class="hint" style="margin:8px 0 0">Just a test${c.j2?', in place of '+esc(c.j2.name):''}. An estimate. Nothing changes unless you tap the button.</p>`}
 // Second job card on the Budget tab
-let j2Rm=false;
-function drawJ2(){const C=$('j2Card');if(!C)return;const j=state.job2;$('j2None').hidden=!!j;$('j2Box').hidden=!j;if(!j){j2Rm=false;return}
+let j2Rm=false,j2Draft=false;
+function drawJ2(){const C=$('j2Card');if(!C)return;if(state.job2&&!j2Draft&&!j2Has(state.job2))state.job2=null;const j=state.job2;$('j2None').hidden=!!j;$('j2Box').hidden=!j;if(!j){j2Rm=false;return}
  const fq=$('j2Freq');if(!fq.options.length)fq.innerHTML=Object.keys(J2F).map(k=>`<option value="${k}">${J2F[k][0]}</option>`).join('');
  for(const el of C.querySelectorAll('[data-f]'))if(document.activeElement!==el)el.value=j[el.dataset.f];
  for(const x of $('j2Type').children)x.setAttribute('aria-pressed',String(x.dataset.v===j.type));
@@ -1776,7 +1778,7 @@ $('wiMode').addEventListener('click',e=>{const x=e.target.closest('button[data-v
 $('wjType').addEventListener('click',e=>{const x=e.target.closest('button[data-v]');if(!x)return;state.buy.jType=x.dataset.v;renderJobWi();save()});
 $('wiJob').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;state.buy[k]=String(e.target.value).slice(0,12);renderJobWi();save()});
 $('wiJob').addEventListener('click',e=>{if(!e.target.closest('#wjReal'))return;const b=state.buy,o=state.job2||{};state.job2=cleanJob2({...o,type:b.jType==='salary'?'salary':'hourly',rate:b.jRate,hours:b.jHrs,salary:b.jSal,freq:J2F[b.jFreq]?b.jFreq:'biweekly',anchor:o.anchor||TODAY});renderCal();change();toast(o.anchor?'Updated your second job':'Added your second job. Set its payday under Plan, Pay.')});
-$('j2Add').addEventListener('click',()=>{state.job2=cleanJob2({freq:'biweekly',anchor:TODAY});drawJ2();renderCal();change();$('j2Rate').focus()});
+$('j2Add').addEventListener('click',()=>{j2Draft=true;state.job2=cleanJob2({freq:'biweekly',anchor:TODAY});drawJ2();renderCal();change();$('j2Rate').focus()});
 $('j2Type').addEventListener('click',e=>{const x=e.target.closest('button[data-v]');if(!x||!state.job2)return;state.job2.type=x.dataset.v;drawJ2();renderCal();change()});
 for(const ev of ['input','change'])$('j2Box').addEventListener(ev,e=>{const f=e.target.dataset.f;if(!f||!state.job2)return;const v=String(e.target.value);if(f==='anchor'&&!ISO.test(v))return;if(f==='freq'&&!J2F[v])return;state.job2[f]=v.slice(0,f==='name'?40:20);j2Rm=false;renderCal();change()});
 $('j2Rm').addEventListener('click',()=>{if(!j2Rm){j2Rm=true;drawJ2();return}j2Rm=false;state.job2=null;if(incSel==='job2')incSel='all';drawJ2();renderCal();change();toast('Removed your second job')});
