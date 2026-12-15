@@ -43,7 +43,7 @@ h2,.big,.tile b,.mini b{font-family:Outfit,Inter,system-ui,sans-serif}
 .tile i{display:block;font-style:normal;font-size:12px;line-height:1.3;opacity:.85}
 .next.neg{font-weight:700}
 .hint.inl{margin:-4px 0 10px;color:var(--good);font-weight:500}.txl b.in{color:var(--good)}.txl b.skip{color:var(--muted);font-weight:500}.txl li .kind{grid-column:1 / span 2;font-size:13px;color:var(--good)}
-.stubfix{background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px}.stubfix p{margin:0 0 8px;font-size:14px}.stubfix button{width:100%}
+.stubfix{background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px}.stubfix p{margin:0 0 8px;font-size:14px}.stubfix button{width:100%}.stubchk label{display:block;margin:6px 0 4px}.stubchk input[type=date]{width:100%;font-size:16px;min-height:44px}.stubchk .pdcb button{flex:1}
 .primary.imp{width:100%;margin-top:12px}.impcard .primary.imp{margin-top:0}.impcard .impmsg{margin:8px 0 0}.primary.imp:disabled{opacity:.6}
 .toggle{display:flex;width:100%;align-items:center;gap:12px;justify-content:space-between;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);margin-top:8px;padding:12px 0 2px;min-height:44px;color:var(--ink)}
 .toggle span{display:flex;flex-direction:column;gap:2px;font-size:15px}.toggle small{color:var(--muted);font-size:13px}
@@ -405,7 +405,8 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
   <div class="card sheet" id="sheet"></div>
   <div class="card"><h2><span class="ic" data-ic="list"></span>Pay history</h2><button id="histT" class="histT" aria-expanded="false" aria-controls="hist"><span id="histS"></span><span class="chev" aria-hidden="true">▾</span></button><ul class="list hist" id="hist" hidden></ul>
    <button id="stubBtn" class="primary imp impany"><span class="ic" data-ic="file"></span>Import pay stubs</button>
-   <p class="hint impmsg" id="stubMsg">PDFs from work. Each goes on its own payday, whatever month you're looking at.</p>
+   <p class="hint impmsg" id="stubMsg">PDFs or pictures from work. Each goes on its own payday, whatever month you're looking at.</p>
+   <div class="stubfix stubchk" id="stubChk" hidden><p id="stubChkT"></p><p class="hint" id="stubChkP" hidden></p><label for="stubChkD">Pay date</label><input type="date" id="stubChkD"><label for="stubChkN">Take-home pay</label><span class="money"><input id="stubChkN" inputmode="decimal" maxlength="11" autocomplete="off"></span><div class="pdcb"><button type="button" class="primary" id="stubChkOk">Add this pay stub</button><button type="button" id="stubChkNo">Cancel</button></div></div>
    <div class="stubfix" id="stubFix" hidden><p id="stubFixT"></p><button class="primary" id="stubUse">Use these</button></div></div>
  </section>
  <section class="panel" id="p-spend" aria-label="Spending">
@@ -575,7 +576,7 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
   <div class="card" id="devCard" hidden><h2><span class="ic" data-ic="chart"></span>Developer</h2><div id="devBody"></div></div>
   <div class="card" id="bankCard" hidden><h2><span class="ic" data-ic="bank"></span>Bank connection</h2><p class="hint" style="margin-top:0">Developer only. Nobody else who uses the app sees this.</p><div id="bankBody"></div></div>
   <div class="card wrapcards">
-   <div class="foot"><span class="appver" id="appVer">Version 2026.12.14.16</span>
+   <div class="foot"><span class="appver" id="appVer">Version 2026.12.15.1</span>
     <div><button id="reset">Start over</button>
      <div class="confirm" id="confirm"><span id="resetQ">Reset everything?</span><button class="danger" id="yes">Reset</button><button id="no">Cancel</button></div></div></div>
    <p class="hint disc" id="disc">The figures in this app, like tax, savings and payoff dates, are estimates to help you plan. They aren't financial, tax or investment advice.</p>
@@ -1231,8 +1232,11 @@ function parseStatement(pages){
  const yHi=ys.includes(yTop+1)&&cross?yTop+1:yTop;
  return raw.map(r=>{const y=r.d.y||(cross?(r.d.m>=7?yHi-1:yHi):yTop);return {date:y+'-'+pad(r.d.m)+'-'+pad(r.d.d),desc:r.desc,spent:r.amt}})}
 // ---- pay stubs ----
-function parseStub(pages){const segs=[],lines=[];
- for(const l of pdfLines(pages)){const txt=l.toks.map(x=>x.s).join(' ');lines.push(txt);let cur=null;
+function parseStub(pages){return parseStubL(pdfLines(pages))}
+// A pay stub read from a picture: the reader gives plain lines, so split them into words
+function parseStubText(text){const L=[];for(let ln of String(text).split(/\r?\n/)){ln=ln.replace(/[\u2212\u2013\u2014]/g,'-').replace(/(\d)[|(\[{](?=\s*[A-Za-z])/g,'$1 ').replace(/[|]/g,' ').replace(/\bE[l1]\b(?!\s*insur)/g,'EI').replace(/\s+/g,' ').trim();if(ln)L.push({toks:ln.split(' ').map(s=>({s}))})}return parseStubL(L)}
+function parseStubL(pl){const segs=[],lines=[];
+ for(const l of pl){const txt=l.toks.map(x=>x.s).join(' ');lines.push(txt);let cur=null;
   for(const k of l.toks){if(AMT.test(k.s)){if(cur)cur.amts.push(pnum(k.s.replace(/\s/g,'')))}else{if(!cur||cur.amts.length){cur={label:'',amts:[],txt};segs.push(cur)}cur.label+=(cur.label?' ':'')+k.s}}}
  const all=lines.join('\n');
  const yc={};for(const m of all.matchAll(/\b(20\d\d)\b/g))yc[m[1]]=(yc[m[1]]||0)+1;const yTop=+(Object.keys(yc).sort((a,b)=>yc[b]-yc[a])[0]||TODAY.slice(0,4));
@@ -1249,9 +1253,11 @@ function parseStub(pages){const segs=[],lines=[];
  const NOT=/total|employer|\ber\b|insurable|hours|earnings/i;
  const cpp=sum(/\bCPP2?\b|canada pension|\bQPP\b/i,NOT),ei=sum(/\bEI\b|employment insurance/i,NOT);
  const vac=first(/vac(ation)?\.?\s*(pay|paid)\b/i,/owed|earned|accru|bank|balance/i);
- if(!isFinite(net)||net<=0||!date)return null;
+ if(!isFinite(net)||net<=0)return null;
+ let pp=null;for(const l of lines)if(/pay\s*period|period\s*(start|end|from|covered)|pay\s*from/i.test(l)){const ds=dates(l);if(ds.length>=2){pp={from:ds[0],to:ds[1]};break}}
+ if(pp&&date&&date>=pp.from&&date<=pp.to){const lim=new Date(Date.now()+60*864e5).toISOString().slice(0,10),later=dates(all).filter(d=>d>pp.to&&d<=lim).sort();if(later.length)date=later[0]}
  const G=isFinite(gross)&&gross>=net?gross:NaN;
- return {date,net,gross:G,tax,cpp,ei,vac:isFinite(vac)&&G>vac?vac:NaN}}
+ return {date,net,gross:G,tax,cpp,ei,vac:isFinite(vac)&&G>vac?vac:NaN,pp}}
 
 let pdfLib=null;
 function loadPdf(){if(pdfLib)return pdfLib;pdfLib=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
@@ -1406,7 +1412,7 @@ function getOcr(){return ocrP||(ocrP=(async()=>{if(!window.Tesseract)await loadJ
  const b=atob(window.OCR_ENG),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);window.OCR_ENG=null;
  const base=new URL('ocr/',document.baseURI).href;
  return await Tesseract.createWorker([{code:'eng',data:u}],1,{workerPath:base+'worker.min.js',corePath:base,cacheMethod:'none',logger:m=>{if(ocrLog)ocrLog(m)}})})().catch(e=>{ocrP=null;throw 'noocr'}))}
-async function shrink(f){try{const bm=await createImageBitmap(f),k=Math.min(1,3000/Math.max(bm.width,bm.height));if(k===1&&/png|jpe?g|webp|gif/.test(f.type))return f;
+async function shrink(f){try{const bm=await createImageBitmap(f),mx=Math.max(bm.width,bm.height),k=mx<1400?Math.min(2,3000/mx):Math.min(1,3000/mx);if(k===1&&/png|jpe?g|webp|gif/.test(f.type))return f;
  const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
  return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(0),'image/png'))}catch(e){return f}}
 function parseShot(text){
@@ -1441,33 +1447,46 @@ function parseShot(text){
 
 async function readShot(f,say){ocrLog=m=>{if(/recogniz/.test(m.status))say('Reading screenshot… '+Math.round((m.progress||0)*100)+'%');else say('Getting the screenshot reader ready…')};
  say('Getting the screenshot reader ready…');const w=await getOcr(),img=await shrink(f);const r=await w.recognize(img);ocrLog=null;
- const tx0=r&&r.data&&r.data.text||'';if(looksReceipt(tx0))throw {rc:tx0};
+ const tx0=r&&r.data&&r.data.text||'';if(STUBWORDS.test(tx0)&&/net\s*pay|net\s*amount|take[- ]?home|amount deposited|net earnings/i.test(tx0)&&/gross|pay\s*period|earnings|deductions|\bytd\b|\bCPP\b|\bEI\b|income tax/i.test(tx0))throw {stub:tx0};if(looksReceipt(tx0))throw {rc:tx0};
  const x=parseShot(r&&r.data&&r.data.text||'');if(!x.rows.length&&x.nodate&&!x.pend)throw 'nodate';return x}
 async function importAny(list){const fs=[...(list||[])].slice(0,24);if(!fs.length)return;
  const btns=[...document.querySelectorAll('.impany')],prog=t=>{for(const b of btns){const m=b.parentNode.querySelector('.impmsg');if(m)m.textContent=t}};
  for(const b of btns)b.disabled=true;
- let noDate=0,rcT='';const got=[],bad=[],noAi=[],tot={added:0,dupe:0,other:0,first:'',last:''};
+ let noDate=0,rcT='';const got=[],chk=[],bad=[],noAi=[],tot={added:0,dupe:0,other:0,first:'',last:''};
  for(let i=0;i<fs.length;i++){const f=fs[i];prog((isImg(f)?'Reading screenshot':'Reading')+(fs.length>1?' '+(i+1)+' of '+fs.length:isImg(f)?'':' '+f.name)+'…');
   try{if(f.size>15e6)throw 0;let r;
    if(isImg(f)){const x=await readShot(f,t=>prog((fs.length>1?(i+1)+' of '+fs.length+': ':'')+t));tot.pend=(tot.pend||0)+x.pend;tot.pics=(tot.pics||0)+1;if(!x.rows.length){if(!x.pend)throw 'empty';continue}r=addRows(x.rows,1)}
    else if(isPdf(f)){const Lb=await loadPdf();const pages=await pdfPages(Lb,new Uint8Array(await f.arrayBuffer()));
     const txt=pdfLines(pages).map(l=>l.toks.map(x=>x.s).join(' ')).join('\n');
-    const st=STUBWORDS.test(txt)?parseStub(pages):null;if(st){got.push(st);continue}
+    const st=STUBWORDS.test(txt)?parseStub(pages):null;if(st){(st.date?got:chk).push(st);continue}
     const rows=parseStatement(pages);if(!rows.length)throw 0;r=addRows(rows)}
    else{r=importCSV(await f.text());if(r.err)throw 0}
    tot.added+=r.added;tot.dupe+=r.dupe;tot.other+=r.other;if(r.first&&(!tot.first||r.first<tot.first))tot.first=r.first;if(r.last>tot.last)tot.last=r.last}
-  catch(err){if(err&&err.rc){rcT=err.rc;continue}if(err==='noocr')noAi.push(f.name);else if(err==='nodate')noDate++;else bad.push(isImg(f)?'that picture':f.name)}}
+  catch(err){if(err&&err.stub){const st=parseStubText(err.stub);if(st){st.pic=1;chk.push(st)}else bad.push('that pay stub picture');continue}if(err&&err.rc){rcT=err.rc;continue}if(err==='noocr')noAi.push(f.name);else if(err==='nodate')noDate++;else bad.push(isImg(f)?'that picture':f.name)}}
  for(const b of btns)b.disabled=false;
- if(rcT&&!rcFromText(rcT))rcT='';if(rcT){prog('That looks like a receipt, so it\'s open in Receipts for you to check.');show('p-shop');if(!(tot.added||tot.dupe||got.length||bad.length||noAi.length||noDate)){$('rcRev').scrollIntoView&&setTimeout(()=>$('rcRev').scrollIntoView({block:'start'}),60);return}}
+ if(rcT&&!rcFromText(rcT))rcT='';if(rcT){prog('That looks like a receipt, so it\'s open in Receipts for you to check.');show('p-shop');if(!(tot.added||tot.dupe||got.length||chk.length||bad.length||noAi.length||noDate)){$('rcRev').scrollIntoView&&setTimeout(()=>$('rcRev').scrollIntoView({block:'start'}),60);return}}
  const hasS=tot.added||tot.dupe,parts=[];
  if(got.length){const t=applyStubs(got);parts.push(t);$('stubMsg').textContent=t}
  if(hasS){const t=stmtText(tot);parts.push(t);$('impMsg').textContent=t}
+ if(chk.length){stubQ.push(...chk);stubChkOpen();parts.push(chk.some(c=>!c.date)?'I couldn\'t read the pay date on your pay stub. Pick it below.':'Check your pay stub below before it\'s added.')}
  const badT=[bad.length?`I couldn't read ${bad.length===1?bad[0]:bad.length+' files'}. ${fs.some(isImg)?'For a screenshot, try one that shows the dates and amounts clearly.':'If it\'s a scanned PDF, try your bank\'s CSV download.'}`:'',noAi.length?'The screenshot reader couldn\'t start on this device. Try a PDF or CSV from your bank.':'',noDate?'I couldn\'t see any dates in '+(noDate===1?'that screenshot':noDate+' screenshots')+'. Include the date headings in the picture.':'',tot.pend?`Left out ${tot.pend} pending, since they can change. Add them once they've gone through.`:'',tot.pics&&tot.added?'Check the amounts, since a picture can be misread.':''].filter(Boolean).join(' ');
  prog([...parts,badT].filter(Boolean).join(' ')||'Nothing new in those files.');
  renderCal();renderSheet();renderHist();results();renderSpend();save();
  const sh=[got.length?(got.length===1?'1 pay stub':got.length+' pay stubs')+' ('+[...new Set(got.map(r=>mon(r.date)))].join(', ')+')':'',hasS?tot.added+' purchase'+(tot.added===1?'':'s')+(tot.last?' ('+[...new Set([tot.first,tot.last].filter(Boolean).map(mon))].join(' to ')+')':''):''].filter(Boolean);
  if(sh.length){toast('Added '+sh.join(' and ')+(bad.length+noAi.length?'. '+(bad.length+noAi.length)+' couldn\'t be read':''));if(!document.querySelector('#p-cal.on,#p-spend.on'))show(got.length&&!hasS?'p-cal':'p-spend');else if(got.length&&!hasS&&document.querySelector('#p-spend.on'))show('p-cal');else if(hasS&&!got.length&&document.querySelector('#p-cal.on'))show('p-spend')}
- else if(bad.length||noAi.length||noDate||tot.pend)toast(badT)}
+ else if(bad.length||noAi.length||noDate||tot.pend)toast(badT);
+ if(chk.length){show('p-cal');setTimeout(()=>{const b=$('stubChk');if(b&&b.scrollIntoView)b.scrollIntoView({block:'center'})},80)}}
+// Pay stubs read from a picture, or with no date, wait here to be checked one at a time
+const stubQ=[];
+function stubChkOpen(){const b=$('stubChk'),r=stubQ[0];if(!b)return;if(!r){b.hidden=true;return}
+ $('stubChkT').textContent=r.date?'I read this pay stub from your picture. Small print can be misread, so check the pay date and take-home pay.'+(stubQ.length>1?' '+(stubQ.length-1)+' more after this.':''):'I couldn\'t read the pay date on this pay stub. Pick it below'+(r.pp?' (the pay period ends '+shortDate(r.pp.to)+')':'')+'.';
+ $('stubChkD').value=r.date||'';$('stubChkN').value=(Math.round(r.net*100)/100).toFixed(2);$('stubChkP').textContent=r.pp?'Pay period: '+shortDate(r.pp.from)+' to '+shortDate(r.pp.to):'';$('stubChkP').hidden=!r.pp;b.hidden=false}
+$('stubChk').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const r=stubQ[0];if(!r)return;
+ if(t.id==='stubChkNo'){stubQ.shift();stubChkOpen();if(!stubQ.length)$('stubMsg').textContent='Left that pay stub out.';return}
+ if(t.id!=='stubChkOk')return;const d=$('stubChkD').value,n=parseFloat(String($('stubChkN').value).replace(/[$,\s]/g,''));
+ if(!ISO.test(d)){toast('Pick the pay date first');$('stubChkD').focus();return}if(!(n>0)){toast('Enter the take-home pay');$('stubChkN').focus();return}
+ r.date=d;r.net=n;if(r.gross>0&&r.gross<n)r.gross=NaN;stubQ.shift();const m=applyStubs([r]);$('stubMsg').textContent=m;stubChkOpen();
+ renderCal();renderSheet();renderHist();results();save();toast('Added your '+shortDate(d)+' pay stub')});
 for(const b of document.querySelectorAll('.impany'))b.addEventListener('click',()=>$('anyFile').click());
 $('anyFile').addEventListener('change',e=>{const f=[...(e.target.files||[])];e.target.value='';importAny(f)});
 
