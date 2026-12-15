@@ -451,11 +451,8 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
    </div>
    <div class="tot"><span>Before tax, each pay</span><span id="gross">$0</span></div>
    <div class="tot sub"><span>After tax, each pay</span><span id="net">$0</span></div>
-  </div>
-  <div class="card" id="j2Card">
-   <h2><span class="ic" data-ic="coin"></span>Second job</h2>
-   <div id="j2None"><p class="hint" style="margin-top:-4px">Have a second job? Add it so your budget, calendar and tax count both.</p><button type="button" class="add" id="j2Add">+ Add a second job</button></div>
-   <div id="j2Box" hidden>
+   <div id="j2Card"><div id="j2None"><button type="button" class="add" id="j2Add" style="margin-top:12px">+ Add a second job</button></div>
+   <div id="j2Box" hidden><p class="lsh" style="margin-top:18px"><span>Second job</span></p>
     <div class="fields">
      <div style="grid-column:1 / -1"><label for="j2Name">Name</label><input id="j2Name" data-f="name" maxlength="40" autocomplete="off" placeholder="Second job"></div>
      <div style="grid-column:1 / -1"><div class="seg" id="j2Type" role="group" aria-label="How your second job pays"><button type="button" data-v="hourly">Hourly</button><button type="button" data-v="salary">Salary</button></div></div>
@@ -470,6 +467,7 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
     <div class="tot sub"><span>After tax, each pay</span><span id="j2Net">$0</span></div>
     <p class="hint" id="j2Hint" style="margin:8px 0 0"></p>
     <button type="button" class="add" id="j2Rm" style="margin-top:10px">Remove second job</button>
+   </div>
    </div>
   </div>
   <div class="card" id="xmCard">
@@ -507,6 +505,10 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
    <div class="tot"><span>Total each month</span><span id="costTot">$0.00</span></div>
    <button class="add" id="add">+ Add a cost</button>
    <p class="hint">Tap the arrow on a cost to set how often it comes out, its due day, or a free-until date.</p>
+   <p class="lsh" id="oneHead" style="margin-top:18px"><span>One-time categories</span></p>
+   <ul class="list" id="items1"></ul>
+   <button class="add" id="add1">+ Add a one-time category</button>
+   <p class="hint">For things you buy now and then, like tools or clothes. They count as spending, not as a monthly cost.</p>
   </div>
   <div class="card" id="carryCard">
    <h2><span class="ic" data-ic="swap"></span>Carry over</h2>
@@ -518,12 +520,6 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
    <ul class="list" id="groups"></ul>
    <button class="add" id="addGrp">+ Add a group</button>
    <p class="hint">A group shows as one row with a dropdown on the Spending tab, like Subscriptions or Truck. Tap the categories that go in it, and tap its icon to change it.</p>
-  </div>
-  <div class="card">
-   <h2><span class="ic" data-ic="cart"></span>One-time categories</h2>
-   <ul class="list" id="items1"></ul>
-   <button class="add" id="add1">+ Add a one-time category</button>
-   <p class="hint">For things you buy now and then, like tools or clothes. They count as spending, not as a monthly cost.</p>
   </div>
   <div class="card">
    <h2><span class="ic" data-ic="target"></span>Goals</h2>
@@ -605,7 +601,7 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
   <div class="card" id="devCard" hidden><h2><span class="ic" data-ic="chart"></span>Developer</h2><div id="devBody"></div></div>
   <div class="card" id="bankCard" hidden><h2><span class="ic" data-ic="bank"></span>Bank connection</h2><p class="hint" style="margin-top:0">Developer only. Nobody else who uses the app sees this.</p><div id="bankBody"></div></div>
   <div class="card wrapcards">
-   <div class="foot"><span class="appver" id="appVer">Version 2026.12.15.3</span>
+   <div class="foot"><span class="appver" id="appVer">Version 2026.12.15.4</span>
     <div><button id="reset">Start over</button>
      <div class="confirm" id="confirm"><span id="resetQ">Reset everything?</span><button class="danger" id="yes">Reset</button><button id="no">Cancel</button></div></div></div>
    <p class="hint disc" id="disc">The figures in this app, like tax, savings and payoff dates, are estimates to help you plan. They aren't financial, tax or investment advice.</p>
@@ -1563,7 +1559,7 @@ $('stubChk').addEventListener('click',e=>{const t=e.target.closest('button');if(
  if(t.id==='stubChkNo'){stubQ.shift();stubChkOpen();if(!stubQ.length)$('stubMsg').textContent='Left that pay stub out.';return}
  if(t.id!=='stubChkOk')return;const d=$('stubChkD').value,n=parseFloat(String($('stubChkN').value).replace(/[$,\s]/g,''));
  if(!ISO.test(d)){toast('Pick the pay date first');$('stubChkD').focus();return}if(!(n>0)){toast('Enter the take-home pay');$('stubChkN').focus();return}
- r.date=d;r.net=n;if(r.gross>0&&r.gross<n)r.gross=NaN;stubQ.shift();let m;if(state.job2&&$('stubChkJ').value==='2'){const o=state.pays2[d]||{};state.pays2[d]={amt:String(Math.round(n*100)/100),gross:r.gross>0?String(Math.round(r.gross*100)/100):o.gross||'',ot:'',note:o.note||'From pay stub'};m='Added your '+shortDate(d)+' '+calc().j2.name+' pay stub, '+money(n)+'.'+(isPay2(d)?'':' That date isn\'t on its pay schedule. You can change its payday under Budget, Second job.');sel=d;calY=+d.slice(0,4);calM=+d.slice(5,7)-1}else m=applyStubs([r]);$('stubMsg').textContent=m;stubChkOpen();
+ r.date=d;r.net=n;if(r.gross>0&&r.gross<n)r.gross=NaN;stubQ.shift();let m;if(state.job2&&$('stubChkJ').value==='2'){const o=state.pays2[d]||{};state.pays2[d]={amt:String(Math.round(n*100)/100),gross:r.gross>0?String(Math.round(r.gross*100)/100):o.gross||'',ot:'',note:o.note||'From pay stub'};m='Added your '+shortDate(d)+' '+calc().j2.name+' pay stub, '+money(n)+'.'+(isPay2(d)?'':' That date isn\'t on its pay schedule. You can change its payday under Plan, Pay.');sel=d;calY=+d.slice(0,4);calM=+d.slice(5,7)-1}else m=applyStubs([r]);$('stubMsg').textContent=m;stubChkOpen();
  renderCal();renderSheet();renderHist();results();save();toast('Added your '+shortDate(d)+' pay stub')});
 for(const b of document.querySelectorAll('.impany'))b.addEventListener('click',()=>$('anyFile').click());
 $('anyFile').addEventListener('change',e=>{const f=[...(e.target.files||[])];e.target.value='';importAny(f)});
@@ -1741,7 +1737,7 @@ $('tpMode').addEventListener('click',e=>{const x=e.target.closest('button[data-v
 $('wiMode').addEventListener('click',e=>{const x=e.target.closest('button[data-v]');if(!x)return;const b=state.buy||(state.buy=cleanBuy());b.mode=x.dataset.v;renderBuy();save()});
 $('wjType').addEventListener('click',e=>{const x=e.target.closest('button[data-v]');if(!x)return;state.buy.jType=x.dataset.v;renderJobWi();save()});
 $('wiJob').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;state.buy[k]=String(e.target.value).slice(0,12);renderJobWi();save()});
-$('wiJob').addEventListener('click',e=>{if(!e.target.closest('#wjReal'))return;const b=state.buy,o=state.job2||{};state.job2=cleanJob2({...o,type:b.jType==='salary'?'salary':'hourly',rate:b.jRate,hours:b.jHrs,salary:b.jSal,freq:J2F[b.jFreq]?b.jFreq:'biweekly',anchor:o.anchor||TODAY});renderCal();change();toast(o.anchor?'Updated your second job':'Added your second job. Set its payday under Budget, Second job.')});
+$('wiJob').addEventListener('click',e=>{if(!e.target.closest('#wjReal'))return;const b=state.buy,o=state.job2||{};state.job2=cleanJob2({...o,type:b.jType==='salary'?'salary':'hourly',rate:b.jRate,hours:b.jHrs,salary:b.jSal,freq:J2F[b.jFreq]?b.jFreq:'biweekly',anchor:o.anchor||TODAY});renderCal();change();toast(o.anchor?'Updated your second job':'Added your second job. Set its payday under Plan, Pay.')});
 $('j2Add').addEventListener('click',()=>{state.job2=cleanJob2({freq:'biweekly',anchor:TODAY});drawJ2();renderCal();change();$('j2Rate').focus()});
 $('j2Type').addEventListener('click',e=>{const x=e.target.closest('button[data-v]');if(!x||!state.job2)return;state.job2.type=x.dataset.v;drawJ2();renderCal();change()});
 for(const ev of ['input','change'])$('j2Box').addEventListener(ev,e=>{const f=e.target.dataset.f;if(!f||!state.job2)return;const v=String(e.target.value);if(f==='anchor'&&!ISO.test(v))return;if(f==='freq'&&!J2F[v])return;state.job2[f]=v.slice(0,f==='name'?40:20);j2Rm=false;renderCal();change()});
@@ -1870,8 +1866,8 @@ function initLayout(){
 }
 function updFolds(){const f=k=>{const c=document.querySelector('.fold[data-fold="'+k+'"] .fs');return c||{set textContent(v){}}};
  try{const c=calc();
-  f('bills').textContent=money(c.costs)+' a month';
-  f('Pay').textContent=c.pay>0?money(c.pay)+' each pay':'Set your pay';
+  {const no=state.items.filter(isOnce).length;f('bills').textContent=money(c.costs)+' a month'+(no?' + '+no+' one-time':'')}
+  f('Pay').textContent=(c.pay>0?money(c.pay)+' each pay':'Set your pay')+(c.j2?' + '+c.j2.name:'');
   const xs=(state.side||[]).length;f('Extra money').textContent=xs?xs+' repeating':'Cash, gifts, side work';
   const nd=(state.deds||[]).length;f('Taken off').textContent=nd>1?'Tax, CPP, EI + '+(nd-1)+' more':'Tax, CPP and EI';
   f('Carry over').textContent=state.roll?'On':'Off';
