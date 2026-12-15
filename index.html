@@ -166,7 +166,7 @@ nav.tabs button[aria-selected=true]{color:var(--ink);background:light-dark(#e6f3
 .key2 span{display:flex;align-items:center;gap:5px}.key2 i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .sheet h2{font-size:18px}
 .sheet .exp{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums;padding:2px 0}.sheet .exp.sub{color:var(--muted);font-size:14px;margin-bottom:6px}
-.sheet .diff{font-size:14px;margin:6px 0 0;font-weight:500}
+.sheet .diff{font-size:14px;margin:6px 0 0;font-weight:500}.diff .linkbtn{display:block;margin-top:6px;padding:0;font-weight:600}.expb{margin:2px 0 6px;font-size:13px}
 .sheet .fields{margin-top:8px}
 .billrow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 .billrow:last-child{border-bottom:0}
@@ -576,7 +576,7 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
   <div class="card" id="devCard" hidden><h2><span class="ic" data-ic="chart"></span>Developer</h2><div id="devBody"></div></div>
   <div class="card" id="bankCard" hidden><h2><span class="ic" data-ic="bank"></span>Bank connection</h2><p class="hint" style="margin-top:0">Developer only. Nobody else who uses the app sees this.</p><div id="bankBody"></div></div>
   <div class="card wrapcards">
-   <div class="foot"><span class="appver" id="appVer">Version 2026.12.15.1</span>
+   <div class="foot"><span class="appver" id="appVer">Version 2026.12.15.2</span>
     <div><button id="reset">Start over</button>
      <div class="confirm" id="confirm"><span id="resetQ">Reset everything?</span><button class="danger" id="yes">Reset</button><button id="no">Cancel</button></div></div></div>
    <p class="hint disc" id="disc">The figures in this app, like tax, savings and payoff dates, are estimates to help you plan. They aren't financial, tax or investment advice.</p>
@@ -1028,7 +1028,7 @@ function renderSheet(){
  const [y,m,d]=parts(sel),pay=isPay(sel),bills=billsOn(y,m-1,d);let h=`<h2>${esc(longDate(sel))}</h2>`;
  if(pay){const e=expectedOn(sel),r=state.pays[sel]||{amt:'',gross:'',ot:'',note:''};
   h+=`<div class="exp"><span id="sExpL">${esc(expLab(e))}</span><b id="sExp">${esc(money(e.v))}</b></div>
-  <div class="exp sub"><span>Before tax</span><span id="sExpG">${esc(money(e.g))}</span></div>
+  <div class="exp sub"><span>Before tax</span><span id="sExpG">${esc(money(e.g))}</span></div><p class="hint expb" id="sExpB">${esc(expBreak(e))}</p>
   <div class="fields"><div><label for="sAmt">Deposit, after tax</label><div class="money"><input id="sAmt" inputmode="decimal" value="${esc(r.amt)}" placeholder="Not recorded" autocomplete="off"></div></div>
   <div><label for="sGross">Before tax</label><div class="money"><input id="sGross" inputmode="decimal" value="${esc(r.gross||'')}" placeholder="Optional" autocomplete="off"></div></div>
   <div${calc().otOK?'':' hidden'}><label for="sOt">Overtime days this pay</label><input id="sOt" inputmode="decimal" value="${esc(r.ot)}" placeholder="0" autocomplete="off"></div>
@@ -1040,13 +1040,28 @@ function renderSheet(){
  $('sheet').innerHTML=h;
  if(pay){const up=()=>{const r={amt:$('sAmt').value,gross:$('sGross').value,ot:$('sOt').value,note:$('sNote').value};
    if(!r.amt&&!r.gross&&!r.ot&&!r.note)delete state.pays[sel];else state.pays[sel]=r;
-   const e=expectedOn(sel);$('sExp').textContent=money(e.v);$('sExpG').textContent=money(e.g);$('sExpL').textContent=expLab(e);diff();renderCal();renderHist();renderSpend();save()};
+   const e=expectedOn(sel);$('sExp').textContent=money(e.v);$('sExpG').textContent=money(e.g);$('sExpL').textContent=expLab(e);$('sExpB').textContent=expBreak(e);diff();renderCal();renderHist();renderSpend();save()};
   ['sAmt','sGross','sOt','sNote'].forEach(k=>$(k).addEventListener('input',up));diff()}
 }
 const expLab=e=>'Expected after tax'+(e.d?', '+e.d+' OT day'+(e.d===1?'':'s'):'');
-function diff(){const el=$('sDiff');if(!el)return;const got=paidOn(sel),e=expectedOn(sel).v;
- if(got==null){el.textContent='Type in your deposit to keep track of it.';el.style.color='var(--muted)';return}
- const df=got-e;el.textContent=Math.abs(df)<0.005?'Exactly what was expected.':(df>0?money(df)+' more than expected.':money(-df)+' less than expected.');el.style.color=df<-0.005?'var(--neg)':df>0.005?'var(--good)':'var(--muted)'}
+// What makes up the before-tax estimate, so a pay that looks off can be checked against hours and vacation pay
+function expBreak(e){const c=calc();if(c.sal||!(num(state.rate)>0)||!(c.h>0))return '';const per=c.f==='daily'?c.h:c.h*Math.max(1,Math.min(7,Math.round(num(state.days))||5))*52/c.ppy,hrs=Math.round(per*100)/100,base=num(state.rate)*per,vp=Math.max(0,Math.min(20,num(state.vac))),va=base*vp/100,ot=e.g-base-va;
+ return hrs+' hours at '+money(num(state.rate))+' is '+money(base)+(va>0.004?', plus '+(+vp.toFixed(2))+'% vacation pay of '+money(va):'')+(ot>0.5?', plus overtime of '+money(ot):'')+'.'}
+function diff(){const el=$('sDiff');if(!el)return;const got=paidOn(sel),E=expectedOn(sel),e=E.v,r=state.pays[sel]||{},gg=num(r.gross);
+ const col=c=>{el.style.color=c};
+ if(got==null){el.textContent='Type in your deposit to keep track of it.';col('var(--muted)');return}
+ const df=got-e,amt=money(Math.abs(df)),ls=df<0;
+ if(Math.abs(df)<0.005){el.textContent='Exactly what was expected.';col('var(--muted)');return}
+ if(Math.abs(df)<1){el.textContent='About what was expected, '+amt+(ls?' less.':' more.');col('var(--muted)');return}
+ const big=ls&&-df>e*0.1;
+ if(gg>0&&Math.abs(gg-E.g)<1){const took=gg-got,est=E.g-e;
+  el.innerHTML=esc(amt+(ls?' less':' more')+' than the estimate. Your before-tax pay matches, so the difference is only in deductions. This pay took '+money(took)+' for tax, CPP and EI, and the app estimated '+money(est)+'.')+(Math.abs(df)>=0.5?' <button type="button" class="linkbtn" id="sMatch">Use this pay\'s rates for my estimate</button>':'');col(ls?'var(--amb)':'var(--good)');return}
+ if(gg>0){const gd=gg-E.g;el.textContent=amt+(ls?' less':' more')+' than the estimate. Before tax was '+money(Math.abs(gd))+(gd<0?' less':' more')+' than expected too'+(gd<0?', which can mean fewer hours, a stat holiday or unpaid time.':', which can mean overtime, a bonus or a raise.');col(big?'var(--neg)':ls?'var(--amb)':'var(--good)');return}
+ el.textContent=amt+(ls?' less':' more')+' than expected.'+(ls?' Add the before-tax amount from your pay stub to see why.':'');col(big?'var(--neg)':ls?'var(--amb)':'var(--good)')}
+document.addEventListener('click',e=>{if(!e.target.closest('#sMatch'))return;const r=state.pays[sel]||{},g=num(r.gross),n=num(r.amt);if(!(g>0&&n>0&&n<g))return;
+ const target=(g-n)/g*100,auto=state.deds.filter(d=>['ei','cpp','tax'].includes(d.id)),A=auto.reduce((a,d)=>a+num(d.pct),0),O=state.deds.filter(d=>!['ei','cpp','tax'].includes(d.id)).reduce((a,d)=>a+num(d.pct),0),need=Math.max(0,target-O);
+ if(A>0){for(const d of auto)d.pct=String(+(num(d.pct)*need/A).toFixed(2));const tx=auto.find(d=>d.id==='tax');if(tx)tx.pct=String(+(need-auto.filter(d=>d!==tx).reduce((a,d)=>a+num(d.pct),0)).toFixed(2))}else{let x=state.deds.find(d=>d.id==='tax');if(!x){x={id:'tax',name:AUTO.tax,pct:''};state.deds.unshift(x)}x.pct=String(+need.toFixed(2))}
+ state.prov='';const pv=$('prov');if(pv)pv.value='';renderLists();change();renderSheet();toast('Your estimate now uses the tax, CPP and EI from your '+shortDate(sel)+' pay')});
 let histOpen=false;
 function renderHist(){const ks=Object.keys(state.pays).filter(k=>state.pays[k].amt!=='').sort().reverse().slice(0,12);
  {const k0=ks[0];$('histT').hidden=!ks.length;$('histS').textContent=ks.length?ks.length+' payday'+(ks.length===1?'':'s')+' · last '+money(num(state.pays[k0].amt))+' on '+shortDate(k0)+' · '+(histOpen?'Hide':'Show'):'';$('histT').setAttribute('aria-expanded',histOpen);$('histT').querySelector('.chev').textContent=histOpen?'▴':'▾';$('hist').hidden=ks.length>0&&!histOpen}
