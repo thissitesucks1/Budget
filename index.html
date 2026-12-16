@@ -603,7 +603,7 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
   <div class="card" id="devCard" hidden><h2><span class="ic" data-ic="chart"></span>Developer</h2><div id="devBody"></div></div>
   <div class="card" id="bankCard" hidden><h2><span class="ic" data-ic="bank"></span>Bank connection</h2><p class="hint" style="margin-top:0">Developer only. Nobody else who uses the app sees this.</p><div id="bankBody"></div></div>
   <div class="card wrapcards">
-   <div class="foot"><span class="appver" id="appVer">Version 2026.12.15.6</span>
+   <div class="foot"><span class="appver" id="appVer">Version 2026.12.15.7</span>
     <div><button id="reset">Start over</button>
      <div class="confirm" id="confirm"><span id="resetQ">Reset everything?</span><button class="danger" id="yes">Reset</button><button id="no">Cancel</button></div></div></div>
    <p class="hint disc" id="disc">The figures in this app, like tax, savings and payoff dates, are estimates to help you plan. They aren't financial, tax or investment advice.</p>
@@ -2837,8 +2837,19 @@ service cloud.firestore {
   box.innerHTML=`<h3 class="devh">Firebase rules</h3><p class="hint" style="margin-top:0">When the app needs new rules, copy these and publish them in Firebase, under Firestore Database, then Rules.</p><div class="bkp"><button class="add" data-dv="rules" type="button">Copy the rules</button></div><h3 class="devh">Live stock prices</h3><p class="hint" style="margin-top:0">${pxKey?'On. Investments with a ticker and shares update from the live price.':'Make a free account at finnhub.io, copy your API key from its dashboard, and paste it here. Everyone using your site then gets live prices, signed in or not.'}</p><form class="devcode" id="pxF"><input id="pxIn" autocomplete="off" placeholder="${pxKey?'Paste a new key to change it':'Finnhub API key'}" aria-label="Finnhub API key"><button class="primary" type="submit">Save</button></form>`+
   (window.__bankOwner?window.__bankOwner(devUid):'')+`<h3 class="devh">Give someone dev</h3><p class="hint" style="margin-top:0">Make a code and send it to them. They type it in Settings under their account, then you approve them here. Each code works once, for 7 days.</p><div class="bkp"><button class="primary" data-dv="make" type="button">Make a code</button></div><div id="devNew"></div>`+
    (list===null?ruleNote():list.length?`<ul class="list devl">${list.sort((a,b)=>(a.ok===true)-(b.ok===true)).map(a=>{const dt=a.at?(d=>shortDate(isoOf(d.getFullYear(),d.getMonth(),d.getDate())))(new Date(a.at)):'',ok=a.ok===true;return `<li data-u="${esc(a.id)}"><span>${esc(a.name||'Someone')}<small>${esc(ok?'Has dev':'Used a code '+dt+', waiting for you')}</small></span>${ok?'':`<button class="primary devok" type="button" data-dv="ok">Approve</button>`}<button class="rm" type="button" data-dv="rm" aria-label="${ok?'Remove dev from':'Say no to'} ${esc(a.name||'this person')}">×</button></li>`}).join('')}</ul>`:'<p class="hint">Nobody else has dev yet.</p>');setBadge(list?list.filter(a=>a.ok!==true).length:0)};
- const statsView=async()=>{devBody.innerHTML='<p class="hint" style="margin-top:0">Loading…</p>';let docs;
-  try{docs=(await fs.collection('stats').get()).docs.map(d=>d.data()).filter(x=>x&&Array.isArray(x.d))}catch(e){devBody.innerHTML='<p class="hint" style="margin-top:0">Couldn\'t load the numbers. Try again in a moment.</p>'+(isOwner?ruleNote():'');return}
+ // Developer numbers: show the last ones right away, then fetch new ones. A slow fetch says so, and one that stalls stops with Try again.
+ const SK=K+'-devstats';let statsRun=0;
+ const statsMsg=(t,btn)=>`<p class="hint" style="margin-top:0" id="devLoad">${t}</p>`+(btn?'<div class="bkp"><button class="add" data-dv="re" type="button">Try again</button></div>':'');
+ const statsView=async()=>{const run=++statsRun;let old=null;try{old=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}
+  if(Array.isArray(old)&&old.length){statsDraw(old,true)}else devBody.innerHTML=statsMsg('Loading…');
+  const slow=setTimeout(()=>{const l=$('devLoad');if(run===statsRun&&l)l.textContent='Still loading. This can take a little while on a slow connection.'},6000);
+  let docs;
+  try{docs=await Promise.race([fs.collection('stats').get(),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),45000))]);docs=docs.docs.map(d=>d.data()).filter(x=>x&&Array.isArray(x.d)).map(x=>({d:x.d}))}
+  catch(e){clearTimeout(slow);if(run!==statsRun)return;const l=$('devLoad');
+   if(Array.isArray(old)&&old.length&&l){l.textContent='Couldn\'t get newer numbers, so these are from last time.'}
+   else devBody.innerHTML=statsMsg(e.message==='slow'?'This is taking too long. Check your connection and try again.':'Couldn\'t load the numbers. Try again in a moment.',true)+(e.message!=='slow'&&isOwner?ruleNote():'');return}
+  clearTimeout(slow);if(run!==statsRun)return;try{localStorage.setItem(SK,JSON.stringify(docs))}catch(e){}statsDraw(docs,false)};
+ const statsDraw=(docs,stale)=>{
   const p=TODAY.split('-').map(Number),day=s=>{const a=String(s).split('-').map(Number);return new Date(a[0],a[1]-1,a[2]).getTime()},t=day(TODAY),ago=s=>Math.round((t-day(s))/864e5);
   const inLast=(x,n)=>x.d.filter(s=>{const a=ago(s);return a>=0&&a<n}),cnt=f=>docs.filter(f).length;
   const today=cnt(x=>x.d.includes(TODAY)),wk=cnt(x=>inLast(x,7).length),mo=cnt(x=>inLast(x,30).length),reg=cnt(x=>inLast(x,30).length>=4),nw=cnt(x=>{const f=x.d.slice().sort()[0];return ago(f)<7});
@@ -2849,6 +2860,7 @@ service cloud.firestore {
 <ul class="list devl"><li><span>Coming back<small>Used it on 4 or more days in the last 30</small></span><b>${reg}</b></li><li><span>New this week</span><b>${nw}</b></li><li><span>Everyone so far</span><b>${docs.length}</b></li></ul>
 <label style="margin-top:12px">People each day</label>${svg}
 <p class="hint">Counts people who sign in with Google, once a day each. It shows no names or budgets. People using it without signing in aren't counted.</p><div class="bkp"><button class="add" data-dv="re" type="button">Refresh</button></div><div id="devOwn"></div>`;
+  if(stale)devBody.insertAdjacentHTML('afterbegin','<p class="hint" style="margin-top:0" id="devLoad">Updating…</p>');
   ownerView()};
  devBody.addEventListener('click',async e=>{const b=e.target.closest('button[data-dv]');if(!b)return;const a=b.dataset.dv;
   if(a==='re')statsView();else if(a==='rules')copy(RULES(devUid),'Rules copied');else if(a==='copycode')copy(b.dataset.c,'Code copied');else if(a==='copyuid')copy(b.dataset.c,'User ID copied');
@@ -2881,9 +2893,9 @@ service cloud.firestore {
   if(u&&cur===u.uid)return;
   try{window.__bankAuth&&window.__bankAuth(u)}catch(e){}
   unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];listen.on=false;dbRef=null;dbReady=false;
-  isDev=false;isOwner=false;isWait=false;devUid='';devName='';devRow.hidden=true;dcBox.hidden=true;devCard.hidden=true;devBody.innerHTML='';
+  isDev=false;isOwner=false;isWait=false;devUid='';devName='';devRow.hidden=true;dcBox.hidden=true;devCard.hidden=true;devBody.innerHTML='';statsRun++;
   if(!u){authOut.hidden=false;authIn.hidden=true;hint.hidden=false;delBox.hidden=true;$('resetQ').textContent='Reset everything?';
-   if(cur){cur=null;try{localStorage.removeItem(UK)}catch(e){}fresh();toast(deleting?'Your account and everything in it are deleted':'Signed out. Your budget stays in your Google account')}
+   if(cur){cur=null;try{localStorage.removeItem(UK);localStorage.removeItem(SK)}catch(e){}fresh();toast(deleting?'Your account and everything in it are deleted':'Signed out. Your budget stays in your Google account')}
    deleting=false;
    sync('Saved on this device');return}
   let owner=null;try{owner=localStorage.getItem(UK)}catch(e){}
