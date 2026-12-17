@@ -67,7 +67,7 @@ h2,.big,.tile b,.mini b{font-family:Outfit,Inter,system-ui,sans-serif}
 .step output{min-width:36px;text-align:center;font-weight:700;font-size:18px}
 .remind{margin:12px 12px 0;display:flex;flex-direction:column;gap:6px}.remrow{display:flex;align-items:center;gap:10px;background:var(--tile);border-radius:12px;padding:8px 6px 8px 12px;font-size:14px}.remrow>svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--amb)}.remrow>span{flex:1;min-width:0}.remx{flex:none;min-width:40px;min-height:40px;border:0;background:transparent;color:var(--muted);font-size:20px}
 .pbsh{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--tile);font-size:13px;grid-column:1 / -1}
-.svl .track i{background:var(--good)!important}.svl .svn{color:var(--muted)}.svcard h2 .ic{color:var(--good)}#spSum .svd{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:2px}.pdshort{color:var(--neg)!important}.pdnext{margin:0 0 8px;color:var(--muted)}.pdnext b{color:var(--ink)}.pdl{list-style:none;margin:0;padding:0}.pdl li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.pdl li small{color:var(--muted);display:block}.pdl li.tot{font-weight:600}.pdsav{font-size:13px;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}.pdfree{display:flex;flex-direction:column;margin-top:10px;padding:10px 12px;background:var(--tile);border-radius:12px}.pdfree small{color:var(--muted)}.pdfree b{font-size:22px}.pdfree i{font-style:normal;color:var(--muted);font-size:13px}.pdfree.neg b{color:var(--neg)}.pdcf{margin-top:10px}.pdcf label{display:block;margin-bottom:4px}.pdcb{display:flex;gap:8px;margin-top:8px}
+.svl .track i{background:var(--good)!important}.svl .svn{color:var(--muted)}.svcard h2 .ic{color:var(--good)}#spSum .svd{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:2px}.svf label{margin-top:8px}.pdsav .inlk{font-size:13px}.pdshort{color:var(--neg)!important}.pdnext{margin:0 0 8px;color:var(--muted)}.pdnext b{color:var(--ink)}.pdl{list-style:none;margin:0;padding:0}.pdl li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.pdl li small{color:var(--muted);display:block}.pdl li.tot{font-weight:600}.pdsav{font-size:13px;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}.pdfree{display:flex;flex-direction:column;margin-top:10px;padding:10px 12px;background:var(--tile);border-radius:12px}.pdfree small{color:var(--muted)}.pdfree b{font-size:22px}.pdfree i{font-style:normal;color:var(--muted);font-size:13px}.pdfree.neg b{color:var(--neg)}.pdcf{margin-top:10px}.pdcf label{display:block;margin-bottom:4px}.pdcb{display:flex;gap:8px;margin-top:8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 12px 0}
 h2{font-size:20px;font-weight:600;margin:0 0 10px;line-height:1.15}
 .bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin:0 0 8px;gap:2px}
@@ -604,7 +604,7 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
   <div class="card" id="devCard" hidden><h2><span class="ic" data-ic="chart"></span>Developer</h2><div id="devBody"></div></div>
   <div class="card" id="bankCard" hidden><h2><span class="ic" data-ic="bank"></span>Bank connection</h2><p class="hint" style="margin-top:0">Developer only. Nobody else who uses the app sees this.</p><div id="bankBody"></div></div>
   <div class="card wrapcards">
-   <div class="foot"><span class="appver" id="appVer">Version 2026.12.17.2</span>
+   <div class="foot"><span class="appver" id="appVer">Version 2026.12.17.3</span>
     <div><button id="reset">Start over</button>
      <div class="confirm" id="confirm"><span id="resetQ">Reset everything?</span><button class="danger" id="yes">Reset</button><button id="no">Cancel</button></div></div></div>
    <p class="hint disc" id="disc">The figures in this app, like tax, savings and payoff dates, are estimates to help you plan. They aren't financial, tax or investment advice.</p>
@@ -1141,9 +1141,14 @@ $('remind').addEventListener('click',e=>{const b=e.target.closest('button[data-r
 $('remBtn').addEventListener('click',()=>{state.remind=state.remind===false;remDraw();save();toast(state.remind?'Bill reminders are on':'Bill reminders are off')});
 $('payCard').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='pdAsk'||b.id==='pdUpd'){pdForm=true;payCardDraw();const i=$('pdCash');i.value=state.cash?state.cash.v:'';i.focus();return}
+ if(b.id==='svUpd'){svForm=true;payCardDraw();const i=$('payCard').querySelector('input[data-sv]');if(i){i.focus();i.select&&i.select()}return}
+ if(b.id==='svNo'){svForm=false;payCardDraw();return}
+ if(b.id==='svOk'){const ins=[...$('payCard').querySelectorAll('input[data-sv]')],vals=[];for(const i of ins){const v=i.value.trim(),n=parseFloat(v.replace(/[$,\s]/g,''));if(v&&!(isFinite(n)&&Math.abs(n)<1e8)){i.focus();toast('Type an amount, like 1200');return}vals.push([i.dataset.sv,v?String(Math.round(n*100)/100):''])}
+  let ch=0;for(const [id,v] of vals){const a=state.accts.find(x=>x.id===id);if(a&&a.bal!==v){a.bal=v;a.at=TODAY;ch++}}svForm=false;renderAll();payCardDraw();if(ch){save();toast(ch>1?'Updated your savings balances':'Updated your savings balance')}return}
  if(b.id==='pdCashNo'){pdForm=false;payCardDraw();return}
  if(b.id==='pdCashOk'){const v=$('pdCash').value.trim(),n=parseFloat(v.replace(/[$,\s]/g,''));if(v&&!(isFinite(n)&&Math.abs(n)<1e8)){$('pdCash').focus();toast('Type an amount, like 850');return}
   state.cash=v?{v:String(Math.round(n*100)/100),at:TODAY}:null;pdForm=false;payCardDraw();save();toast(v?'Saved your chequing balance':'Removed your chequing balance')}});
+$('payCard').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[data-sv]')){e.preventDefault();const k=$('svOk');if(k)k.click()}});
 $('pdCash').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('pdCashOk').click()}});
 $('calPrev').addEventListener('click',()=>{calM--;if(calM<0){calM=11;calY--}renderCal()});
 $('calNext').addEventListener('click',()=>{calM++;if(calM>11){calM=0;calY++}renderCal()});
@@ -1153,7 +1158,8 @@ function payPeriod(){let p=addDay(TODAY,1);for(let i=0;i<70&&!isPay(p);i++)p=add
  const bills=[];for(let d=TODAY;d<p;d=addDay(d,1)){const [y,m,dd]=parts(d);for(const i of billsOn(y,m-1,dd))if(!isOnce(i))bills.push({i,iso:d})}
  return {next:p,days:dn(p)-dn(TODAY),bills,tot:bills.reduce((a,b)=>a+num(b.i.amt),0)}}
 const whenTxt=iso=>iso===TODAY?'Today':iso===addDay(TODAY,1)?'Tomorrow':shortDate(iso);
-function paceBox(sv){const P=monthPace(),neg=P.v<0;return `<div class="pdfree${neg?' neg':''}"><small>${neg?'On pace to be short in '+esc(P.mn):'On pace to save in '+esc(P.mn)}</small><b>${esc(money(Math.abs(P.v)))}</b><i>If your spending keeps going the way it has so far this month.</i>${sv>0?`<span class="pdsav">Savings: ${esc(money(sv))} if you need it</span>`:''}</div>`}
+let svForm=false;const svAccts=()=>state.accts.filter(a=>a.kind==='Savings'&&!a.sold&&a.cur!=='USD');
+function paceBox(sv){const P=monthPace(),neg=P.v<0,A=svAccts();return `<div class="pdfree${neg?' neg':''}"><small>${neg?'On pace to be short in '+esc(P.mn):'On pace to save in '+esc(P.mn)}</small><b>${esc(money(Math.abs(P.v)))}</b><i>If your spending keeps going the way it has so far this month.</i>${A.length?`<span class="pdsav">Savings: ${esc(money(sv))}${sv>0?' if you need it':''}${svForm?'':' · <button type="button" class="inlk" id="svUpd">Update</button>'}</span>`:''}</div>`+(svForm&&A.length?`<div class="pdcf svf">${A.map(a=>`<label for="sv_${esc(a.id)}">${esc(a.name)}</label><span class="money"><input id="sv_${esc(a.id)}" data-sv="${esc(a.id)}" inputmode="decimal" maxlength="11" autocomplete="off" value="${esc(a.bal)}"></span>`).join('')}<div class="pdcb"><button type="button" class="primary" id="svOk">Save</button><button type="button" id="svNo">Cancel</button></div></div>`:'')}
 function payCardDraw(){const c=$('payCard');if(!c)return;const P=ISO.test(state.payAnchor||'')||state.payFreq==='daily'||state.payFreq==='semimonthly'?payPeriod():null;
  if(!P||!(calc().month>0)){c.hidden=true;return}c.hidden=false;
  let h=`<p class="pdnext">Next payday <b>${esc(P.days===1?'tomorrow':shortDate(P.next))}</b>${P.days>1?' · '+P.days+' days away':''}</p>`;
