@@ -605,7 +605,7 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
   <div class="card" id="devCard" hidden><h2><span class="ic" data-ic="chart"></span>Developer</h2><div id="devBody"></div></div>
   <div class="card" id="bankCard" hidden><h2><span class="ic" data-ic="bank"></span>Bank connection</h2><p class="hint" style="margin-top:0">Developer only. Nobody else who uses the app sees this.</p><div id="bankBody"></div></div>
   <div class="card wrapcards">
-   <div class="foot"><span class="appver" id="appVer">Version 2026.12.19.1</span>
+   <div class="foot"><span class="appver" id="appVer">Version 2026.12.19.2</span>
     <div><button id="reset">Start over</button>
      <div class="confirm" id="confirm"><span id="resetQ">Reset everything?</span><button class="danger" id="yes">Reset</button><button id="no">Cancel</button></div></div></div>
    <p class="hint disc" id="disc">The figures in this app, like tax, savings and payoff dates, are estimates to help you plan. They aren't financial, tax or investment advice.</p>
@@ -1401,9 +1401,11 @@ function onceTip(oT){const ty=+TODAY.slice(0,4),tm=+TODAY.slice(5,7)-1;if(spY!==
  const wb=`<button type="button" class="inlk otwhy" aria-expanded="${otWhy}">${otWhy?'Hide':'Why'}</button>`;
  const why=otWhy?`<small class="rl otd">One-time buys come out of the ${esc(money0(room))} you have left over each month after bills and savings. ${co>0.005?' Other categories going over, at the pace you\'re spending this month, take '+esc(money(co))+' off that.':''}${ex>0.005?' Extra money in adds '+esc(money(ex))+'.':ex<-0.005?' Pay below the estimate takes '+esc(money(-ex))+' off.':''} You've spent ${esc(money(oT))} on them in ${esc(mn)}${left>0.005?', so '+esc(money(left))+' is left for the '+(dl<7?'rest of the month':'next '+(Math.round(dl/7*10)/10)+' weeks'):''}.${us>=1?' You usually spend about '+esc(money0(us))+' a month on them'+(us>room?', which is more than your left over.':'.'):''}</small>`:'';
  if(left<=0.005)return `<small class="rl crt">One-time buys are past your left over. ${esc(mn)} is on pace ${left<-0.5?'to be '+esc(money0(-left))+' short':'to have nothing left'}. Holding off until ${esc(nm)} keeps you on track. ${wb}</small>${why}`;
- const amt=dl<7?money(Math.floor(left*100)/100):(left/(dl/7)>=10?money0(Math.floor(left/(dl/7))):money(Math.floor(left/(dl/7)*100)/100));
- const hi=us>=1&&oT>us+0.005;
- return `<small class="rl ${hi?'crt':'otip'}">${hi?'You\'re past the '+esc(money0(us))+' you usually spend on one-time buys in a month. ':''}Keep one-time buys under ${esc(amt)}${dl<7?' for the rest of '+esc(mn):' a week'} to stay within your left over. ${wb}</small>${why}`}
+ const day=+TODAY.slice(8,10),dow=(new Date(ty,tm,day).getDay()+6)%7,ws=Math.max(1,day-dow),wsIso=TODAY.slice(0,8)+String(ws).padStart(2,'0'),L=new Date(ty,tm+1,0).getDate(),dlW=L-ws+1,
+  oW=monthTx(ty,tm).filter(t=>inOnce(t.cat)&&t.date>=wsIso).reduce((a,t)=>a+t.amt,0),wk=dlW<7?left+oW:(left+oW)/(dlW/7),wkS=wk>=10?money0(Math.floor(wk)):money(Math.floor(wk*100)/100),per=dlW<7?' for the rest of '+esc(mn):' a week';
+ const hi=us>=1&&oT>us+0.005,ow=oW>Math.floor(wk*100)/100+0.005;
+ if(ow)return `<small class="rl crt">You've spent ${esc(money(oW))} on one-time buys this week, past the ${esc(wkS)}${per} that keeps you within your left over. ${wb}</small>${why}`;
+ return `<small class="rl ${hi?'crt':'otip'}">${hi?'You\'re past the '+esc(money0(us))+' you usually spend on one-time buys in a month. ':''}${esc(money(oW))} of ${esc(wkS)}${dlW<7?' left for the rest of '+esc(mn):' this week'} on one-time buys. Staying under it keeps you within your left over. ${wb}</small>${why}`}
 function crLine(v,P){const neg=P.filter(x=>x.amt<0),mn=x=>new Date(x.from[0],x.from[1],1).toLocaleDateString('en-CA',{month:'long'});
  if(neg.length===1){const x=neg[0];return x.n>1?money(-v)+' this month, part '+x.i+' of '+x.n+' of '+mn(x)+'\'s '+money(-x.tot):money(-v)+' from '+mn(x)}
  if(neg.length>1){const ns=[...new Set(neg.map(mn))];return money(-v)+' this month from going over in '+ns.join(' and ')}
