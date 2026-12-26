@@ -18,9 +18,6 @@
 window.setAppIcon=function(k){var ok=APP_ICONS.some(function(x){return x[0]===k});if(!ok)k='g';
 document.getElementById('mf').href=k==='g'?'manifest.json':'manifest-'+k+'.json';document.getElementById('ati').href='icons/'+k+'-180.png';document.getElementById('fav').href='icons/'+k+'-192.png';return k};
 try{setAppIcon(localStorage.getItem('budget-icon')||'g')}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f4f8fb,#0b1726);--ink:light-dark(#10223a,#eef4fa);--muted:light-dark(#4a5d73,#a9bccf);
@@ -581,11 +578,11 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
    <div class="setrow"><label>App icon</label><div class="appicons" id="appIcons"></div><p class="hint" style="margin:6px 0 0">The new icon shows on your home screen after you remove the app and add it again.</p></div>
   </div>
   <div class="card">
-   <h2><span class="ic" data-ic="user"></span>Your account</h2>
+   <h2><span class="ic" data-ic="user"></span>Your data</h2>
    <p class="hint" style="margin-top:0" id="sync">Saved on this device</p>
    <div class="setrow"><label for="liveSel">Province or territory you live in</label><select id="liveSel"></select></div>
    <button class="toggle" id="remBtn" aria-pressed="true"><span><b>Bill reminders</b><small>Shows bills due today or tomorrow at the top of Home. They show in the app only, not as phone notifications.</small></span><i aria-hidden="true"></i></button>
-   <p class="hint">Your budget is saved only on this phone or computer. Nothing is sent to a server, so each device has its own copy. To move it, use Copy a backup below, then Restore a backup on the other device.</p>
+   <p class="hint">Your budget is saved only in this browser on this device. It's never sent to the app's maker or anyone else, so each device keeps its own copy. To move it, use Copy a backup below, then Restore a backup on the other device.</p><p class="hint">On iPhone, add the app to your Home Screen. In Safari alone, iPhone can clear a website's saved data if you don't open it for 7 days.</p>
    <div class="bkp"><button class="add" id="bkCopy" type="button">Copy a backup</button><button class="add" id="bkOpen" type="button">Restore a backup</button></div>
    <form id="bkForm" hidden><textarea id="bkText" rows="4" placeholder="Paste a backup here" aria-label="Backup to restore"></textarea><p class="hint">This replaces everything in the app with the backup.</p><div class="bkp"><button class="primary" type="submit">Restore</button><button class="add" type="button" id="bkCancel">Cancel</button></div></form>
    <p class="hint">A backup is all your numbers as text. Paste it into another copy of the app to move them over.</p>
@@ -594,11 +591,11 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
    <p class="hint" id="exHint">Download my data saves everything in the app as one file. The spreadsheet lists every purchase and money in, for Excel or Numbers.</p>
   </div>
   <div class="card wrapcards">
-   <div class="foot"><span class="appver" id="appVer">Version 2026.12.25.1</span>
+   <div class="foot"><span class="appver" id="appVer">Version 2026.12.26.1</span>
     <div><button id="reset">Start over</button>
      <div class="confirm" id="confirm"><span id="resetQ">Reset everything?</span><button class="danger" id="yes">Reset</button><button id="no">Cancel</button></div></div></div>
    <p class="hint disc" id="disc">The figures in this app, like tax, savings and payoff dates, are estimates to help you plan. They aren't financial, tax or investment advice.</p>
-   <p class="hint legal" id="legal" hidden></p>
+   <p class="hint legal" id="legal"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
   </div>
  </section>
  <section class="panel" id="p-shop" aria-label="Shopping and meals">
@@ -1337,8 +1334,8 @@ function parseStubL(pl){const segs=[],lines=[];
  return {date,net,gross:G,tax,cpp,ei,vac:isFinite(vac)&&G>vac?vac:NaN,pp}}
 
 let pdfLib=null;
-function loadPdf(){if(pdfLib)return pdfLib;pdfLib=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
- sc.onload=()=>{const L=window.pdfjsLib;if(!L)return rej();L.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res(L)};sc.onerror=()=>{pdfLib=null;rej()};document.head.appendChild(sc)});return pdfLib}
+function loadPdf(){if(pdfLib)return pdfLib;pdfLib=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='lib/pdf.min.js';
+ sc.onload=()=>{const L=window.pdfjsLib;if(!L)return rej();L.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';res(L)};sc.onerror=()=>{pdfLib=null;rej()};document.head.appendChild(sc)});return pdfLib}
 async function pdfPages(L,buf){const doc=await L.getDocument({data:buf,isEvalSupported:false}).promise,pages=[];
  for(let i=1;i<=Math.min(doc.numPages,40);i++){const pg=await doc.getPage(i),tc=await pg.getTextContent();pages.push(tc.items.filter(t=>'str' in t).map(t=>({s:t.str,x:t.transform[4],y:t.transform[5],w:t.width})))}
  return pages}
@@ -2647,7 +2644,7 @@ const GD=()=>{const web=!!$('signIn');return [
  ['coin','#2fbf71','1. Add your pay','On the Plan tab, type your wage or salary and when you get paid. Tax is worked out for you.','p-pay'],
  ['home','#2fbf71','2. Add your bills','Also on Plan. Add rent, phone, insurance and anything else that repeats. Left over updates as you go.','bills'],
  ['bag','#f08a3c','3. Track your spending','On Spending, add what you buy or import a bank statement. Scan receipts on the Shopping tab.','p-spend'],
- ['user','#9b7be0','4. Keep it safe',web?'Sign in with Google so your budget is saved and works on any phone or computer.':'Your budget saves to your account by itself, so it\'s on any phone or computer.',web?'signin':null]]};
+ ['user','#9b7be0','4. Keep it safe',web?'Sign in with Google so your budget is saved and works on any phone or computer.':'Your budget stays on this device. Copy a backup in Settings now and then, so you can bring it back if you change phones.',web?'signin':null]]};
 let gdI=0;function gdOpen(i){gdI=i||0;let o=$('guide');if(!o){o=document.createElement('div');o.id='guide';o.className='guide';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','How to use this app');document.body.appendChild(o);o.addEventListener('click',gdClick)}o.innerHTML='';o.hidden=false;gdDraw()}
 function gdDraw(){const S=GD(),[i,c,t,d,go]=S[gdI],last=gdI===S.length-1;const G=$('guide');let B=G.querySelector('.gdb'),sw=!!B;if(!B){G.innerHTML='<div class="gdb"></div>';B=G.querySelector('.gdb')}B.innerHTML=`<button type="button" class="gdx" data-g="skip">${last?'Close':'Skip'}</button><span class="gdi" style="--c:${c}">${ic(i)}</span><h2>${esc(t)}</h2><p>${esc(d)}</p><div class="gddots">${S.map((x,k)=>`<i${k===gdI?' class="on"':''}></i>`).join('')}</div><div class="gdbtns">${gdI?'<button type="button" data-g="back">Back</button>':''}${go==='signin'?'<button type="button" class="primary" data-g="signin">Sign in with Google</button>':go?'<button type="button" data-g="go">Take me there</button>':''}<button type="button" class="${go==='signin'?'':'primary'}" data-g="${last?'done':'next'}">${last?(go==='signin'?'Later':'Done'):gdI?'Next':'Start'}</button></div>`;if(sw&&motionOK()){B.classList.remove('sw');void B.offsetWidth;B.classList.add('sw')}const f=$('guide').querySelector('.primary');f&&f.focus({preventScroll:true})}
 function gdClose(){const o=$('guide');if(o)o.hidden=true;try{localStorage.setItem('budget-guide','1')}catch(e){}}
