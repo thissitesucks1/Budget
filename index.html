@@ -353,7 +353,7 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
 .exh{font-size:15px;margin:16px 0 0}.disc{margin:12px 0 0;font-size:13px}.legal{margin:6px 0 0;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 12px}.legal[hidden]{display:none}.legal a{color:var(--accent,inherit)}
 .lgate{z-index:90}.lgate select{width:100%;margin:0 0 14px;font-size:16px;min-height:46px}.lgate .gdb p{min-height:0}
 .appicons{display:flex;flex-wrap:wrap;gap:8px}.appicons button{padding:0;width:54px;height:54px;border-radius:14px;border:3px solid transparent;background:none;min-height:0}.appicons button[aria-pressed=true]{border-color:var(--ink)}.appicons img{width:100%;height:100%;border-radius:11px;display:block}
-</style>
+.docsheet{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}.docsheet[hidden]{display:none}.docbox{background:var(--card);color:var(--ink);width:100%;max-width:720px;max-height:88vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}.dochd{display:flex;justify-content:flex-end;padding:8px 10px 0}.docx{min-height:40px;font-weight:600}.docbody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 18px 24px;font-size:15px;line-height:1.55}.docbody h1{font-size:22px;margin:0 0 2px}.docbody h2{font-size:17px;margin:20px 0 4px}.docbody p,.docbody li{margin:6px 0}.docbody ul{padding-left:20px}.docbody .muted{color:var(--muted);font-size:13px}.docbody .box{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:12px 0}.docbody a{color:var(--accink)}.docft{border-top:1px solid var(--line);padding:10px 18px 14px}.docft[hidden]{display:none}.docft p{margin:0 0 8px;font-size:13px;color:var(--muted)}.docft .docok{width:100%}.legal a{color:var(--accink);text-decoration:underline}</style>
 </head>
 <body>
 <div class="mini" id="mini" hidden><div><small>Left over a month</small><b id="mLeft">$0</b></div><div style="text-align:right"><small id="mPayL">Each pay</small><b id="mPay">$0</b><small id="mGross" class="mg"></small></div></div>
@@ -582,7 +582,7 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
    <p class="hint" style="margin-top:0" id="sync">Saved on this device</p>
    <div class="setrow"><label for="liveSel">Province or territory you live in</label><select id="liveSel"></select></div>
    <button class="toggle" id="remBtn" aria-pressed="true"><span><b>Bill reminders</b><small>Shows bills due today or tomorrow at the top of Home. They show in the app only, not as phone notifications.</small></span><i aria-hidden="true"></i></button>
-   <p class="hint">Your budget is saved only in this browser on this device. It's never sent to the app's maker or anyone else, so each device keeps its own copy. To move it, use Copy a backup below, then Restore a backup on the other device.</p><p class="hint">On iPhone, add the app to your Home Screen. In Safari alone, iPhone can clear a website's saved data if you don't open it for 7 days.</p>
+   <p class="hint">Your budget is saved only in this browser on this device. It's never sent to the app's maker or anyone else, so each device keeps its own copy. To move it, use Copy a backup below, then Restore a backup on the other device.</p><p class="hint">On iPhone, add the app to your Home Screen. In Safari alone, iPhone can clear a website's saved data if you don't open it for 7 days.</p><div class="bkp"><button class="add" type="button" data-doc="privacy">Privacy policy</button><button class="add" type="button" data-doc="terms">Terms of use</button></div>
    <div class="bkp"><button class="add" id="bkCopy" type="button">Copy a backup</button><button class="add" id="bkOpen" type="button">Restore a backup</button></div>
    <form id="bkForm" hidden><textarea id="bkText" rows="4" placeholder="Paste a backup here" aria-label="Backup to restore"></textarea><p class="hint">This replaces everything in the app with the backup.</p><div class="bkp"><button class="primary" type="submit">Restore</button><button class="add" type="button" id="bkCancel">Cancel</button></div></form>
    <p class="hint">A backup is all your numbers as text. Paste it into another copy of the app to move them over.</p>
@@ -591,11 +591,11 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
    <p class="hint" id="exHint">Download my data saves everything in the app as one file. The spreadsheet lists every purchase and money in, for Excel or Numbers.</p>
   </div>
   <div class="card wrapcards">
-   <div class="foot"><span class="appver" id="appVer">Version 2026.12.26.1</span>
+   <div class="foot"><span class="appver" id="appVer">Version 2026.12.26.2</span>
     <div><button id="reset">Start over</button>
      <div class="confirm" id="confirm"><span id="resetQ">Reset everything?</span><button class="danger" id="yes">Reset</button><button id="no">Cancel</button></div></div></div>
    <p class="hint disc" id="disc">The figures in this app, like tax, savings and payoff dates, are estimates to help you plan. They aren't financial, tax or investment advice.</p>
-   <p class="hint legal" id="legal"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
+   <p class="hint legal" id="legal"><a href="privacy.html" data-doc="privacy">Privacy policy</a> · <a href="terms.html" data-doc="terms">Terms of use</a></p>
   </div>
  </section>
  <section class="panel" id="p-shop" aria-label="Shopping and meals">
@@ -2744,6 +2744,93 @@ sync('Saved on this device only');
  box.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;cur=setAppIcon(b.dataset.k);try{localStorage.setItem('budget-icon',cur)}catch(e){}draw();toast('Icon changed. Remove the app from your home screen and add it again to see it')})})();
 }
 </script>
+<template id="doc-privacy">
+<h1>Privacy policy</h1>
+<p class="muted">Budget app · Last updated December 26, 2026</p>
+
+<div class="box">
+<p><b>The short version:</b> Budget has no accounts. Your budget is saved only in the browser on your own device. It's never sent to the app's maker or anyone else, and the app has no ads, analytics or tracking.</p>
+</div>
+
+<h2>Who this policy is from</h2>
+<p>Budget is a personal app made by an individual in British Columbia, Canada, and shared with a few people they know. The app's maker doesn't collect any information from you. If you have a question about privacy, ask the person who shared the app with you.</p>
+
+<h2>What the app saves, and where</h2>
+<p>Everything you enter stays in your browser's storage on the device you're using. That includes your pay and deductions, bills and budgets, purchases and money in, savings accounts and goals, receipts, shopping lists and settings.</p>
+<p>The developer can't see, reach or recover this information. Each device and each browser keeps its own separate copy.</p>
+
+<h2>Screenshots, photos, PDFs and spreadsheets</h2>
+<p>When you import a screenshot, photo, PDF or CSV file, the app reads it on your device. Text in pictures is read by a text reader that runs inside your browser. Files aren't uploaded, and the app doesn't keep the file itself, only the purchases, balances or pay details you choose to keep.</p>
+<p>If a pay stub shows a social insurance number, the app blanks it out and doesn't save it.</p>
+
+<h2>What leaves your device</h2>
+<ul>
+<li><b>Loading the app:</b> the app is hosted on GitHub Pages. Like any website, GitHub receives your device's internet address and basic browser details when the app's files load, and handles them under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub's privacy statement</a>. None of your budget is part of that.</li>
+<li><b>US dollar exchange rate:</b> if you add an account in US dollars, the app asks the Bank of Canada's public website for the day's exchange rate. The request contains none of your information.</li>
+<li><b>Links you tap:</b> some tips link to government and other websites. Those sites have their own privacy policies.</li>
+</ul>
+<p>The app uses no cookies, no advertising, no analytics and no third-party trackers. Nothing about you is sold or shared.</p>
+
+<h2>Backups and downloads</h2>
+<p>You can copy a backup, download your data or download a spreadsheet of purchases from Settings. These hold all of your budget information. Where you paste or save them is up to you, so keep them somewhere safe.</p>
+
+<h2>Keeping and deleting your data</h2>
+<p>Your data stays on your device until you delete it. You can delete it at any time in any of these ways:</p>
+<ul>
+<li>In the app, go to Settings and tap Start over, then Reset.</li>
+<li>Clear this website's data in your browser's settings.</li>
+<li>Remove the app from your Home Screen and clear its website data.</li>
+</ul>
+<p>On iPhone, Safari can clear a website's saved data if you don't open it for 7 days. Adding the app to your Home Screen prevents that, and a backup protects you either way.</p>
+
+<h2>Earlier versions of the app</h2>
+<p>Before December 25, 2026, the app offered sign-in with Google, which kept a copy of your budget in Google's Firebase cloud service so it worked across devices. Those features have been removed. If you used sign-in, a copy of your budget may still be stored there until it's deleted. To have it deleted now, or to get a copy, ask the person who shared the app with you.</p>
+
+<h2>Children</h2>
+<p>Budget is made for adults and isn't directed at children under 13. The app doesn't collect anyone's information, a child's included.</p>
+
+<h2>Your rights</h2>
+<p>Because your budget stays on your device, the developer holds no personal information about you from the current app. For a copy of an earlier cloud copy, its deletion, or any privacy concern, ask the person who shared the app with you. If you're not satisfied with the answer, you can contact the <a href="https://www.priv.gc.ca/" target="_blank" rel="noopener">Office of the Privacy Commissioner of Canada</a> or, in British Columbia, the <a href="https://www.oipc.bc.ca/" target="_blank" rel="noopener">Office of the Information and Privacy Commissioner for BC</a>.</p>
+
+<h2>Changes to this policy</h2>
+<p>If the app starts handling information differently, this page will be updated before that change, with a new date at the top.</p>
+</template><template id="doc-terms">
+<h1>Terms of use</h1>
+<p class="muted">Budget app · Last updated December 26, 2026</p>
+
+<h2>Using the app</h2>
+<p>Budget is a free tool for planning your own money. By using it, you agree to these terms. If you don't agree, please don't use it.</p>
+
+<h2>Estimates, not advice</h2>
+<p>Figures in the app, such as take-home pay, tax, deductions, savings growth, payoff dates and spending tips, are estimates to help you plan. They can be wrong or out of date, and they don't know your full situation. They aren't financial, tax, legal or investment advice. Check anything important with your bank, the Canada Revenue Agency or a qualified professional before you rely on it.</p>
+
+<h2>Your information</h2>
+<p>Your budget is saved only on your own device, as described in the <a href="privacy.html" data-doc="privacy">privacy policy</a>. You're responsible for keeping your device secure and for keeping backups. The developer can't recover data that's lost or deleted from your device.</p>
+
+<h2>Imports</h2>
+<p>Amounts read from screenshots, photos, PDFs and spreadsheets can be misread. Check imported purchases and balances before you rely on them.</p>
+
+<h2>No guarantee</h2>
+<p>The app is provided as is. It may change, have mistakes or stop being available. To the extent the law allows, the developer isn't responsible for losses that come from using it. Nothing in these terms takes away rights you have under consumer protection law.</p>
+
+<h2>Changes</h2>
+<p>These terms may be updated. The date at the top shows when they last changed.</p>
+
+<h2>Questions</h2>
+<p>Ask the person who shared the app with you. These terms are governed by the laws of British Columbia and the federal laws of Canada that apply there.</p>
+</template><script>(()=>{let box=null,last=null;
+ let first=false;const OK='budget-privacy-ok';
+ const close=()=>{if(!box)return;box.hidden=true;document.body.style.overflow='';if(first){first=false;try{localStorage.setItem(OK,'1')}catch(e){}}if(last&&last.focus)last.focus()};
+ const open=(k,f)=>{const t=document.getElementById('doc-'+k);if(!t)return false;last=document.activeElement;first=!!f;
+  if(!box){box=document.createElement('div');box.className='docsheet';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
+   box.innerHTML='<div class="docbox"><div class="dochd"><button type="button" class="docx" aria-label="Close">Done</button></div><div class="docbody" tabindex="-1"></div><div class="docft" hidden><p>You can read this again any time in Settings, under Your data.</p><button type="button" class="primary docx docok">OK</button></div></div>';document.body.appendChild(box);
+   box.addEventListener('click',e=>{if(e.target===box||e.target.closest('.docx'))close()});
+   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box&&!box.hidden)close()})}
+  box.querySelector('.docft').hidden=!first;box.querySelector('.dochd .docx').textContent=first?'OK':'Done';const b=box.querySelector('.docbody');b.innerHTML='';b.appendChild(t.content.cloneNode(true));box.setAttribute('aria-label',k==='terms'?'Terms of use':'Privacy policy');
+  box.hidden=false;document.body.style.overflow='hidden';b.scrollTop=0;b.focus();return true};
+ document.addEventListener('click',e=>{const a=e.target.closest('[data-doc]');if(!a)return;if(open(a.dataset.doc))e.preventDefault()});
+ window.openDoc=open;
+ try{if(localStorage.getItem(OK)!=='1')open('privacy',true)}catch(e){}})();</script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
