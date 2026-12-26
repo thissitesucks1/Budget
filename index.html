@@ -356,10 +356,6 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
 .exh{font-size:15px;margin:16px 0 0}.disc{margin:12px 0 0;font-size:13px}.legal{margin:6px 0 0;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 12px}.legal[hidden]{display:none}.legal a{color:var(--accent,inherit)}
 .lgate{z-index:90}.lgate select{width:100%;margin:0 0 14px;font-size:16px;min-height:46px}.lgate .gdb p{min-height:0}
 .appicons{display:flex;flex-wrap:wrap;gap:8px}.appicons button{padding:0;width:54px;height:54px;border-radius:14px;border:3px solid transparent;background:none;min-height:0}.appicons button[aria-pressed=true]{border-color:var(--ink)}.appicons img{width:100%;height:100%;border-radius:11px;display:block}
-.delacc{color:#e5534b;margin-top:10px;min-height:0;padding:4px 0}#delQ{margin-top:6px}.cns{text-align:left}.cns h2{text-align:center}.cns ul{margin:0 0 12px;padding-left:20px;color:var(--muted);font-size:15px;line-height:1.45}.cns li{margin-bottom:8px}.cns .cnsl{min-height:0;margin:0 0 10px;font-size:14px;max-width:none}.cns .cnsa{min-height:0;margin:0 0 14px;font-size:14px;max-width:none}
-.devtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.devtiles span{background:var(--soft,rgba(127,127,127,.1));border-radius:12px;padding:10px;display:flex;flex-direction:column}.devtiles small{color:var(--muted);font-size:12px}.devtiles b{font-size:24px}.devl li{display:flex;justify-content:space-between;align-items:center;gap:8px}.devl small{display:block;color:var(--muted);font-size:12px}.devh{font-size:16px;margin:18px 0 6px}.devcode{display:flex;gap:8px;align-items:center;margin-top:8px}.devcode b{font:600 20px ui-monospace,monospace;letter-spacing:.08em;flex:1}.devcode input{flex:1}.devcode[hidden]{display:none}
-.devcode.uidrow{display:block}.devcode.uidrow b{display:block;font:600 14px ui-monospace,monospace;letter-spacing:0;word-break:break-all;overflow-wrap:anywhere;background:var(--tile);border-radius:10px;padding:10px 12px}.devcode.uidrow button{display:block;width:100%;margin-top:8px}.devl .devok{min-height:36px;padding:6px 12px;font-size:14px}
-.bkl li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center}.bkl li .bkfix{grid-column:2/4}.bkl li .bkrm{grid-column:2/4;justify-self:start}.bkl .bkn{display:flex;flex-direction:column;min-width:0}.bkl .bkn small{color:var(--muted);font-size:12px;overflow-wrap:anywhere}.bkwarn{color:#e5534b}.bankln{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.bankln[hidden]{display:none}.bankln .linkbtn{min-height:0;padding:0}.bkfix,.bkrm{min-height:36px;padding:6px 12px;font-size:14px}
 </style>
 </head>
 <body>
@@ -413,7 +409,7 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
    <div class="stubfix" id="stubFix" hidden><p id="stubFixT"></p><button class="primary" id="stubUse">Use these</button></div></div>
  </section>
  <section class="panel" id="p-spend" aria-label="Spending">
-  <div class="card impcard sptop"><div class="sprow"><button class="primary" id="addBtn" type="button" aria-expanded="false"><span class="ic" data-ic="plus"></span>Add</button><button id="impBtn" class="imp impany" type="button"><span class="ic" data-ic="up"></span>Import</button><button id="shopBtn" type="button" aria-label="Shopping list and meals"><span class="ic" data-ic="cart"></span>List</button></div><p class="hint impmsg" id="impMsg">Import bank PDFs, CSVs, screenshots or pay stubs.</p><p class="hint bankln" id="bankLine" hidden></p><button id="cashBtn" type="button" hidden></button></div>
+  <div class="card impcard sptop"><div class="sprow"><button class="primary" id="addBtn" type="button" aria-expanded="false"><span class="ic" data-ic="plus"></span>Add</button><button id="impBtn" class="imp impany" type="button"><span class="ic" data-ic="up"></span>Import</button><button id="shopBtn" type="button" aria-label="Shopping list and meals"><span class="ic" data-ic="cart"></span>List</button></div><p class="hint impmsg" id="impMsg">Import bank PDFs, CSVs, screenshots or pay stubs.</p><button id="cashBtn" type="button" hidden></button></div>
   <div class="card" id="qaCard" hidden>
    <h2 id="qaHead"><span class="ic" data-ic="plus"></span>Add by hand</h2>
    <div class="seg" id="qaKind" role="group" aria-label="Money out or in" style="margin-bottom:10px"><button type="button" data-v="out" aria-pressed="true">Spent</button><button type="button" data-v="in" aria-pressed="false">Got cash or money</button></div>
@@ -589,12 +585,7 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
    <p class="hint" style="margin-top:0" id="sync">Saved on this device</p>
    <div class="setrow"><label for="liveSel">Province or territory you live in</label><select id="liveSel"></select></div>
    <button class="toggle" id="remBtn" aria-pressed="true"><span><b>Bill reminders</b><small>Shows bills due today or tomorrow at the top of Home. They show in the app only, not as phone notifications.</small></span><i aria-hidden="true"></i></button>
-   <div id="authOut" class="bk"><button class="primary" id="signIn" type="button">Sign in with Google</button></div>
-   <div id="authIn" class="bk" hidden><p class="hint" id="who" style="margin:0;flex:1"></p><button class="add" id="signOut" type="button">Sign out</button></div>
-   <div id="devRow" class="bk" hidden><button class="add" id="devBtn" type="button">Developer</button></div>
-   <div id="devCodeBox" hidden><button class="linkbtn" id="devCodeOpen" type="button">Have a developer code?</button><form id="devCodeF" class="devcode" hidden><input id="devCodeIn" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="Code" aria-label="Developer code"><button class="primary" type="submit">Use</button></form><p class="hint" id="devWait" hidden>Your developer code is in. Developer turns on once the owner approves you.</p></div>
-   <div id="delBox" hidden><button class="linkbtn delacc" id="delOpen" type="button">Delete my account</button><div id="delQ" hidden><p class="hint">This deletes your budget from your Google account, your usage record, any list codes you made, and your sign-in with this app. It can't be undone. Use Download my data first if you want a copy.</p><div class="bkp"><button class="danger" id="delYes" type="button">Delete my account</button><button class="add" id="delNo" type="button">Cancel</button></div></div></div>
-   <p class="hint" id="authHint">Sign in to keep your budget in your Google account, on any phone or computer. Everyone who signs in gets their own budget.</p>
+   <p class="hint">Your budget is saved only on this phone or computer. Nothing is sent to a server, so each device has its own copy. To move it, use Copy a backup below, then Restore a backup on the other device.</p>
    <div class="bkp"><button class="add" id="bkCopy" type="button">Copy a backup</button><button class="add" id="bkOpen" type="button">Restore a backup</button></div>
    <form id="bkForm" hidden><textarea id="bkText" rows="4" placeholder="Paste a backup here" aria-label="Backup to restore"></textarea><p class="hint">This replaces everything in the app with the backup.</p><div class="bkp"><button class="primary" type="submit">Restore</button><button class="add" type="button" id="bkCancel">Cancel</button></div></form>
    <p class="hint">A backup is all your numbers as text. Paste it into another copy of the app to move them over.</p>
@@ -602,10 +593,8 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
    <div class="bkp"><button class="add" id="exJson" type="button">Download my data</button><button class="add" id="exCsv" type="button">Purchases spreadsheet</button></div>
    <p class="hint" id="exHint">Download my data saves everything in the app as one file. The spreadsheet lists every purchase and money in, for Excel or Numbers.</p>
   </div>
-  <div class="card" id="devCard" hidden><h2><span class="ic" data-ic="chart"></span>Developer</h2><div id="devBody"></div></div>
-  <div class="card" id="bankCard" hidden><h2><span class="ic" data-ic="bank"></span>Bank connection</h2><p class="hint" style="margin-top:0">Developer only. Nobody else who uses the app sees this.</p><div id="bankBody"></div></div>
   <div class="card wrapcards">
-   <div class="foot"><span class="appver" id="appVer">Version 2026.12.21.1</span>
+   <div class="foot"><span class="appver" id="appVer">Version 2026.12.25.1</span>
     <div><button id="reset">Start over</button>
      <div class="confirm" id="confirm"><span id="resetQ">Reset everything?</span><button class="danger" id="yes">Reset</button><button id="no">Cancel</button></div></div></div>
    <p class="hint disc" id="disc">The figures in this app, like tax, savings and payoff dates, are estimates to help you plan. They aren't financial, tax or investment advice.</p>
@@ -672,10 +661,6 @@ nav.tabs button[data-p=p-cal][aria-selected=true] svg{color:#2fb5a8}nav.tabs but
 <div id="shotQ" class="slsheet" role="dialog" aria-modal="true" aria-labelledby="shotQh" hidden><div class="slsbox shotbox"><p class="shotn" id="shotQn" hidden></p><h3 id="shotQh">Where is this screenshot from?</h3><img id="shotQi" alt="The screenshot you picked" hidden><p class="hint">This tells me what a minus sign means. On chequing or debit, a minus is money going out. On a credit card, a minus is usually a payment or a refund.</p><div class="row"><button type="button" data-k="chq">Chequing or debit</button><button type="button" data-k="card">Credit card</button><button type="button" data-k="">Not sure, you guess</button></div></div></div>
 <div id="slSheet" class="slsheet" role="dialog" aria-modal="true" aria-label="Share your list" hidden><div class="slsbox" id="slSBox"></div></div>
 <div id="toast" role="status"><span id="toastMsg"></span><button id="undo">Undo</button></div>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
 <script>
 {
 const K='budget-app-v1';
@@ -2639,7 +2624,7 @@ let edited=false,dbRef=null,dbReady=false,timer=0,chain=Promise.resolve();
 const sync=t=>{$('sync').textContent=t};
 function save(){edited=true;state.at=Date.now();try{localStorage.setItem(K,JSON.stringify(state))}catch(e){}clearTimeout(timer);timer=setTimeout(push,700)}
 function push(){if(!dbRef||!dbReady)return;const data=JSON.parse(JSON.stringify(state));sync('Saving…');
- chain=chain.then(()=>dbRef.set(data)).then(()=>sync('Saved to your Google account, on every device'),()=>sync('Saved on this device only for now'))}
+ chain=chain.then(()=>dbRef.set(data)).then(()=>sync('Saved on this device'),()=>sync('Saved on this device only for now'))}
 function change(){results();if(!$('sheet').contains(document.activeElement))renderSheet();save()}
 
 /* Take out bills and categories left with no name and no amount. A row being typed in on the page now (inside `on`) stays, and so does one with purchases in it. */
@@ -2755,347 +2740,7 @@ function listen(){try{if(!dbRef||typeof dbRef.onSnapshot!=='function'||listen.on
  dbRef.onSnapshot(s=>{try{if(!s||!s.exists||(s.metadata&&(s.metadata.fromCache||s.metadata.hasPendingWrites)))return;const r=clean(s.data());
   if(r.at<=state.at)return;const ae=document.activeElement;if(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))return;
   state=r;try{localStorage.setItem(K,JSON.stringify(state))}catch(e){}renderAll()}catch(e){}},()=>{})}catch(e){}}
-(()=>{
- const cfg=window.FIREBASE_CONFIG,UK=K+'-uid';
- const authOut=$('authOut'),authIn=$('authIn'),hint=$('authHint');
- const fresh=()=>{try{localStorage.removeItem(K)}catch(e){}const lk=state.look;state=blank();state.look=lk;edited=false;renderAll();renderSpend();renderCal();renderHist()};
- if(!window.firebase||!cfg||!cfg.apiKey||/PASTE/i.test(cfg.apiKey)){
-  $('signIn').disabled=true;hint.textContent=window.firebase?'Sign-in isn\'t set up yet, so your numbers are saved on this device only.':'Sign-in needs the internet. Your numbers are saved on this device for now.';sync('Saved on this device');return}
- let auth,fs;
- try{firebase.initializeApp(cfg);auth=firebase.auth();fs=firebase.firestore()}catch(e){$('signIn').disabled=true;hint.textContent='Sign-in couldn\'t start. Your numbers are saved on this device.';return}
- let unsubs=[],cur=null;
- const wrapSnap=s=>({exists:s.exists,metadata:s.metadata,data:()=>{const d=s.data();if(d&&typeof d.json==='string'){try{return JSON.parse(d.json)}catch(e){return null}}return d}});
- // Each budget is split: purchases go in one small document per month (users/{uid}/months/YYYY-MM), everything else in users/{uid}.
- // A budget saved the old way (one document with every purchase) still loads, and moves over on its next save.
- const wrap=ref=>{const mref=ref.collection('months');let sent=null,split=false,noSplit=false,mine=-1;
-  const load=async()=>{const q=await mref.get();const tx=[],seen={};for(const x of q.docs){const v=x.data()||{};seen[x.id]=v.json;try{const a=JSON.parse(v.json);if(Array.isArray(a))tx.push(...a)}catch(e){}}return {tx,seen}};
-  const join=async d=>{if(!d||typeof d.json!=='string')return d;let o;try{o=JSON.parse(d.json)}catch(e){return null}
-   if(d.split&&o&&typeof o==='object'){const r=await load();o.tx=r.tx;sent=r.seen;split=true}else split=false;return o};
-  const snapOf=async s=>{const o=s.exists?await join(s.data()):null;return {exists:s.exists,metadata:s.metadata,data:()=>o}};
-  const one=d=>ref.set({json:JSON.stringify(d),at:+d.at||0});
-  const set=async d=>{if(noSplit)return one(d);const at=+d.at||0,by={};
-   for(const t of Array.isArray(d.tx)?d.tx:[]){const m=/^\d{4}-\d{2}/.test(String(t.date||''))?String(t.date).slice(0,7):'other';(by[m]=by[m]||[]).push(t)}
-   try{if(!sent){sent={};try{sent=(await load()).seen}catch(e){if(perm(e))throw e}}
-    const nj={},ops=[];for(const m in by){nj[m]=JSON.stringify(by[m]);if(sent[m]!==nj[m])ops.push(['set',m])}for(const m in sent)if(!(m in nj))ops.push(['del',m]);
-    for(let i=0;i<ops.length;i+=400){const b=fs.batch();for(const [k,m] of ops.slice(i,i+400))k==='set'?b.set(mref.doc(m),{json:nj[m],at}):b.delete(mref.doc(m));if(i+400>=ops.length)b.set(ref,{json:JSON.stringify({...d,tx:[]}),at,split:1});await b.commit()}
-    if(!ops.length)await ref.set({json:JSON.stringify({...d,tx:[]}),at,split:1});
-    sent=nj;split=true;mine=at}
-   catch(e){if(split||!perm(e))throw e;noSplit=true;sent=null;return one(d)}};
-  return {get:async()=>snapOf(await ref.get()),set,
-   onSnapshot:(f,er)=>{const u=ref.onSnapshot(s=>{if(s.metadata&&(s.metadata.fromCache||s.metadata.hasPendingWrites))return f({exists:s.exists,metadata:s.metadata,data:()=>null});const raw=s.data()||{};if(raw.split&&+raw.at===mine)return;snapOf(s).then(f,()=>{})},er);unsubs.push(u);return u}}};
- const prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
- const fail=c=>toast(c==='auth/unauthorized-domain'?'This website isn\'t on the sign-in list yet. Add it under Authorized domains in Firebase.':c==='auth/network-request-failed'?'Sign-in needs the internet. Try again when you\'re online.':'Sign-in didn\'t work. Try again.');
- const goIn=async()=>{try{await auth.signInWithPopup(prov)}catch(e){const c=e&&e.code||'';
-  if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c)){try{await auth.signInWithRedirect(prov)}catch(e2){fail(e2&&e2.code)}}
-  else if(!/popup-closed|cancelled-popup/.test(c))fail(c)}};
- // consent: shown once per device before the first sign-in (and once to anyone already signed in)
- const L=window.LEGAL||{},CV='1',CK=K+'-consent';
- const agreed=()=>{try{return (localStorage.getItem(CK)||'').split(':')[0]===CV}catch(e){return false}};
- const legalLinks=()=>L.on?[L.privacy?`<a href="${esc(L.privacy)}" target="_blank" rel="noopener">Privacy policy</a>`:'',L.terms?`<a href="${esc(L.terms)}" target="_blank" rel="noopener">Terms of use</a>`:'',L.email?`<a href="mailto:${esc(L.email)}">Privacy questions: ${esc(L.email)}</a>`:''].filter(Boolean):[];
- const cText=signedIn=>({h:signedIn?'How your budget is kept':'Before you sign in',li:['Your budget, like your pay, bills and purchases, is saved in Google\'s Firebase cloud so it works on every device. It\'s used only to run your budget, and the app has no ads.','Google runs the sign-in and keeps sign-in details in the United States. Data kept outside Canada can be reached by courts and authorities there.','You can download your data or delete your account at any time in Settings.'],a:'By continuing, you agree to this'+(L.on&&L.privacy?' and the privacy policy':'')+(L.on&&L.terms?' and the terms':'')+' and confirm you\'re '+(+L.minAge||13)+' or older.'});
- const cPlain=signedIn=>{const C=cText(signedIn);return [C.h].concat(C.li,[C.a]).join('\n')+(L.on?'\n'+[L.privacy,L.terms].filter(Boolean).join(' '):'')};
- /* Keep a record in the account of when this person agreed and to what wording. It can't be changed afterwards. */
- const record=u=>{if(!u||!agreed())return;const RK=CK+'-rec';let done='';try{done=localStorage.getItem(RK)||''}catch(e){}const tag=u.uid+':'+CV;if(done.split(',').includes(tag))return;
-  let txt='',d='';try{txt=localStorage.getItem(CK+'-text')||'';d=(localStorage.getItem(CK)||'').split(':')[1]||''}catch(e){}
-  fs.doc('users/'+u.uid).collection('consents').add({v:CV,at:firebase.firestore.FieldValue.serverTimestamp(),d:/^\d{4}-\d\d-\d\d$/.test(d)?d:'',text:(txt||cPlain(false)).slice(0,3900)}).then(()=>{try{localStorage.setItem(RK,done.split(',').filter(Boolean).concat(tag).slice(-5).join(','))}catch(e){}},()=>{})};
- const consent=(after,signedIn)=>{let o=$('consent');if(!o){o=document.createElement('div');o.id='consent';o.className='guide';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Before you sign in');document.body.appendChild(o)}
-  const C=cText(signedIn),lk=legalLinks();
-  o.innerHTML=`<div class="gdb cns"><h2>${esc(C.h)}</h2><ul>${C.li.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>
-${lk.length?'<p class="cnsl">'+lk.join(' · ')+'</p>':''}<p class="cnsa">${esc(C.a)}</p>
-<div class="gdbtns"><button type="button" data-c="no">${signedIn?'Sign out':'Not now'}</button><button type="button" class="primary" data-c="yes">${signedIn?'Agree':'Agree and sign in'}</button></div></div>`;
-  o.hidden=false;o.onclick=e=>{const b=e.target.closest('button[data-c]');if(!b)return;o.hidden=true;
-   if(b.dataset.c==='yes'){try{localStorage.setItem(CK,CV+':'+TODAY);localStorage.setItem(CK+'-text',cPlain(signedIn))}catch(er){}if(signedIn)record(auth.currentUser);if(after)after()}else if(signedIn)auth.signOut().catch(()=>{})};
-  const f=o.querySelector('.primary');f&&f.focus({preventScroll:true})};
- $('signIn').addEventListener('click',()=>{if(agreed())goIn();else consent(goIn,false)});
- {const lg=$('legal'),lk=legalLinks();if(lg&&lk.length){lg.innerHTML=lk.join('');lg.hidden=false}}
- auth.getRedirectResult().catch(e=>fail(e&&e.code));
- $('signOut').addEventListener('click',()=>{auth.signOut().catch(()=>{})});
- let deleting=false;const delBox=$('delBox');
- $('delOpen').addEventListener('click',()=>{$('delQ').hidden=false;$('delOpen').hidden=true});
- $('delNo').addEventListener('click',()=>{$('delQ').hidden=true;$('delOpen').hidden=false});
- $('delYes').addEventListener('click',async()=>{const u=auth.currentUser,b=$('delYes');if(!u||deleting)return;
-  const age=Date.now()-Date.parse(u.metadata&&u.metadata.lastSignInTime||0);
-  if(!(age<4*60e3)){try{await u.reauthenticateWithPopup(prov)}catch(e){const c=e&&e.code||'';if(/popup-closed|cancelled-popup/.test(c))return;
-   toast(c==='auth/user-mismatch'?'Pick the same Google account you\'re signed in with.':'Sign out, sign in again, then delete your account.');return}}
-  deleting=true;b.disabled=true;b.textContent='Deleting…';const id=u.uid;
-  try{clearTimeout(timer);unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];listen.on=false;dbRef=null;dbReady=false;
-   if(window.__bankDropAll){try{await window.__bankDropAll()}catch(e){}}
-   try{const q=await fs.collection('shares').where('by','==',id).get();await Promise.all(q.docs.map(d=>d.ref.delete().catch(()=>{})))}catch(e){}
-   for(const p of ['stats/','admins/'])try{await fs.doc(p+id).delete()}catch(e){}
-   for(const sub of ['months','consents'])try{const q=await fs.collection('users/'+id+'/'+sub).get();await Promise.all(q.docs.map(d=>d.ref.delete()))}catch(e){}
-   await fs.doc('users/'+id).delete();
-   await u.delete()}
-  catch(e){deleting=false;b.disabled=false;b.textContent='Delete my account';
-   toast(e&&e.code==='auth/requires-recent-login'?'Your budget is deleted. Sign out, sign in again and delete your account to finish.':'Couldn\'t delete everything. Check your connection and try again.');return}
-  try{for(const k of [K,UK,CK,CK+'-text',CK+'-rec',K+'-seen-'+id,K+'-trim-'+id])localStorage.removeItem(k)}catch(e){}
-  $('delQ').hidden=true;$('delOpen').hidden=false;b.disabled=false;b.textContent='Delete my account'});
-
- // usage counts: each signed-in person adds today's date to stats/{uid}, no names or budget numbers
- const devRow=$('devRow'),devCard=$('devCard'),devBody=$('devBody'),dcBox=$('devCodeBox');let isDev=false,isOwner=false,isWait=false,devUid='',devName='';
- const RULES=id=>`rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function isOwner() { return signedIn() && request.auth.uid == '${id}'; }
-    function me() { return /databases/$(database)/documents/admins/$(request.auth.uid); }
-    function isDev() { return isOwner() || (signedIn() && exists(me()) && get(me()).data.ok == true); }
-    function invite(code) { return /databases/$(database)/documents/invites/$(code); }
-    match /users/{uid} {
-      allow read, write: if signedIn() && request.auth.uid == uid;
-      match /months/{month} {
-        allow read, write: if signedIn() && request.auth.uid == uid;
-      }
-      match /consents/{c} {
-        allow create: if signedIn() && request.auth.uid == uid
-          && request.resource.data.keys().hasOnly(['v', 'at', 'd', 'text'])
-          && request.resource.data.at == request.time
-          && request.resource.data.text is string && request.resource.data.text.size() < 4000;
-        allow read, delete: if signedIn() && request.auth.uid == uid;
-      }
-    }
-    match /stats/{uid} {
-      allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['l', 'd', 'v']);
-      allow read: if isDev() || (signedIn() && request.auth.uid == uid);
-      allow delete: if signedIn() && request.auth.uid == uid;
-    }
-    match /admin/{doc} {
-      allow read: if isOwner();
-    }
-    match /config/{doc} {
-      allow read: if true;
-      allow write: if isOwner() && request.resource.data.keys().hasOnly(['key', 'url']);
-    }
-    match /invites/{code} {
-      allow create: if isOwner() && request.resource.data.keys().hasOnly(['exp']);
-      allow read: if isOwner();
-      allow delete: if isOwner() || (signedIn()
-        && getAfter(/databases/$(database)/documents/admins/$(request.auth.uid)).data.code == code);
-    }
-    match /shares/{code} {
-      allow create: if signedIn() && code.size() == 6
-        && request.resource.data.keys().hasOnly(['json', 'exp', 'by'])
-        && request.resource.data.by == request.auth.uid
-        && request.resource.data.json is string && request.resource.data.json.size() < 30000
-        && request.resource.data.exp is int
-        && request.resource.data.exp < request.time.toMillis() + 3 * 86400000;
-      allow get: if signedIn() && (resource == null || resource.data.by == request.auth.uid
-        || (resource.data.exp is int && resource.data.exp > request.time.toMillis()));
-      allow list: if signedIn() && resource.data.by == request.auth.uid;
-      allow delete: if signedIn() && resource.data.by == request.auth.uid;
-    }
-    match /admins/{uid} {
-      allow read: if isOwner() || (signedIn() && request.auth.uid == uid);
-      allow delete: if isOwner() || (signedIn() && request.auth.uid == uid);
-      allow update: if isOwner() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok']);
-      allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['code', 'name', 'at', 'ok'])
-        && request.resource.data.ok == false
-        && exists(invite(request.resource.data.code))
-        && get(invite(request.resource.data.code)).data.exp > request.time.toMillis()
-        && !existsAfter(invite(request.resource.data.code));
-    }
-  }
-}`;
- const track=u=>{const k=K+'-seen-'+u.uid;try{if(localStorage.getItem(k)===TODAY)return}catch(e){}
-  try{const FV=firebase.firestore.FieldValue;fs.doc('stats/'+u.uid).set({l:TODAY,d:FV.arrayUnion(TODAY),v:1},{merge:true}).then(()=>{try{localStorage.setItem(k,TODAY)}catch(e){}}).catch(()=>{})}catch(e){}};
- const trim=u=>{const k=K+'-trim-'+u.uid,mo=TODAY.slice(0,7);try{if(localStorage.getItem(k)===mo)return}catch(e){}
-  const c=new Date(TODAY+'T12:00');c.setMonth(c.getMonth()-13);const cut=c.toISOString().slice(0,10),ref=fs.doc('stats/'+u.uid);
-  ref.get().then(s=>{const d=s.exists&&Array.isArray((s.data()||{}).d)?s.data().d:null;if(!d)return;const keep=d.filter(x=>String(x)>=cut);if(keep.length<d.length)return ref.update({d:keep})}).then(()=>{try{localStorage.setItem(k,mo)}catch(e){}}).catch(()=>{})};
- const oldCodes=u=>{fs.collection('shares').where('by','==',u.uid).get().then(q=>{for(const d of q.docs)if(!(+(d.data()||{}).exp>Date.now()))d.ref.delete().catch(()=>{})}).catch(()=>{})};
- let pxKey='';const pxAt={};
- const loadKey=async u=>{try{const s=await fs.doc('config/prices').get();if(u&&cur!==u.uid)return;pxKey=s.exists?String((s.data()||{}).key||''):''}catch(e){pxKey=''}window.PRICE_ON=!!pxKey;renderAc();if(pxKey)window.__price()};
- window.__price=()=>{if(!pxKey||!navigator.onLine)return;const now=Date.now();for(const tk of [...new Set((state.accts||[]).filter(x=>x.tk&&x.kind==='Investment').map(x=>x.tk))]){if(pxAt[tk]&&now-pxAt[tk]<15*6e4)continue;pxAt[tk]=now;
-  fetch('https://finnhub.io/api/v1/quote?symbol='+encodeURIComponent(tk)+'&token='+encodeURIComponent(pxKey)).then(r=>r.ok?r.json():null).then(j=>{const c=j&&+j.c;if(!(c>0))return;let ch=false;for(const x of state.accts||[]){if(x.tk!==tk)continue;x.px={p:c,dp:+j.dp||0,t:now};if(!/[.:]/.test(tk)&&x.cur!=='USD')x.cur='USD';if(num(x.sh)>0){const v=String(Math.round(num(x.sh)*c*100)/100);if(v!==x.bal){x.bal=v;x.at=TODAY}}ch=true}if(ch){renderAc();renderSpend();change()}}).catch(()=>{})}};
- const showDev=()=>{devRow.hidden=!isDev;dcBox.hidden=isDev||!devUid;$('devCodeOpen').hidden=isWait;$('devWait').hidden=!isWait;if(isWait)$('devCodeF').hidden=true};
- const checkDev=async u=>{let o=false,d=false;
-  try{await fs.doc('admin/check').get();o=true}catch(e){}
-  let w=false,n=0;if(!o){try{const s=await fs.doc('admins/'+u.uid).get();if(s.exists){const x=s.data()||{};d=x.ok===true;w=!d}}catch(e){}}
-  else{try{n=(await fs.collection('admins').get()).docs.filter(x=>(x.data()||{}).ok!==true).length}catch(e){}}
-  if(cur!==u.uid)return;isOwner=o;isDev=o||d;isWait=w;showDev();try{window.__bankDev&&window.__bankDev(o)}catch(e){}setBadge(n);if(!isDev){devCard.hidden=true;devBody.innerHTML=''}};
- const setBadge=n=>{$('devBtn').textContent='Developer'+(n?' · '+n+' waiting for you':'')};
- const copy=(t,msg)=>{try{navigator.clipboard.writeText(t).then(()=>toast(msg),()=>toast('Couldn\'t copy. Press and hold to copy it instead'))}catch(e){toast('Couldn\'t copy. Press and hold to copy it instead')}};
- const CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',mkCode=()=>{const a=new Uint32Array(8);crypto.getRandomValues(a);return [...a].map(v=>CH[v%CH.length]).join('')};
- const ruleNote=()=>`<p class="hint">Your Firestore rules need an update for this. Copy them, paste them in the Rules tab in Firebase, and press Publish.</p><div class="bkp"><button class="add" data-dv="rules" type="button">Copy the rules</button></div>`;
- const ownerView=async()=>{const box=$('devOwn');if(!box||!isOwner)return;let list=null;
-  try{list=(await fs.collection('admins').get()).docs.map(d=>({id:d.id,...d.data()}))}catch(e){}
-  box.innerHTML=`<h3 class="devh">Firebase rules</h3><p class="hint" style="margin-top:0">When the app needs new rules, copy these and publish them in Firebase, under Firestore Database, then Rules.</p><div class="bkp"><button class="add" data-dv="rules" type="button">Copy the rules</button></div><h3 class="devh">Live stock prices</h3><p class="hint" style="margin-top:0">${pxKey?'On. Investments with a ticker and shares update from the live price.':'Make a free account at finnhub.io, copy your API key from its dashboard, and paste it here. Everyone using your site then gets live prices, signed in or not.'}</p><form class="devcode" id="pxF"><input id="pxIn" autocomplete="off" placeholder="${pxKey?'Paste a new key to change it':'Finnhub API key'}" aria-label="Finnhub API key"><button class="primary" type="submit">Save</button></form>`+
-  (window.__bankOwner?window.__bankOwner(devUid):'')+`<h3 class="devh">Give someone dev</h3><p class="hint" style="margin-top:0">Make a code and send it to them. They type it in Settings under their account, then you approve them here. Each code works once, for 7 days.</p><div class="bkp"><button class="primary" data-dv="make" type="button">Make a code</button></div><div id="devNew"></div>`+
-   (list===null?ruleNote():list.length?`<ul class="list devl">${list.sort((a,b)=>(a.ok===true)-(b.ok===true)).map(a=>{const dt=a.at?(d=>shortDate(isoOf(d.getFullYear(),d.getMonth(),d.getDate())))(new Date(a.at)):'',ok=a.ok===true;return `<li data-u="${esc(a.id)}"><span>${esc(a.name||'Someone')}<small>${esc(ok?'Has dev':'Used a code '+dt+', waiting for you')}</small></span>${ok?'':`<button class="primary devok" type="button" data-dv="ok">Approve</button>`}<button class="rm" type="button" data-dv="rm" aria-label="${ok?'Remove dev from':'Say no to'} ${esc(a.name||'this person')}">×</button></li>`}).join('')}</ul>`:'<p class="hint">Nobody else has dev yet.</p>');setBadge(list?list.filter(a=>a.ok!==true).length:0)};
- // Developer numbers: show the last ones right away, then fetch new ones. A slow fetch says so, and one that stalls stops with Try again.
- const SK=K+'-devstats';let statsRun=0;
- const statsMsg=(t,btn)=>`<p class="hint" style="margin-top:0" id="devLoad">${t}</p>`+(btn?'<div class="bkp"><button class="add" data-dv="re" type="button">Try again</button></div>':'');
- const statsView=async()=>{const run=++statsRun;let old=null;try{old=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}
-  if(Array.isArray(old)&&old.length){statsDraw(old,true)}else devBody.innerHTML=statsMsg('Loading…');
-  const slow=setTimeout(()=>{const l=$('devLoad');if(run===statsRun&&l)l.textContent='Still loading. This can take a little while on a slow connection.'},6000);
-  let docs;
-  try{docs=await Promise.race([fs.collection('stats').get(),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),45000))]);docs=docs.docs.map(d=>d.data()).filter(x=>x&&Array.isArray(x.d)).map(x=>({d:x.d}))}
-  catch(e){clearTimeout(slow);if(run!==statsRun)return;const l=$('devLoad');
-   if(Array.isArray(old)&&old.length&&l){l.textContent='Couldn\'t get newer numbers, so these are from last time.'}
-   else devBody.innerHTML=statsMsg(e.message==='slow'?'This is taking too long. Check your connection and try again.':'Couldn\'t load the numbers. Try again in a moment.',true)+(e.message!=='slow'&&isOwner?ruleNote():'');return}
-  clearTimeout(slow);if(run!==statsRun)return;try{localStorage.setItem(SK,JSON.stringify(docs))}catch(e){}statsDraw(docs,false)};
- const statsDraw=(docs,stale)=>{
-  const p=TODAY.split('-').map(Number),day=s=>{const a=String(s).split('-').map(Number);return new Date(a[0],a[1]-1,a[2]).getTime()},t=day(TODAY),ago=s=>Math.round((t-day(s))/864e5);
-  const inLast=(x,n)=>x.d.filter(s=>{const a=ago(s);return a>=0&&a<n}),cnt=f=>docs.filter(f).length;
-  const today=cnt(x=>x.d.includes(TODAY)),wk=cnt(x=>inLast(x,7).length),mo=cnt(x=>inLast(x,30).length),reg=cnt(x=>inLast(x,30).length>=4),nw=cnt(x=>{const f=x.d.slice().sort()[0];return ago(f)<7});
-  const bars=[];for(let i=13;i>=0;i--){const d=new Date(p[0],p[1]-1,p[2]-i),iso=isoOf(d.getFullYear(),d.getMonth(),d.getDate());bars.push([d,docs.filter(x=>x.d.includes(iso)).length])}
-  const mx=Math.max(1,...bars.map(b=>b[1])),W=320,H=110,bw=(W-8)/14;
-  const svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="People each day, last 14 days">${bars.map(([d,n],i)=>{const h=(H-30)*n/mx;return `<rect x="${(4+i*bw+2).toFixed(1)}" y="${(H-18-h).toFixed(1)}" width="${(bw-4).toFixed(1)}" height="${Math.max(h,n?2:0).toFixed(1)}" rx="3" fill="var(--accent,#2fbf71)"/>${n?`<text x="${(4+i*bw+bw/2).toFixed(1)}" y="${(H-22-h).toFixed(1)}" font-size="10" text-anchor="middle" fill="var(--muted)">${n}</text>`:''}`}).join('')}<text x="4" y="${H-4}" font-size="11" fill="var(--muted)">2 weeks ago</text><text x="${W-4}" y="${H-4}" font-size="11" fill="var(--muted)" text-anchor="end">Today</text></svg>`;
-  devBody.innerHTML=`<div class="devtiles"><span><small>Today</small><b>${today}</b></span><span><small>This week</small><b>${wk}</b></span><span><small>This month</small><b>${mo}</b></span></div>
-<ul class="list devl"><li><span>Coming back<small>Used it on 4 or more days in the last 30</small></span><b>${reg}</b></li><li><span>New this week</span><b>${nw}</b></li><li><span>Everyone so far</span><b>${docs.length}</b></li></ul>
-<label style="margin-top:12px">People each day</label>${svg}
-<p class="hint">Counts people who sign in with Google, once a day each. It shows no names or budgets. People using it without signing in aren't counted.</p><div class="bkp"><button class="add" data-dv="re" type="button">Refresh</button></div><div id="devOwn"></div>`;
-  if(stale)devBody.insertAdjacentHTML('afterbegin','<p class="hint" style="margin-top:0" id="devLoad">Updating…</p>');
-  ownerView()};
- devBody.addEventListener('click',async e=>{const b=e.target.closest('button[data-dv]');if(!b)return;const a=b.dataset.dv;
-  if(a==='re')statsView();else if(a==='rules')copy(RULES(devUid),'Rules copied');else if(a==='copycode')copy(b.dataset.c,'Code copied');else if(a==='copyuid')copy(b.dataset.c,'User ID copied');
-  else if(a==='make'){const c=mkCode();b.disabled=true;try{await fs.doc('invites/'+c).set({exp:Date.now()+7*864e5});$('devNew').innerHTML=`<div class="devcode"><b>${esc(c)}</b><button class="add" data-dv="copycode" data-c="${esc(c)}" type="button">Copy</button></div>`}catch(er){$('devNew').innerHTML=ruleNote()}b.disabled=false}
-  else if(a==='rm'){const li=b.closest('li'),u=li&&li.dataset.u;if(!u)return;try{await fs.doc('admins/'+u).delete();toast('Removed');ownerView()}catch(er){toast('Couldn\'t remove it. Try again.')}}
-  else if(a==='ok'){const li=b.closest('li'),u=li&&li.dataset.u;if(!u)return;b.disabled=true;try{await fs.doc('admins/'+u).update({ok:true});toast('Approved. They can open Developer now');ownerView()}catch(er){b.disabled=false;toast('Couldn\'t approve it. Try again.')}}});
- devBody.addEventListener('submit',async e=>{if(e.target.id==='bankF'){e.preventDefault();const bt=e.target.querySelector('button');bt.disabled=true;const ok=window.__bankSave&&await window.__bankSave($('bankIn').value);bt.disabled=false;if(ok==='rules')$('devNew').innerHTML=ruleNote();else if(ok)ownerView();return}
- if(e.target.id!=='pxF')return;e.preventDefault();const k=$('pxIn').value.trim().replace(/\s/g,'').slice(0,80);if(!k)return;
-  let ok=false;try{const r=await fetch('https://finnhub.io/api/v1/quote?symbol=AAPL&token='+encodeURIComponent(k));const j=r.ok?await r.json():null;ok=!!(j&&+j.c>0)}catch(er){}
-  if(!ok){toast('That key didn\'t work with Finnhub. Check it and try again.');return}
-  try{await fs.doc('config/prices').set({key:k});pxKey=k;window.PRICE_ON=true;for(const t in pxAt)delete pxAt[t];toast('Live prices are on');ownerView();renderAc();window.__price()}catch(er){toast('Couldn\'t save it. Publish the new rules first.');$('devNew').innerHTML=ruleNote()}});
- $('devBtn').addEventListener('click',()=>{devCard.hidden=!devCard.hidden;if(!devCard.hidden){statsView();devCard.scrollIntoView({behavior:'smooth',block:'start'})}});
- $('devCodeOpen').addEventListener('click',()=>{const f=$('devCodeF');f.hidden=!f.hidden;if(!f.hidden)$('devCodeIn').focus()});
- $('devCodeF').addEventListener('submit',async e=>{e.preventDefault();const u=auth.currentUser||{uid:devUid},c=$('devCodeIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(!c||!devUid)return;
-  try{const bt=fs.batch();bt.set(fs.doc('admins/'+devUid),{code:c,name:String(devName||'').slice(0,40),at:Date.now(),ok:false});bt.delete(fs.doc('invites/'+c));await bt.commit();$('devCodeIn').value='';isWait=true;showDev();toast('Code accepted. Developer turns on once the owner approves you.')}
-  catch(er){toast('That code didn\'t work. It may be used up or older than 7 days.')}});
- // short codes for sharing a shopping list between accounts: shares/{6 letters} holds a copy for 2 days
- const SC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',shCode=()=>{const a=new Uint32Array(6);crypto.getRandomValues(a);return [...a].map(v=>SC[v%SC.length]).join('')};
- const perm=e=>/permission/i.test(String(e&&(e.code||e.message)||''));
- window.__shareCode=async list=>{const u=auth.currentUser;if(!u)return {err:'out'};const json=JSON.stringify(list);if(json.length>=30000)return {err:'big'};
-  for(let i=0;i<4;i++){const c=shCode();try{await fs.doc('shares/'+c).set({json,exp:Date.now()+2*864e5,by:u.uid});return {code:c}}catch(e){if(!perm(e))return {err:'fail',why:String(e&&(e.code||e.message)||e)};
-   // a clash with an old code is also refused, so only give up once a few fresh codes fail
-   if(i===3)return {err:'rules'}}}};
- window.__readCode=async c=>{const u=auth.currentUser;if(!u)return {err:'out'};c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6)return {err:'bad'};
-  let s;try{s=await fs.doc('shares/'+c).get()}catch(e){return {err:perm(e)?'old':'fail'}}
-  if(!s.exists)return {err:'bad'};const d=s.data()||{};if(!(+d.exp>Date.now()))return {err:'old'};
-  try{const l=JSON.parse(d.json);return l&&typeof l==='object'?{list:l}:{err:'bad'}}catch(e){return {err:'bad'}}};
- loadKey(null);
- auth.onAuthStateChanged(async u=>{
-  if(u&&cur===u.uid)return;
-  try{window.__bankAuth&&window.__bankAuth(u)}catch(e){}
-  unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];listen.on=false;dbRef=null;dbReady=false;
-  isDev=false;isOwner=false;isWait=false;devUid='';devName='';devRow.hidden=true;dcBox.hidden=true;devCard.hidden=true;devBody.innerHTML='';statsRun++;
-  if(!u){authOut.hidden=false;authIn.hidden=true;hint.hidden=false;delBox.hidden=true;$('resetQ').textContent='Reset everything?';
-   if(cur){cur=null;try{localStorage.removeItem(UK);localStorage.removeItem(SK)}catch(e){}fresh();toast(deleting?'Your account and everything in it are deleted':'Signed out. Your budget stays in your Google account')}
-   deleting=false;
-   sync('Saved on this device');return}
-  let owner=null;try{owner=localStorage.getItem(UK)}catch(e){}
-  if(owner&&owner!==u.uid)fresh();
-  const mineHere=owner===u.uid;
-  cur=u.uid;try{localStorage.setItem(UK,u.uid)}catch(e){}
-  authOut.hidden=true;authIn.hidden=false;hint.hidden=true;delBox.hidden=false;$('resetQ').textContent='Blank your budget here and in your account? Your account stays.';
-  if(!agreed())consent(null,true);
-  $('who').textContent='Signed in as '+(u.displayName&&u.email?u.displayName+' ('+u.email+')':u.displayName||u.email||'you');
-  devUid=u.uid;devName=u.displayName||'';showDev();track(u);trim(u);oldCodes(u);record(u);checkDev(u);
-  dbRef=wrap(fs.doc('users/'+u.uid));
-  sync('Loading your saved numbers…');
-  try{
-   const t=setTimeout(()=>sync('Saved on this device, still reaching your account'),10000);
-   const snap=await dbRef.get();clearTimeout(t);
-   if(cur!==u.uid)return;
-   const cached=snap.metadata&&snap.metadata.fromCache;
-   if(snap.exists){
-    const remote=clean(snap.data());dbReady=true;
-    if((!mineHere&&remote.at)||(remote.at>state.at&&!edited)){state=remote;try{localStorage.setItem(K,JSON.stringify(state))}catch(e){}renderAll();renderSpend();renderCal();renderHist();show(state.look.start)}
-    else if(state.at>remote.at){push();listen();return}
-    sync('Saved to your Google account, on every device');listen();
-   }else if(!cached){dbReady=true;if(state.at)push();else sync('Your changes save to your Google account');listen()}
-   else sync('Saved on this device');
-  }catch(e){if(cur===u.uid)sync(e&&e.code==='permission-denied'?'Saved on this device. Your account said no, so check the Firestore rules':'Saved on this device for now')}
- });
-})();
-// ---- bank connection (Plaid, through the owner's Cloudflare Worker) ----
-(()=>{
- const body=$('bankBody'),line=$('bankLine');if(!body||!window.firebase)return;
- let auth,fs;try{auth=firebase.auth();fs=firebase.firestore()}catch(e){return}
- let me=null,url='',busy=false,arm='',lastErr='',cfgLoaded=false,dev=false;
- const B=()=>{if(!state.bank||!Array.isArray(state.bank.items))state.bank={items:[]};return state.bank};
- const ago=t=>{if(!t)return 'not yet';const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
- const accTxt=i=>(i.acc||[]).map(a=>esc((a.name||a.type||'Account').replace(/\s+/g,' ').slice(0,28))+(a.mask?' ••'+esc(a.mask):'')).join(', ');
- const ERR={signin:'Sign in again, then try.',notallowed:'Bank connection is only turned on for the site owner.',setup:'The bank server is missing its Plaid keys or its TOKENS storage.',origin:'The bank server doesn\'t allow this website yet. Check ALLOWED_ORIGIN in Cloudflare.',toomany:'You have the most banks this app allows. Disconnect one first.',net:'Couldn\'t reach the bank server. Check that you\'re online.',ITEM_LOGIN_REQUIRED:'Your bank wants you to sign in again.',INVALID_API_KEYS:'The Plaid keys on the bank server don\'t match. Check PLAID_CLIENT_ID and PLAID_SECRET.',INSTITUTION_DOWN:'Your bank isn\'t answering right now. Try later.',INSTITUTION_NOT_RESPONDING:'Your bank isn\'t answering right now. Try later.',busy:'Too many tries in a row. Wait a few minutes and try again.'};
- const say=(c,m)=>m||ERR[c]||'Something went wrong with the bank connection. Try again later.';
- async function call(path,data){const u=me;if(!u||!u.getIdToken)throw {code:'signin'};let tok;try{tok=await u.getIdToken()}catch(e){throw {code:'signin'}}
-  let r;try{r=await fetch(url.replace(/\/+$/,'')+path,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify(data||{})})}catch(e){throw {code:'net'}}
-  let j={};try{j=await r.json()}catch(e){}if(!r.ok||j.error)throw {code:j.error||'failed',msg:j.msg||'',uid:j.uid||''};return j}
- let plaidLib=null;
- const loadPlaid=()=>plaidLib||(plaidLib=new Promise((res,rej)=>{if(window.Plaid)return res(window.Plaid);const sc=document.createElement('script');sc.src='https://cdn.plaid.com/link/v2/stable/link-initialize.js';sc.onload=()=>window.Plaid?res(window.Plaid):rej();sc.onerror=()=>{plaidLib=null;rej()};document.head.appendChild(sc)}));
- const openLink=token=>new Promise(async(res,rej)=>{let P;try{P=await loadPlaid()}catch(e){return rej({code:'net'})}
-  const h=P.create({token,onSuccess:(pt,meta)=>{res({pt,meta});try{h.destroy()}catch(e){}},onExit:(err)=>{try{h.destroy()}catch(e){}rej(err?{code:err.error_code||'exit',msg:err.display_message||''}:{code:'exit'})}});h.open()});
-
- // Plaid: positive amount = money out. Turns one bank line into a purchase, or null to leave it out.
- function toRow(t,type){let a=+t.amt;if(!isFinite(a)||Math.abs(a)<0.005||!ISO.test(t.date||''))return null;
-  const d=String(t.desc||t.m||'Purchase').slice(0,120),card=t.pd==='LOAN_PAYMENTS_CREDIT_CARD_PAYMENT'||PAYMENT.test(d)||XFER.test(d)&&/card|visa|mastercard|amex/i.test(d);
-  if(type==='credit'||type==='loan'){if(a<0&&(card||t.pc==='TRANSFER_IN'||t.pc==='LOAN_PAYMENTS'))return null;return {date:t.date,desc:d,amt:Math.round(a*100)/100,cat:autoCat(d)}}
-  if(a<0)return null;
-  let cat=autoCat(d);if(cat==='other'&&(card||t.pc==='TRANSFER_OUT'||t.pd==='LOAN_PAYMENTS_CREDIT_CARD_PAYMENT'))cat='skip';
-  return {date:t.date,desc:d,amt:Math.round(a*100)/100,cat}}
- const dn=s=>Math.round(new Date(s+'T12:00').getTime()/864e5);
- const pfx=it=>String(it.id).slice(-8)+':';
- function apply(it,r){let added=0;const types={},P=pfx(it);
-  if(Array.isArray(r.accounts)&&r.accounts.length){it.acc=r.accounts.slice(0,12).map(a=>({id:a.id,name:a.name,mask:a.mask,type:a.type}))}
-  for(const a of it.acc||[])types[a.id]=a.type;
-  const gone=new Set((r.removed||[]).map(id=>P+id));if(gone.size)state.tx=state.tx.filter(t=>!(t.pid&&gone.has(t.pid)));
-  for(const m of r.modified||[]){const t=state.tx.find(x=>x.pid===P+m.id);if(!t)continue;const row=toRow(m,types[m.a]);if(!row){state.tx=state.tx.filter(x=>x!==t);continue}t.date=row.date;t.amt=row.amt;t.desc=row.desc}
-  const have=new Set(state.tx.filter(t=>t.pid).map(t=>t.pid));
-  const olds=state.tx.filter(t=>(t.src==='bank'||t.src==='receipt')&&!t.pid&&t.kind!=='in').map(t=>({n:dn(t.date),a:t.amt.toFixed(2),used:false}));
-  for(const x of r.added||[]){if(have.has(P+x.id))continue;const row=toRow(x,types[x.a]);if(!row)continue;
-   const n=dn(row.date),a=row.amt.toFixed(2),o=olds.find(o=>!o.used&&o.a===a&&Math.abs(o.n-n)<=3);if(o){o.used=true;continue}
-   state.tx.push({id:uid(),date:row.date,desc:row.desc,amt:row.amt,cat:row.cat,src:'bank',pid:P+x.id});have.add(P+x.id);added++}
-  if(r.cursor)it.cur=r.cursor;it.at=Date.now();it.err='';return added}
- async function syncNow(quiet){const b=B();if(busy||!url||!b.items.length||!me)return;busy=true;draw();let added=0,errs=[];
-  try{const j=await call('/sync',{items:b.items.map(i=>({id:i.id,cursor:i.cur||''}))});
-   for(const r of j.items||[]){const it=b.items.find(i=>i.id===r.id);if(!it)continue;if(r.error){it.err=r.error==='ITEM_LOGIN_REQUIRED'||r.error==='PENDING_EXPIRATION'?'login':r.error;errs.push(it);continue}added+=apply(it,r)}
-   state.tx.sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0);if(state.tx.length>1200)state.tx=state.tx.slice(-1200);lastErr='';
-   renderCal();renderSheet();renderHist();results();renderSpend();save();
-   if(added)toast('Added '+added+' purchase'+(added===1?'':'s')+' from your bank');else if(!quiet&&!errs.length)toast('No new purchases yet');
-   if(errs.length&&!quiet)toast(errs.some(i=>i.err==='login')?(errs[0].name||'Your bank')+' wants you to sign in again. Open Settings to fix it':say(errs[0].err))}
-  catch(e){lastErr=say(e.code,e.msg)+(e.code==='notallowed'&&e.uid?' If this is your site, add this user ID to ALLOWED_UIDS in Cloudflare: '+e.uid:'');if(!quiet)toast(say(e.code,e.msg))}
-  busy=false;draw()}
- async function connect(itemId){if(busy)return;busy=true;draw();
-  try{const j=await call('/link-token',itemId?{item:itemId}:{});const {pt,meta}=await openLink(j.link_token);
-   if(itemId){const it=B().items.find(i=>i.id===itemId);if(it)it.err='';busy=false;save();await syncNow();return}
-   const x=await call('/exchange',{public_token:pt});const b=B();b.items=b.items.filter(i=>i.id!==x.item);
-   b.items.push({id:x.item,name:String(meta&&meta.institution&&meta.institution.name||'Bank').slice(0,60),cur:'',at:0,err:'',...(x.test?{test:1}:{}),acc:(x.accounts||[]).map(a=>({id:a.id,name:a.name,mask:a.mask,type:a.type}))});
-   save();busy=false;toast('Connected. Getting your purchases…');await syncNow(true);const n=state.tx.filter(t=>t.pid).length;toast(n?'Your bank is connected. Purchases from the last 90 days are in Spending':'Your bank is connected. Purchases can take a few minutes to show the first time')}
-  catch(e){busy=false;if(e.code!=='exit')toast(say(e.code,e.msg));if(e.code==='notallowed')lastErr=say(e.code)+(e.uid?' If this is your site, add this user ID to ALLOWED_UIDS in Cloudflare: '+e.uid:'')}
-  busy=false;draw()}
- async function remove(id){const b=B(),it=b.items.find(i=>i.id===id);if(!it)return;busy=true;draw();
-  try{await call('/remove',{item:id})}catch(e){if(e.code!=='noitem'){busy=false;draw();toast(say(e.code,e.msg));return}}
-  b.items=b.items.filter(i=>i.id!==id);if(it.test){const P=pfx(it);state.tx=state.tx.filter(t=>!(t.pid&&t.pid.startsWith(P)));renderCal();renderSheet();renderHist();results();renderSpend()}busy=false;arm='';save();draw();toast(it.test?'Disconnected the test bank and took its test purchases out':'Disconnected '+(it.name||'your bank')+'. Its purchases stay in Spending')}
- function draw(){const b=B(),u=me,its=b.items;const card=$('bankCard');if(card)card.hidden=!dev;if(!dev){if(line)line.hidden=true;body.innerHTML='';return}
-  if(line){const show=!!(url&&u&&its.length);line.hidden=!show;if(show){const err=its.find(i=>i.err);line.innerHTML=err?`<span class="bkwarn">${esc(err.name||'Your bank')} wants you to sign in again.</span> <button type="button" class="linkbtn" data-bk="fix" data-id="${esc(err.id)}">Fix it</button>`:`<span>Bank: updated ${busy?'now…':ago(Math.min(...its.map(i=>i.at||0)))}</span> <button type="button" class="linkbtn" data-bk="sync"${busy?' disabled':''}>Check for new</button>`}}
-  let h='';
-  if(!u)h='<p class="hint" style="margin-top:0">Sign in with Google first, then you can connect your bank so purchases come in by themselves.</p>';
-  else if(!cfgLoaded)h='<p class="hint" style="margin-top:0">Loading…</p>';
-  else if(!url)h='<p class="hint" style="margin-top:0">Bank connection isn\'t set up on this website yet. The site owner turns it on under Developer.</p>';
-  else{h='<p class="hint" style="margin-top:0">Your purchases come in by themselves. You sign in to your bank in Plaid\'s window, so this app never sees your bank password. Connecting shares your account names and the last 90 days of purchases with Plaid and this app\'s bank server, which keeps a key to your bank link until you disconnect. Plaid shows its own privacy notice before you sign in.</p>';
-   if(its.length)h+='<ul class="list bkl">'+its.map(i=>`<li data-id="${esc(i.id)}"><span class="bub" style="background:var(--soft,rgba(127,127,127,.12))">${ic('bank')}</span><span class="bkn"><b>${esc(i.name||'Bank')}${i.test?' (test bank)':''}</b><small>${accTxt(i)||'Accounts'}</small><small>${i.err==='login'?'<span class="bkwarn">Wants you to sign in again</span>':i.err?'<span class="bkwarn">'+esc(say(i.err))+'</span>':'Updated '+ago(i.at)}</small></span>${i.err==='login'?`<button type="button" class="primary bkfix" data-bk="fix" data-id="${esc(i.id)}"${busy?' disabled':''}>Fix</button>`:''}<button type="button" class="add bkrm" data-bk="rm" data-id="${esc(i.id)}"${busy?' disabled':''}>${arm===i.id?'Tap again to disconnect':'Disconnect'}</button></li>`).join('')+'</ul>';
-   h+=`<div class="bkp">${its.length?`<button type="button" class="primary" data-bk="sync"${busy?' disabled':''}>${busy?'Working…':'Check for new purchases'}</button>`:''}<button type="button" class="${its.length?'add':'primary'}" data-bk="add"${busy?' disabled':''}>${busy&&!its.length?'Working…':its.length?'Connect another bank':'Connect your bank'}</button></div>`;
-   if(lastErr)h+=`<p class="hint bkwarn">${esc(lastErr)}</p>`}
-  body.innerHTML=h}
- const onClick=e=>{const b=e.target.closest('button[data-bk]');if(!b||b.disabled)return;const a=b.dataset.bk,id=b.dataset.id;
-  if(a==='sync')syncNow();else if(a==='add')connect();else if(a==='fix')connect(id);
-  else if(a==='rm'){if(arm===id)remove(id);else{arm=id;draw();setTimeout(()=>{if(arm===id){arm='';draw()}},4000)}}};
- body.addEventListener('click',onClick);if(line)line.addEventListener('click',onClick);
- const stale=()=>{const its=B().items;return its.length&&its.every(i=>!i.err||i.err!=='login')&&Date.now()-Math.min(...its.map(i=>i.at||0))>3*36e5};
- let waitT=0;const auto=()=>{clearTimeout(waitT);let n=0;const tick=()=>{if(!me||!url||!dev)return;if(typeof dbReady!=='undefined'&&!dbReady&&n++<40){waitT=setTimeout(tick,500);return}if(stale())syncNow(true);else draw()};tick()};
- const loadCfg=async()=>{try{const s=await fs.doc('config/bank').get();url=s.exists?String((s.data()||{}).url||''):''}catch(e){url=''}cfgLoaded=true;draw();auto()};
- window.__bankDev=on=>{dev=!!on;draw();if(dev&&cfgLoaded)auto()};// on account delete: disconnect every bank so its access key is removed from the server
-window.__bankDropAll=async()=>{const b=B();for(const it of b.items.slice()){try{await call('/remove',{item:it.id})}catch(e){}}b.items=[]};
-window.__bankAuth=u=>{me=u||null;dev=false;lastErr='';arm='';cfgLoaded=false;if(u)loadCfg();else draw()};draw();
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')auto()});
- window.__bankDraw=draw;
- // owner setup, shown in Developer
- window.__bankOwner=uidMe=>`<h3 class="devh">Bank connection</h3><p class="hint" style="margin-top:0">${url?'On. Paste a new server address to change it.':'Paste the address of your bank server from Cloudflare (it ends in workers.dev).'}</p><form class="devcode" id="bankF"><input id="bankIn" autocomplete="off" inputmode="url" placeholder="${url?esc(url):'https://budget-bank.yourname.workers.dev'}" aria-label="Bank server address"><button class="primary" type="submit">Save</button></form><p class="hint">Your user ID, for ALLOWED_UIDS in Cloudflare:</p><div class="devcode uidrow"><b>${esc(uidMe||'')}</b><button class="add" data-dv="copyuid" data-c="${esc(uidMe||'')}" type="button">Copy</button></div>`;
- window.__bankSave=async v=>{v=String(v||'').trim();if(!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[^\s]*)?$/i.test(v)){toast('That doesn\'t look like a web address. It should start with https://');return false}
-  let ok=false;try{const r=await fetch(v.replace(/\/+$/,''));const j=await r.json();ok=!!(j&&j.ok)}catch(e){}
-  if(!ok){toast('Couldn\'t reach a bank server at that address. Check it in Cloudflare.');return false}
-  try{await fs.doc('config/bank').set({url:v.replace(/\/+$/,'')});url=v.replace(/\/+$/,'');cfgLoaded=true;draw();toast('Bank connection is on. Connect your bank in Settings');return true}catch(e){toast('Couldn\'t save it. Publish the new rules first.');return 'rules'}};
-})();
+sync('Saved on this device only');
 
 (()=>{const box=$('appIcons');if(!box)return;let cur='g';try{cur=localStorage.getItem('budget-icon')||'g'}catch(e){}
  const draw=()=>{box.innerHTML=APP_ICONS.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===cur}" aria-label="${n} icon"><img src="icons/${k}-192.png" alt=""></button>`).join('')};draw();
